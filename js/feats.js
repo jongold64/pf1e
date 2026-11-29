@@ -45,9 +45,22 @@ export const BONUS_FEAT_RULES = {
   rangerStyle: { note: 'Must be from your combat style\'s list (more feats join it at 6th and 10th level). Prerequisites are waived.',
                  allowed: (f, slotLevel, slot) => !STYLE_FEATS[slot?.clsId] || styleFeatsAt(STYLE_FEATS[slot.clsId], slotLevel).includes(lower(f.name)),
                  waivePrereqs: true },
+  // A class whose record lists its bonus feats by class level (Freeport's corsair and survivor: bonus_feats, carried on
+  // the slot as featList): the feats listed for that level or an earlier one; from combat_from on, any combat feat.
+  classList: { note: 'Must be from the class\'s bonus feat list for this level or an earlier one.',
+               allowed: (f, slotLevel, slot) => classListAllows(slot?.featList, f, slotLevel) },
+  classListWaived: { note: 'Must be from the class\'s bonus feat list for this level or an earlier one. Prerequisites are waived.',
+                     allowed: (f, slotLevel, slot) => classListAllows(slot?.featList, f, slotLevel), waivePrereqs: true },
   bloodline: { note: 'Must be from your bloodline\'s list.',
                allowed: (f, slotLevel, slot) => !BLOODLINE_FEATS[slot?.clsId] || BLOODLINE_FEATS[slot.clsId].includes(lower(f.name)) },
 };
+
+// Whether a class's bonus feat list ({ levels: { "1": [names] }, combat_from }) allows a feat at class level `level`.
+function classListAllows(list, f, level) {
+  if (!list) return true;
+  if (list.combat_from && level >= list.combat_from && hasType(f, 'Combat')) return true;
+  return Object.entries(list.levels || {}).some(([lv, names]) => Number(lv) <= level && names.some(n => lower(n) === lower(f.name)));
+}
 
 // The bonus feats of each class's chosen bloodline ({ sorcerer: [names] }), set by the app; a class without a bloodline
 // chosen takes any feat. "Skill Focus (Knowledge [arcana])" counts as Skill Focus.
@@ -67,7 +80,7 @@ const styleFeatsAt = (tiers, level) => Object.entries(tiers).filter(([lv]) => Nu
 // Which class-table entries give a bonus feat, and the rule that applies to it.
 function bonusFeatRule(cls, special) {
   const s = lower(special);
-  if (s === 'bonus feat') return BONUS_FEAT_RULES[cls.id] ? cls.id : null;
+  if (s === 'bonus feat') return BONUS_FEAT_RULES[cls.id] ? cls.id : cls.bonus_feats ? (cls.bonus_feats.waive ? 'classListWaived' : 'classList') : null;
   if (s === 'bonus combat feat') return 'brawler';
   if (s === 'teamwork feat' || s === 'tactician' || (s === 'warleader' && cls.id === 'warlord')) return 'teamwork';
   if (s === 'combat style feat') return 'rangerStyle';
@@ -100,7 +113,7 @@ export function featSlots({ race, cls, level, classLevels = null, flaws = [], an
         const ruleId = bonusFeatRule(c, special);
         if (ruleId) {
           slots.push({ id: `class-${c.id}-L${row.level}`, kind: 'class', level: row.level, ruleId, clsId: c.id,
-                       label: `${c.name} bonus feat (level ${row.level})` });
+                       ...(c.bonus_feats ? { featList: c.bonus_feats } : {}), label: `${c.name} bonus feat (level ${row.level})` });
         }
       }
     }

@@ -290,7 +290,8 @@ export function offTableFeatures(cls) {
   // "2nd favored enemy" and "+1 save bonus against poison" name their feature after the number. A feature an archetype
   // replaced is still on the table (struck through at its level), so it isn't listed again here.
   const onTable = cls.progression.flatMap(r => [...(r.special || []), ...(r.replaced || [])])
-    .map(x => x.toLowerCase().replace(/^(?:\d+(?:st|nd|rd|th)|[+-]\d+)\s+/, '').replace(/[\s+\-]*\d.*$/, '').trim()).filter(Boolean);
+    // (A Roman numeral counts as a number too: "Influence III", Freeport's noble.)
+    .map(x => x.toLowerCase().replace(/^(?:\d+(?:st|nd|rd|th)|[+-]\d+)\s+/, '').replace(/[\s+\-]*\d.*$/, '').replace(/\s+[ivx]+$/, '').trim()).filter(Boolean);
   return (cls.features || []).filter(f => {
     const n = f.name.toLowerCase();
     return !onTable.some(t => t.startsWith(n) || n.startsWith(t));

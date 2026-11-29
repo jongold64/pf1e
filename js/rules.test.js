@@ -234,6 +234,15 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
   const fighterSlot = slot('fighter', 1, 'class-fighter-L1');
   check('fighter slot takes Power Attack', slotAccepts(fighterSlot, feat('Power Attack')), true);
   check('fighter slot refuses Toughness', slotAccepts(fighterSlot, feat('Toughness')), false);
+  // A class with its own bonus feat lists by level (Freeport's corsair): a 5th-level slot takes the 1st- and 5th-level
+  // feats, not the 10th's; from combat_from on, any combat feat.
+  const corsair = { id: 'x-corsair', name: 'Corsair', progression: Array.from({ length: 20 }, (_, i) => ({ level: i + 1, bab: [i + 1], fort: 0, ref: 0, will: 0,
+    special: [1, 5, 10, 15, 20].includes(i + 1) ? ['Bonus feat'] : [] })),
+    bonus_feats: { levels: { 1: ['Acrobatic', 'Agile Maneuvers', 'Athletic'], 5: ['Combat Expertise', 'Weapon Finesse'], 10: ['Spring Attack'] }, waive: false, combat_from: 20 } };
+  const cs = lv => featSlots({ cls: corsair, level: 20 }).find(s => s.id === `class-x-corsair-L${lv}`);
+  check('corsair 5th-level bonus feat: Weapon Finesse and Athletic yes, Spring Attack no',
+    [slotAccepts(cs(5), feat('Weapon Finesse')), slotAccepts(cs(5), feat('Athletic')), slotAccepts(cs(5), feat('Spring Attack'))].join(), 'true,true,false');
+  check('corsair 20th-level bonus feat: any combat feat (Power Attack)', slotAccepts(cs(20), feat('Power Attack')), true);
   // A bloodline feat slot takes the chosen bloodline's bonus feats ("Skill Focus (Knowledge [dungeoneering])" counts as
   // Skill Focus); with no bloodline chosen, any feat.
   const bloodSlot = featSlots({ cls: cls('sorcerer'), level: 7 }).find(s => s.ruleId === 'bloodline');

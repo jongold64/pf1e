@@ -77,7 +77,7 @@
         "d20 Freeport Companion, © 2007, Green Ronin Publishing, LLC; Author Robert J. Schwalb.",
         "Freeport Companion: Pathfinder Roleplaying Game Edition, © 2008, Green Ronin Publishing, LLC; Authors Robert J. Schwalb, Adam Daigle, Brandon Hodge, John E. Ling, Jr., Greg A. Vaughan"
       ],
-      "note": "Freeport Companion (Pathfinder RPG Edition): the azhar, crag gnome and serpent people join the race list, and its feats, background feats included, join the feat list."
+      "note": "Freeport Companion (Pathfinder RPG Edition): the assassin, corsair, monster hunter, noble and survivor join the class list (Third-party group), the azhar, crag gnome and serpent people the race list, and its feats, background feats included, the feat list."
     }
   ],
   "classes": [
@@ -3820,6 +3820,2378 @@
       },
       "origin": "Dreamscarred Press",
       "third_party": "path-of-war"
+    },
+    {
+      "id": "fp-assassin",
+      "name": "Assassin (Freeport)",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "category": "third-party",
+      "summary": "The assassin is a killer for hire, a ruthless and remorseless agent whose purpose is to rub out the opposition. The assassin’s main strengths come from the element of surprise, because she has no interest in a fair fight. Such nonsense gives her prey the chance to react and poses a risk of the mission failing. The best assassins can set aside their misgivings and eliminate any target, no matter the age, the gender, or the status. An assassin’s life is no easy thing and many missions they undertake can take them to distant cities, into the bowels of the earth, and just about any place else “adventurers” might go. Rare is the assassin who pursues Class Skills: Acrobatics, Bluff, Climb, Craft, Disable Device, Disguise, Diplomacy, Escape Artist, Intimidate, Knowledge (local), Perception, Sense Motive, Sleight of Hand, Stealth, Swim. Skill Ranks per Level: 6 + Int modifier adventure for the standard reasons: gold, fame, or notoriety. Instead, they see such expeditions as a means to end, a mission to advance their training so they can get back to the business of killing for gold. Of course, an adventurer’s life is often the perfect cover for the assassin: It gives her access to powerful people, a steady stream of revenue between jobs, and a means to slip out of town if a job goes sour.",
+      "hit_die": "d8",
+      "alignment": "The assassin’s objective, even when justified, is firmly rooted in evil. Murder, no matter what the reason, can never be construed otherwise, and so assassins are never good and nearly all are evil. In exceptionally rare cases, an assassin might be neutral, but such characters tend to employ different tactics and may confront their prey head on rather than skulking about and slipping a knife between the ribs. Chaotic assassins are paranoid loners, unable to keep their homicidal urges in check and often ruin their own cover by acting on impulse. Lawful assassins follow a strict code of who may be killed and when. They despise slaughter for its own sake, and kill only outside a contract when they or their immediate masters are threatened.",
+      "role": "The assassin is a master of surprise and stealth, of cunning and underhanded tactics. She does not have the strength of a barbarian or fighter, the versatility of a bard, or the breadth of skills of a rogue, but she combines a potent array of combat abilities and skills, augmented by special talents to give her the edge she needs to survive.",
+      "class_skills": [
+        {
+          "skill": "Acrobatics",
+          "ability": null
+        },
+        {
+          "skill": "Bluff",
+          "ability": null
+        },
+        {
+          "skill": "Climb",
+          "ability": null
+        },
+        {
+          "skill": "Craft",
+          "ability": null
+        },
+        {
+          "skill": "Disable Device",
+          "ability": null
+        },
+        {
+          "skill": "Disguise",
+          "ability": null
+        },
+        {
+          "skill": "Diplomacy",
+          "ability": null
+        },
+        {
+          "skill": "Escape Artist",
+          "ability": null
+        },
+        {
+          "skill": "Intimidate",
+          "ability": null
+        },
+        {
+          "skill": "Knowledge (local)",
+          "ability": null
+        },
+        {
+          "skill": "Perception",
+          "ability": null
+        },
+        {
+          "skill": "Sense Motive",
+          "ability": null
+        },
+        {
+          "skill": "Sleight of Hand",
+          "ability": null
+        },
+        {
+          "skill": "Stealth",
+          "ability": null
+        },
+        {
+          "skill": "Swim",
+          "ability": null
+        }
+      ],
+      "skill_ranks_per_level": 6,
+      "starting_wealth": {
+        "dice": "4d6 x 10 gp",
+        "average_gp": 140
+      },
+      "progression": [
+        {
+          "level": 1,
+          "bab": [
+            0
+          ],
+          "fort": 2,
+          "ref": 2,
+          "will": 0,
+          "special": [
+            "Ambush",
+            "contract"
+          ],
+          "columns": {
+            "Poison save": "+1"
+          }
+        },
+        {
+          "level": 2,
+          "bab": [
+            1
+          ],
+          "fort": 3,
+          "ref": 3,
+          "will": 0,
+          "special": [
+            "Backstab +1d6"
+          ],
+          "columns": {
+            "Poison save": "+1"
+          }
+        },
+        {
+          "level": 3,
+          "bab": [
+            2
+          ],
+          "fort": 3,
+          "ref": 3,
+          "will": 1,
+          "special": [
+            "Poison use",
+            "tools of the trade"
+          ],
+          "columns": {
+            "Poison save": "+1"
+          }
+        },
+        {
+          "level": 4,
+          "bab": [
+            3
+          ],
+          "fort": 4,
+          "ref": 4,
+          "will": 1,
+          "special": [
+            "Shadowspawn"
+          ],
+          "columns": {
+            "Poison save": "+2"
+          }
+        },
+        {
+          "level": 5,
+          "bab": [
+            3
+          ],
+          "fort": 4,
+          "ref": 4,
+          "will": 1,
+          "special": [
+            "Backstab +2d6",
+            "death attack",
+            "reputation"
+          ],
+          "columns": {
+            "Poison save": "+2"
+          }
+        },
+        {
+          "level": 6,
+          "bab": [
+            4
+          ],
+          "fort": 5,
+          "ref": 5,
+          "will": 2,
+          "special": [
+            "Uncanny dodge"
+          ],
+          "columns": {
+            "Poison save": "+2"
+          }
+        },
+        {
+          "level": 7,
+          "bab": [
+            5
+          ],
+          "fort": 5,
+          "ref": 5,
+          "will": 2,
+          "special": [
+            "Ruthless",
+            "tools of the trade"
+          ],
+          "columns": {
+            "Poison save": "+3"
+          }
+        },
+        {
+          "level": 8,
+          "bab": [
+            6,
+            1
+          ],
+          "fort": 6,
+          "ref": 6,
+          "will": 2,
+          "special": [
+            "Backstab +3d6"
+          ],
+          "columns": {
+            "Poison save": "+3"
+          }
+        },
+        {
+          "level": 9,
+          "bab": [
+            6,
+            1
+          ],
+          "fort": 6,
+          "ref": 6,
+          "will": 3,
+          "special": [
+            "Greater poison use",
+            "stalker"
+          ],
+          "columns": {
+            "Poison save": "+3"
+          }
+        },
+        {
+          "level": 10,
+          "bab": [
+            7,
+            2
+          ],
+          "fort": 7,
+          "ref": 7,
+          "will": 3,
+          "special": [
+            "Improved ambush",
+            "uncanny sniper"
+          ],
+          "columns": {
+            "Poison save": "+4"
+          }
+        },
+        {
+          "level": 11,
+          "bab": [
+            8,
+            3
+          ],
+          "fort": 7,
+          "ref": 7,
+          "will": 3,
+          "special": [
+            "Backstab +4d6",
+            "tools of the trade"
+          ],
+          "columns": {
+            "Poison save": "+4"
+          }
+        },
+        {
+          "level": 12,
+          "bab": [
+            9,
+            4
+          ],
+          "fort": 8,
+          "ref": 8,
+          "will": 4,
+          "special": [
+            "Improved uncanny dodge"
+          ],
+          "columns": {
+            "Poison save": "+4"
+          }
+        },
+        {
+          "level": 13,
+          "bab": [
+            9,
+            4
+          ],
+          "fort": 8,
+          "ref": 8,
+          "will": 4,
+          "special": [
+            "Hide in plain sight"
+          ],
+          "columns": {
+            "Poison save": "+5"
+          }
+        },
+        {
+          "level": 14,
+          "bab": [
+            10,
+            5
+          ],
+          "fort": 9,
+          "ref": 9,
+          "will": 4,
+          "special": [
+            "Backstab +5d6"
+          ],
+          "columns": {
+            "Poison save": "+5"
+          }
+        },
+        {
+          "level": 15,
+          "bab": [
+            11,
+            6,
+            1
+          ],
+          "fort": 9,
+          "ref": 9,
+          "will": 5,
+          "special": [
+            "Poison Use Mastery",
+            "tools of the trade"
+          ],
+          "columns": {
+            "Poison save": "+5"
+          }
+        },
+        {
+          "level": 16,
+          "bab": [
+            12,
+            7,
+            2
+          ],
+          "fort": 10,
+          "ref": 10,
+          "will": 5,
+          "special": [
+            "Crippling strike"
+          ],
+          "columns": {
+            "Poison save": "+6"
+          }
+        },
+        {
+          "level": 17,
+          "bab": [
+            12,
+            7,
+            2
+          ],
+          "fort": 10,
+          "ref": 10,
+          "will": 5,
+          "special": [
+            "Backstab +6d6"
+          ],
+          "columns": {
+            "Poison save": "+6"
+          }
+        },
+        {
+          "level": 18,
+          "bab": [
+            13,
+            8,
+            3
+          ],
+          "fort": 11,
+          "ref": 11,
+          "will": 6,
+          "special": [
+            "Blindsense 10 ft."
+          ],
+          "columns": {
+            "Poison save": "+6"
+          }
+        },
+        {
+          "level": 19,
+          "bab": [
+            14,
+            9,
+            4
+          ],
+          "fort": 11,
+          "ref": 11,
+          "will": 6,
+          "special": [
+            "Shadow strike",
+            "tools of the trade"
+          ],
+          "columns": {
+            "Poison save": "+7"
+          }
+        },
+        {
+          "level": 20,
+          "bab": [
+            15,
+            10,
+            5
+          ],
+          "fort": 12,
+          "ref": 12,
+          "will": 6,
+          "special": [
+            "Backstab +7d6"
+          ],
+          "columns": {
+            "Poison save": "+7"
+          }
+        }
+      ],
+      "features": [
+        {
+          "name": "Weapon and Armor Proficiency",
+          "text": "Assassins are proficient with all simple weapons, plus the hand crossbow, rapier, sap, shortbow, and short sword. They are proficient with light armor, but not with shields."
+        },
+        {
+          "name": "Ambush (Ex)",
+          "level": 1,
+          "text": "Assassins are particularly skilled at striking targets unawares. Whenever assassins attack a flat-footed opponent, they add their Intelligence bonus (if any) to their attack and damage rolls."
+        },
+        {
+          "name": "Contract (Ex)",
+          "level": 1,
+          "text": "Assassins earn income by accepting commissions to kill a particular creature or creatures. Whenever they successfully complete a mission for which they were contracted, they earn an amount of money equal to their opponent’s Challenge Rating minus their class level × 100 gp (minimum 100 gp or the max gold of the community). However, they must enter into a contract to gain this gold; simply butchering commoners will not earn them extra income. To get a contract, they must name a price and then make a special Diplomacy check adding their reputation (see following) to the roll. This check requires 2d10 days plus the community’s size modifier. The DC depends on the size and alignment of the community, as shown on the following tables. * Freeport is considered a neutral small city, while Libertyville counts as a chaotic neutral village. Even on a successful check, a target worth the set price may not be available. The GM is the final arbiter of the possible marks, and it may take several days before the assassin can track down the target. Once they get a contract and eliminate the mark, they must wait 1d20 days minus the community’s size modifier before they may seek out another."
+        },
+        {
+          "name": "Poison Save (Ex)",
+          "level": 1,
+          "text": "Extensive work with poisons and toxins lends assassins you some natural resilience to their effects. At 1st level, they gain a +1 competence bonus on Fortitude saves against poison. This bonus increases by one at 4th level and every three levels thereafter as indicated on Table 2–1."
+        },
+        {
+          "name": "Backstab",
+          "level": 2,
+          "text": "The assassin can strike a vital spot when she catches an opponent when he is unable to defend himself effectively. Her attacks deal extra damage whenever her opponent is denied his Dexterity bonus to AC (but not when she flanks her opponent). This extra damage is 1d6 at 2nd level, and it increases by +1d6 every three levels thereafter. Should she score a critical hit with backstab, this extra damage is not multiplied. Ranged attacks can count as backstabs only if the target is within 30 feet. With a sap (blackjack) or an unarmed strike, the assassin can use backstab to deal nonlethal damage instead of lethal damage. The assassin must be able to see the target well enough to pick out a vital spot and must be able to reach such a spot. Assassins cannot use backstab against a creature with concealment or when striking the limbs of a creature whose vitals are beyond reach. Extra damage from backstab stacks with similar types of extra damage including sneak attack damage."
+        },
+        {
+          "name": "Poison Use (Ex)",
+          "level": 3,
+          "text": "At 3rd level, assassins complete their training in a variety of poisons and are never at risk of accidentally poisoning themselves when applying poison to a weapon."
+        },
+        {
+          "name": "Tools of the Trade (Ex)",
+          "level": 3,
+          "text": "On attaining 3rd level, and at every four levels thereafter, the assassin gains a special ability of her choice from among the following options. She may only gain each one once. Bonus Languages: Assassins gain fluency in a number of languages equal to their Intelligence bonus (minimum 1 language). These languages are in addition to the extra languages gained for having a high Intelligence score. Deep Cover: If the assassin spends at least one day preparing a disguise, she gains a +10 competence bonus on Disguise checks. Empower Poison:.When crafting a poison, an assassin may increase the poison’s Craft DC by 10 to increase all variable numeric effects by one-half so that the poison deals half again as much initial and secondary damage as it normally would. This tool of the trade does not affect non-variable effects such as blindness, death, and paralysis. Extend Poison: When crafting a poison, the assassin may increase the poison’s Craft DC by 5 to delay the onset of the poison’s initial effects by up to one hour after the target’s initial exposure. The assassin decides the delay at the time of the poison’s crafting. This tool of the trade has no effect on the poison’s secondary damage, which occurs one minute later as usual. Maximize Poison:.When crafting a poison, the assassin may increase the poison’s Craft DC by 20 to modify all of the poison’s variable numeric effects so that the poison deals the maximum possible value. This tool of the trade does not affect non-variable effects such as blindness, death, and paralysis. Poison Focus: Choose one type of poison from any of the following— contact, ingested, inhaled, or injury. When using a poison of this type, the assassin increases the save DC to resist its initial effects by +1. Preternatural Instincts: The assassin may add her Intelligence bonus (if any) as a competence bonus on all initiative checks. Quick Change: The assassin may now make a Disguise check in 1d3 × 10 rounds by taking a –5 penalty to the check or in 1 round by taking a –20 penalty to the check. Quicken Poison: When crafting a poison, the assassin may increase the poison’s Craft DC by 25 to force a target exposed to the poison to suffer both the initial and secondary effects at the same time. The target is still entitled to a separate saving throw to resist both effects. Skill Savant: Select one of the assassin class skills. The assassin gains a +5 competence bonus on all checks made using that skill."
+        },
+        {
+          "name": "Shadowspawn (Ex)",
+          "level": 4,
+          "text": "The assassin is adept at striking from the shadows, emerging unseen to deliver a deadly blow and then melting back into the darkness. Starting at 4th level, she increases the benefits of concealment derived from low or no illumination by 10%, so that her opponents’ miss chance when attacking her while in an area of dim light is 30% and when in areas of darkness, the miss chance is 60%."
+        },
+        {
+          "name": "Death Attack (Ex)",
+          "level": 5,
+          "text": "When the assassin reaches 5th level, she has learned how and where to strike opponents to kill or paralyze them with a single attack. To use this ability, the assassin must study her victim for 3 rounds and then make a backstab with a melee weapon. If the attack deals damage, the backstab has the additional effect of possibly either paralyzing or killing the target (the assassin’s choice). While studying the victim, the assassin can undertake other actions so long as her attention stays focused on the target and the target does not detect her or recognize her as an enemy. If the victim of such an attack fails a Fortitude save (DC 10 + 1/2 the assassin’s class level + his Int modifier) against the kill effect, he dies. If the saving throw fails against the paralysis effect, the victim is rendered helpless and unable to act for 1d6 rounds plus 1 round per two class levels. If the victim’s saving throw succeeds, the attack is just a normal backstab. Once the assassin has completed the 3 rounds of study, she must make the death attack within the next 3 rounds. If a death attack is attempted and fails (the victim makes her save) or if the assassin does not launch the attack within 3 rounds of completing the study, 3 new rounds of study are required before she can attempt another death attack."
+        },
+        {
+          "name": "Reputation (Ex)",
+          "level": 5,
+          "text": "An assassin’s reputation as a ruthless killer lends her a great deal of street credibility and helps her land the lucrative jobs. At 5th level, she gains a +1 bonus on Diplomacy checks to find “work.” In addition, she may add this bonus as a competence bonus on all Intimidate checks. Every five levels thereafter, this bonus increases by +2 (+3 at 10th, +5 at 15th, and +7 at 20th level)."
+        },
+        {
+          "name": "Uncanny Dodge (Ex)",
+          "level": 6,
+          "text": "Starting at 6th level, the assassin can react to danger before her senses would normally allow her to do so. She retains her Dexterity bonus to AC (if any) even if she is caught flat-footed or struck by an invisible attacker. However, she still loses her Dexterity bonus to AC if immobilized. If the assassin already has uncanny dodge from a different class, she automatically gains improved uncanny dodge (see below) instead."
+        },
+        {
+          "name": "Ruthless (Ex)",
+          "level": 7,
+          "text": "At 7th level, the assassin no longer provokes attacks of opportunity when making coup de grace attacks. She is quick and business-like when snuffing the life from a foe. In addition, as a 1 round action, the assassin can kill her opponent brutally. This functions exactly like a normal coup de grace attack, but the assassin provokes attacks of opportunity as normal and the DC to resist this attack increases by 5."
+        },
+        {
+          "name": "Greater Poison Use (Ex)",
+          "level": 9,
+          "text": "By 9th level, the assassin has learned to apply poison more quickly to her weapons. She may apply contact or injury poisons to a weapon as a move action. Alternatively, she may apply these poisons as a swift action, but the save DC to resist these toxins decreases by 5."
+        },
+        {
+          "name": "Stalker (Ex)",
+          "level": 9,
+          "text": "Also at 9th level, when hiding and moving more than half but less than full speed, the assassin takes no penalty to Stealth checks. When running (but not when attacking or charging), the penalty to her Stealth checks drops to –10."
+        },
+        {
+          "name": "Improved Ambush (Ex)",
+          "level": 10,
+          "text": "Starting at 10th level, the assassin may add her Intelligence bonus (if any) to her attack and damage rolls whenever she flanks an opponent as well as when she is attacking a flat-footed opponent. In addition, when making a death attack, she may sacrifice 1d6 points of backstab damage to increase the save DC to resist the attack by 2."
+        },
+        {
+          "name": "Uncanny Sniper (Ex)",
+          "level": 10,
+          "text": "Whenever the assassin has successfully hidden from an opponent that is at least 10 feet away, she can make one ranged attack and then immediately make a Hide check to conceal her position. She takes a –10 penalty to this check instead of the normal –20."
+        },
+        {
+          "name": "Improved Uncanny Dodge (Ex)",
+          "level": 12,
+          "text": "At 12th level, the assassin can no longer be flanked. This defense denies rogues the ability to use sneak attack (or similar extra damage effects) against the assassin when they flank her, unless they has at least four more rogue levels than she has assassin levels. If the assassin already has uncanny dodge (see above) from a second class, she automatically gains improved uncanny dodge instead, and the levels from the classes that grant uncanny dodge stack to determine the minimum rogue level required to flank her."
+        },
+        {
+          "name": "Hide in Plain Sight (Ex)",
+          "level": 13,
+          "text": "Beginning at 13th level, the assassin can use the Stealth skill even while being observed. As long as she is within 10 feet of some sort of shadow, she may hide herself from view in the open without having anything to actually hide behind. She cannot, however, hide in her own shadow."
+        },
+        {
+          "name": "Poison Use Mastery (Ex)",
+          "level": 15,
+          "text": "At 15th level, the assassin may apply poison to a weapon as a swift action without reducing the poison’s save DC. In addition, if she spends a standard action to apply poison to a weapon, the weapon retains its virulence for two successful hits or two touches."
+        },
+        {
+          "name": "Crippling Strike (Ex)",
+          "level": 16,
+          "text": "Starting at 16th level, the assassin can backstab opponents with such precision that her blows weaken and hamper them. An opponent damaged by one of her backstabs also takes 2 points of Strength damage. Ability points lost to damage return on their own at the rate of 1 point per day for each damaged ability."
+        },
+        {
+          "name": "Blindsense (Ex)",
+          "level": 18,
+          "text": "Upon attaining 18th level, the assassin’s senses have become so acute that she can now notice things she cannot see. She usually does not need to make Perception checks to pinpoint the location of a creature within range of her blindsense ability, provided she has line of effect to that creature. Any opponent she cannot see still has total concealment against her, and she still has the normal miss chance when attacking foes that have concealment. Visibility still affects her movement. The assassin is still denied her Dexterity bonus to Armor Class against attacks from creatures she cannot see."
+        },
+        {
+          "name": "Shadow Strike (Ex)",
+          "level": 19,
+          "text": "Finally, at 19th level, whenever the assassin successfully kills, disables, or reduces an opponent’s hit points below 0, she may make a Hide check as a swift action and move up to 10 feet in any direction. To use this ability, the assassin must be within 10 feet of a shadow. As with hide in plain sight, she cannot hide in her own shadow."
+        }
+      ],
+      "additional_rules": [
+        {
+          "name": "Assassins and Assassins",
+          "text": "The assassin class presented in this chapter is intended to replace the assassin prestige class in the Pathfinder Core Rulebook, since both classes fill the same niche, achieve the same ends, and pursue the same goals. The differences, however, between the assassin prestige class and the base class in this sourcebook are enough that you could retain the prestige class in your games. If you intend to do so, it’s recommended that you fit the assassin prestige class into a larger organization, an elite group of killers trained in sorcery to aid them in their missions."
+        },
+        {
+          "name": "Adjudicating Assassinations",
+          "text": "Handling assassinations on the fly can be tricky, requiring you to whip up stat blocks, locations, and all the other minor details with little or no preparation. This may be more than you, as the GM, are willing or able to handle in the middle of a game session. If a player wishes to pick up a “job,” feel free to put off resolving the scenario until the next session when you’re ready to deal with the encounter. As well, you should be aware that the contract ability can give the player more spotlight than you may be comfortable with giving. If this becomes a problem, you can handle such assassination attempts “off-screen” for minor characters with a simple class level check against a DC 10 + the target’s CR, consulting the following chart to see what happens. Talented Poisoner: When manufacturing drugs or poison, for every +5 the assassin adds to the Craft (alchemy) check DC, she may increase the save DC to resist the poison by 2. Weapon Focus: The assassin gains Weapon Focus as a bonus feat."
+        }
+      ],
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-corsair",
+      "name": "Corsair",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "category": "third-party",
+      "summary": "Pirate, buccaneer, adventurer—the corsair is all these things and more. The consummate adventurer, the corsair laughs in the face of danger, throws caution to the wind, and somehow escapes harm even in the most desperate of situations. Whether riding the waves on the deck of a swift schooner or swinging from a chandelier in a great hall, the corsair lives for the thrill of danger. The corsair is, at heart, a combatant. Unlike other martial characters, she eschews heavier armors in favor of speed and mobility. To compensate for her lighter armor, she uses every trick she can to overcome her opponents. At first, she comes to rely on unfair fighting techniques to slip past defenses and land crippling wounds. As she grows in power, she becomes more comfortable in unstable environments, fighting with finesse anywhere, from the rigging of a ship to the rolling deck of a galleon in a storm-tossed sea.",
+      "hit_die": "d10",
+      "alignment": "Though corsairs may be of any alignment, chaotic corsairs are by far the most common. It takes a free spirit to leave everything behind and embrace a life of adventure. In ethical terms, corsairs are drawn neither toward good or evil, as this class attracts the best and worst of people.",
+      "role": "The corsair is a fast, agile combatant, capable of delivering devastating damage under the right circumstances. Maneuverability is the corsair’s strength, slipping past the enemies’ front lines to wreak havoc from behind, similar to how a rogue functions in combat. In addition, most corsairs are charismatic, having strong personalities that aid them in positions of leadership.",
+      "class_skills": [
+        {
+          "skill": "Acrobatics",
+          "ability": null
+        },
+        {
+          "skill": "Appraise",
+          "ability": null
+        },
+        {
+          "skill": "Bluff",
+          "ability": null
+        },
+        {
+          "skill": "Climb",
+          "ability": null
+        },
+        {
+          "skill": "Diplomacy",
+          "ability": null
+        },
+        {
+          "skill": "Escape Artist",
+          "ability": null
+        },
+        {
+          "skill": "Intimidate",
+          "ability": null
+        },
+        {
+          "skill": "Knowledge (geography)",
+          "ability": null
+        },
+        {
+          "skill": "Perception",
+          "ability": null
+        },
+        {
+          "skill": "Profession (sailor)",
+          "ability": null
+        },
+        {
+          "skill": "Sense Motive",
+          "ability": null
+        },
+        {
+          "skill": "Swim",
+          "ability": null
+        }
+      ],
+      "skill_ranks_per_level": 4,
+      "starting_wealth": {
+        "dice": "4d6 x 10 gp",
+        "average_gp": 140
+      },
+      "progression": [
+        {
+          "level": 1,
+          "bab": [
+            1
+          ],
+          "fort": 2,
+          "ref": 2,
+          "will": 0,
+          "special": [
+            "Bonus feat",
+            "dirty fighting +1d4"
+          ]
+        },
+        {
+          "level": 2,
+          "bab": [
+            2
+          ],
+          "fort": 3,
+          "ref": 3,
+          "will": 0,
+          "special": [
+            "Corsair's luck 1/day"
+          ]
+        },
+        {
+          "level": 3,
+          "bab": [
+            3
+          ],
+          "fort": 3,
+          "ref": 3,
+          "will": 1,
+          "special": [
+            "Sea Legs (Freeport)"
+          ]
+        },
+        {
+          "level": 4,
+          "bab": [
+            4
+          ],
+          "fort": 4,
+          "ref": 4,
+          "will": 1,
+          "special": [
+            "Canny defense"
+          ]
+        },
+        {
+          "level": 5,
+          "bab": [
+            5
+          ],
+          "fort": 4,
+          "ref": 4,
+          "will": 1,
+          "special": [
+            "Bonus feat",
+            "dirty fighting +2d4"
+          ]
+        },
+        {
+          "level": 6,
+          "bab": [
+            6,
+            1
+          ],
+          "fort": 5,
+          "ref": 5,
+          "will": 2,
+          "special": [
+            "Rope Monkey",
+            "uncanny dodge"
+          ]
+        },
+        {
+          "level": 7,
+          "bab": [
+            7,
+            2
+          ],
+          "fort": 5,
+          "ref": 5,
+          "will": 2,
+          "special": [
+            "Corsair's luck 2/day"
+          ]
+        },
+        {
+          "level": 8,
+          "bab": [
+            8,
+            3
+          ],
+          "fort": 6,
+          "ref": 6,
+          "will": 2,
+          "special": [
+            "Improvised weapon fighting"
+          ]
+        },
+        {
+          "level": 9,
+          "bab": [
+            9,
+            4
+          ],
+          "fort": 6,
+          "ref": 6,
+          "will": 3,
+          "special": [
+            "Fast on your feet"
+          ]
+        },
+        {
+          "level": 10,
+          "bab": [
+            10,
+            5
+          ],
+          "fort": 7,
+          "ref": 7,
+          "will": 3,
+          "special": [
+            "Bonus feat",
+            "dirty fighting +3d4"
+          ]
+        },
+        {
+          "level": 11,
+          "bab": [
+            11,
+            6,
+            1
+          ],
+          "fort": 7,
+          "ref": 7,
+          "will": 3,
+          "special": [
+            "Improved uncanny dodge"
+          ]
+        },
+        {
+          "level": 12,
+          "bab": [
+            12,
+            7,
+            2
+          ],
+          "fort": 8,
+          "ref": 8,
+          "will": 4,
+          "special": [
+            "Corsair's luck 3/day"
+          ]
+        },
+        {
+          "level": 13,
+          "bab": [
+            13,
+            8,
+            3
+          ],
+          "fort": 8,
+          "ref": 8,
+          "will": 4,
+          "special": []
+        },
+        {
+          "level": 14,
+          "bab": [
+            14,
+            9,
+            4
+          ],
+          "fort": 9,
+          "ref": 9,
+          "will": 4,
+          "special": [
+            "Defensive roll"
+          ]
+        },
+        {
+          "level": 15,
+          "bab": [
+            15,
+            10,
+            5
+          ],
+          "fort": 9,
+          "ref": 9,
+          "will": 5,
+          "special": [
+            "Bonus feat",
+            "dirty fighting +4d4"
+          ]
+        },
+        {
+          "level": 16,
+          "bab": [
+            16,
+            11,
+            6,
+            1
+          ],
+          "fort": 10,
+          "ref": 10,
+          "will": 5,
+          "special": [
+            "Greater improvised weapon fighting"
+          ]
+        },
+        {
+          "level": 17,
+          "bab": [
+            17,
+            12,
+            7,
+            2
+          ],
+          "fort": 10,
+          "ref": 10,
+          "will": 5,
+          "special": [
+            "Corsair's luck 4/day"
+          ]
+        },
+        {
+          "level": 18,
+          "bab": [
+            18,
+            13,
+            8,
+            3
+          ],
+          "fort": 11,
+          "ref": 11,
+          "will": 6,
+          "special": [
+            "Uncanny tumbler"
+          ]
+        },
+        {
+          "level": 19,
+          "bab": [
+            19,
+            14,
+            9,
+            4
+          ],
+          "fort": 11,
+          "ref": 11,
+          "will": 6,
+          "special": [
+            "Uncanny balance"
+          ]
+        },
+        {
+          "level": 20,
+          "bab": [
+            20,
+            15,
+            10,
+            5
+          ],
+          "fort": 12,
+          "ref": 12,
+          "will": 6,
+          "special": [
+            "Bonus feat",
+            "dirty fighting +4d4"
+          ]
+        }
+      ],
+      "features": [
+        {
+          "name": "Weapon and Armor Proficiency",
+          "text": "Corsairs are proficient with all simple and martial weapons, light armor, and the buckler."
+        },
+        {
+          "name": "Bonus Feat",
+          "level": 1,
+          "text": "At 1st level, a corsair selects a bonus feat from the following list. She must meet all the prerequisites for that feat. At 5th level, and every five levels thereafter, she selects another bonus feat from the list for that level or any earlier levels at which she gains a bonus feat. 1st-Level Bonus Feat: Acrobatic, Agile Maneuvers, or Athletic. 5th-Level Bonus Feat: Combat Expertise, Improved Unarmed Strike, or Weapon Finesse. 10th-Level Bonus Feat: Improved Feint, Spring Attack, or Two-Weapon Fighting. 15th-Level Bonus Feat: Greater Two-Weapon Fighting, Improved Disarm, or Whirlwind Attack. 20th-Level Bonus Feat: Any fighter bonus feat."
+        },
+        {
+          "name": "Dirty Fighting",
+          "level": 1,
+          "text": "If a corsair can catch an opponent when he is unable to defend himself effectively from her attack, she can strike a vital spot for extra damage. Her attack deals extra damage any time her target would be denied a Dexterity bonus to AC (whether the target actually has a Dexterity bonus or not) or when she flanks her target. This extra damage is 1d4 at 1st level, and it increases by +1d4 at 5th level and again every five levels thereafter. Should she score a critical hit with dirty fighting, this extra damage is not multiplied. Ranged attacks can count as dirty fighting only if the target is within 30 feet. With a sap (blackjack) or an unarmed strike, a corsair can use dirty fighting to deal nonlethal damage instead of lethal damage. Unlike the rogue’s sneak attack, a corsair can use any weapon to deal nonlethal damage with dirty fighting by taking a –4 penalty to the attack roll. A corsair must be able to see the target well enough to pick out a vital spot and must be able to reach such a spot. She cannot use dirty fighting while striking a creature with concealment or striking the limbs of a creature whose vitals are beyond reach. Extra damage from dirty fighting stacks with similar types of extra damage including sneak attack damage."
+        },
+        {
+          "name": "Corsair's Luck (Ex)",
+          "level": 2,
+          "text": "A corsair has an uncanny ability to escape danger unscathed. Starting at 2nd level, she can use corsair’s luck to add one-half her class level (maximum +10) as an insight bonus to any attack roll, ability or skill check, or saving throw. She need not declare the use of this ability prior to the roll, however, she must declare use before the GM announces the success or failure of the roll."
+        },
+        {
+          "name": "Sea Legs (Freeport)",
+          "level": 3,
+          "text": "At 3rd level, a corsair gains Sea Legs as a bonus feat. She need not meet the prerequisites to gain this feat."
+        },
+        {
+          "name": "Canny Defense (Ex)",
+          "level": 4,
+          "text": "Starting at 4th level, a corsair can add her Charisma bonus (if any) as a dodge bonus to her Armor Class. She retains this bonus even if caught flat-footed. She loses this bonus, however, if she wears medium or heavy armor or carries a heavy load."
+        },
+        {
+          "name": "Rope Monkey (Ex)",
+          "level": 6,
+          "text": "At 6th level, a corsair gains Rope Monkey as a bonus feat. She need not meet the prerequisites to gain this feat."
+        },
+        {
+          "name": "Uncanny Dodge (Ex)",
+          "level": 6,
+          "text": "Also at 6th level, she can react to danger before her senses would normally allow her to do so. She retains her Dexterity bonus to AC (if any) even if caught flat-footed or struck by an invisible attacker. However, a corsair still loses her Dexterity bonus to AC if immobilized. If the corsair already has uncanny dodge from a different class, she automatically gains improved uncanny dodge instead."
+        },
+        {
+          "name": "Improvised Weapon Fighting (Ex)",
+          "level": 8,
+          "text": "A corsair can use just about anything as a weapon. Beginning at 8th level, she takes only a –2 penalty on attack rolls when fighting with an improvised weapon or a weapon with which she is not proficient. In addition, when fighting with a weapon inappropriately sized for her, the corsair takes only a –1 cumulative penalty per size difference."
+        },
+        {
+          "name": "Fast on your Feet (Ex)",
+          "level": 9,
+          "text": "At 9th level, the corsair can maneuver more easily. In place of taking a 5-foot step, she can immediately exchange positions with an adjacent ally."
+        },
+        {
+          "name": "Improved Uncanny Dodge (Ex)",
+          "level": 11,
+          "text": "Upon attaining 11th level, the corsair can no longer be flanked, denying opponents from dealing sneak attack damage (or similar extra damage effects) to her when flanking, unless the attacker has at least four more levels than she does. If the corsair already has improved uncanny dodge from a second class, the levels from the classes that grant uncanny dodge stack to determine the minimum level required to flank her."
+        },
+        {
+          "name": "Defensive Roll (Ex)",
+          "level": 14,
+          "text": "Starting at 14th level, the corsair can roll with a potentially lethal blow to take less damage from it than she otherwise would. Once per day, when she would be reduced to 0 or fewer hit points by damage in combat (from a weapon or other blow, not a spell or special ability), the corsair can attempt to roll with the damage. To use this ability, the corsair must attempt a Reflex saving throw (DC = damage dealt). If the save succeeds, she takes only half damage from the blow; if it fails, she takes full damage. She must be aware of the attack and able to react to it in order to execute her defensive roll—if she is denied her Dexterity bonus to AC, she can’t use this ability. If the corsair has evasion from another class, it does not apply to the defensive roll since this effect would not normally allow a character to make a Reflex save for half damage."
+        },
+        {
+          "name": "Greater Improvised Weapon Fighting (Ex)",
+          "level": 16,
+          "text": "The corsair can use just about anything as a weapon. At 16th level, she never takes a penalty to attack rolls made with an improvised weapon, nor does she take a penalty when fighting with a weapon one size larger than her. The corsair does, however, take a –1 penalty to attack rolls when using weapons more than one size larger or smaller, such as a Medium corsair fighting with a Tiny greatsword or Huge dagger. Finally, when fighting with a weapon with which she is not proficient, the corsair takes only a –1 penalty to attack rolls."
+        },
+        {
+          "name": "Uncanny Tumbler (Ex)",
+          "level": 18,
+          "text": "At 18th level, a corsair gains a +5 bonus on Acrobatics checks. When making an Acrobatics check to tumble, the corsair’s movement is not penalized, so each square of movement she tumbles through costs only 1 square of movement. In addition, as an immediate action, she can substitute an Acrobatics check for a Reflex save and if she succeeds, she may move up to one-half her speed. She must wait 5 rounds between each substitution use of this ability."
+        },
+        {
+          "name": "Uncanny Balance (Ex)",
+          "level": 19,
+          "text": "At 19th level, the corsair may always take 10 on an Acrobatics checks to balance even if rushed or threatened. When making such Acrobatics checks, roll twice and take the better result. She never loses her Dexterity bonus to AC while being attacked when balancing, and she takes no penalty for accelerated movement while balancing. Finally, when opposing a combat maneuver to trip or bull rush, she may substitute an Acrobatics check for her Strength or Dexterity check. She must wait 5 rounds between each substitution use of this ability."
+        }
+      ],
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion",
+      "bonus_feats": {
+        "levels": {
+          "1": [
+            "Acrobatic",
+            "Agile Maneuvers",
+            "Athletic"
+          ],
+          "5": [
+            "Combat Expertise",
+            "Improved Unarmed Strike",
+            "Weapon Finesse"
+          ],
+          "10": [
+            "Improved Feint",
+            "Spring Attack",
+            "Two-Weapon Fighting"
+          ],
+          "15": [
+            "Greater Two-Weapon Fighting",
+            "Improved Disarm",
+            "Whirlwind Attack"
+          ]
+        },
+        "waive": false,
+        "combat_from": 20
+      }
+    },
+    {
+      "id": "fp-monster-hunter",
+      "name": "Monster Hunter",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "category": "third-party",
+      "summary": "It’s a dangerous world, one filled with countless terrors, and horrid monsters lurking on the fringes of civilization with no goal beyond slaughter and rapine. Countless raids and endless warfare breed hatred and resentment in the victims, and on occasion one rises, committing his life to the ruination of his people’s enemies. The monster hunter is this individual—a gritty warrior who uses cunning and a focused set of abilities to defeat these opponents and rid the world of the danger they present. Whether destroying demons, removing infestations of monstrous spiders, or hunting down ogres, there’s a monster hunter for every horror. A monster hunter develops a set of abilities tied to a particular inclination and character concept. You can focus your development to defeat one type of monster or develop a broad set of talents to take on several different types of monsters. Skilled with a variety of weapons, you are as capable in combat as other martial characters. While there are advantages to a focused approach, there are great benefits to developing skills to combat several different types of monsters. Being diversely trained lets you know what to look for and so you are less likely to be surprised when a creature attacks. However, such diversity prohibits you from developing the best abilities provided by this class.",
+      "hit_die": "d10",
+      "alignment": "Good monster hunters develop abilities to destroy noteworthy evil creatures like demons, many dragons, undead, and dangerous magical beasts. Evil monster hunters focus on good outsiders, humanoids, fey, and good dragons. Also, laws often interfere with a monster hunter’s tactics, forcing him to circumvent them. Monster hunters are famous for discarding custom and laws, breaking into sealed vaults, churches, or castles to get at their prey. As a result, few monster hunters are lawful.",
+      "role": "The monster hunter is a specialized warrior, one that develops a set of unique abilities to better combat the enemies he fights. A monster hunter has access to a broad range of specialties, letting him pick his class features to respond to the nature of his adventures and the character of his foes. Should the monster hunter train his focus on one type of creature, he develops powerful abilities quickly, but at the expense of other class features. Or, the monster hunter can diversify, delaying access to the most powerful abilities, but learning to apply their knowledge to survive a variety of situations.",
+      "class_skills": [
+        {
+          "skill": "Climb",
+          "ability": null
+        },
+        {
+          "skill": "Diplomacy",
+          "ability": null
+        },
+        {
+          "skill": "Disable Device",
+          "ability": null
+        },
+        {
+          "skill": "Handle Animal",
+          "ability": null
+        },
+        {
+          "skill": "Intimidate",
+          "ability": null
+        },
+        {
+          "skill": "Knowledge (all)",
+          "ability": "int"
+        },
+        {
+          "skill": "Linguistics",
+          "ability": null
+        },
+        {
+          "skill": "Perception",
+          "ability": null
+        },
+        {
+          "skill": "Ride",
+          "ability": null
+        },
+        {
+          "skill": "Sense Motive",
+          "ability": null
+        },
+        {
+          "skill": "Stealth",
+          "ability": null
+        },
+        {
+          "skill": "Survival",
+          "ability": null
+        },
+        {
+          "skill": "Swim",
+          "ability": null
+        }
+      ],
+      "class_skills_note": "Use Rope is a 3.5 skill; Pathfinder folds it into Dexterity checks.",
+      "skill_ranks_per_level": 4,
+      "starting_wealth": {
+        "dice": "5d6 x 10 gp",
+        "average_gp": 175
+      },
+      "progression": [
+        {
+          "level": 1,
+          "bab": [
+            1
+          ],
+          "fort": 2,
+          "ref": 0,
+          "will": 2,
+          "special": [
+            "Monster lore",
+            "expert tracker"
+          ]
+        },
+        {
+          "level": 2,
+          "bab": [
+            2
+          ],
+          "fort": 3,
+          "ref": 0,
+          "will": 3,
+          "special": [
+            "Monster specialist"
+          ]
+        },
+        {
+          "level": 3,
+          "bab": [
+            3
+          ],
+          "fort": 3,
+          "ref": 1,
+          "will": 3,
+          "special": [
+            "Monster sense"
+          ]
+        },
+        {
+          "level": 4,
+          "bab": [
+            4
+          ],
+          "fort": 4,
+          "ref": 1,
+          "will": 4,
+          "special": [
+            "Monster specialist"
+          ]
+        },
+        {
+          "level": 5,
+          "bab": [
+            5
+          ],
+          "fort": 4,
+          "ref": 1,
+          "will": 4,
+          "special": [
+            "Danger sense"
+          ]
+        },
+        {
+          "level": 6,
+          "bab": [
+            6,
+            1
+          ],
+          "fort": 5,
+          "ref": 2,
+          "will": 5,
+          "special": [
+            "Monster specialist"
+          ]
+        },
+        {
+          "level": 7,
+          "bab": [
+            7,
+            2
+          ],
+          "fort": 5,
+          "ref": 2,
+          "will": 5,
+          "special": [
+            "Hit 'em hard +1"
+          ]
+        },
+        {
+          "level": 8,
+          "bab": [
+            8,
+            3
+          ],
+          "fort": 6,
+          "ref": 2,
+          "will": 6,
+          "special": [
+            "Monster specialist"
+          ]
+        },
+        {
+          "level": 9,
+          "bab": [
+            9,
+            4
+          ],
+          "fort": 6,
+          "ref": 3,
+          "will": 6,
+          "special": [
+            "Cause pain +1"
+          ]
+        },
+        {
+          "level": 10,
+          "bab": [
+            10,
+            5
+          ],
+          "fort": 7,
+          "ref": 3,
+          "will": 7,
+          "special": [
+            "Monster specialist"
+          ]
+        },
+        {
+          "level": 11,
+          "bab": [
+            11,
+            6,
+            1
+          ],
+          "fort": 7,
+          "ref": 3,
+          "will": 7,
+          "special": [
+            "Strong defense +1"
+          ]
+        },
+        {
+          "level": 12,
+          "bab": [
+            12,
+            7,
+            2
+          ],
+          "fort": 8,
+          "ref": 4,
+          "will": 8,
+          "special": [
+            "Monster specialist"
+          ]
+        },
+        {
+          "level": 13,
+          "bab": [
+            13,
+            8,
+            3
+          ],
+          "fort": 8,
+          "ref": 4,
+          "will": 8,
+          "special": [
+            "Hit 'em hard +2"
+          ]
+        },
+        {
+          "level": 14,
+          "bab": [
+            14,
+            9,
+            4
+          ],
+          "fort": 9,
+          "ref": 4,
+          "will": 9,
+          "special": [
+            "Monster specialist"
+          ]
+        },
+        {
+          "level": 15,
+          "bab": [
+            15,
+            10,
+            5
+          ],
+          "fort": 9,
+          "ref": 5,
+          "will": 9,
+          "special": [
+            "Cause pain +2"
+          ]
+        },
+        {
+          "level": 16,
+          "bab": [
+            16,
+            11,
+            6,
+            1
+          ],
+          "fort": 10,
+          "ref": 5,
+          "will": 10,
+          "special": [
+            "Monster specialist"
+          ]
+        },
+        {
+          "level": 17,
+          "bab": [
+            17,
+            12,
+            7,
+            2
+          ],
+          "fort": 10,
+          "ref": 5,
+          "will": 10,
+          "special": [
+            "Strong defense +2"
+          ]
+        },
+        {
+          "level": 18,
+          "bab": [
+            18,
+            13,
+            8,
+            3
+          ],
+          "fort": 11,
+          "ref": 6,
+          "will": 11,
+          "special": [
+            "Monster specialist"
+          ]
+        },
+        {
+          "level": 19,
+          "bab": [
+            19,
+            14,
+            9,
+            4
+          ],
+          "fort": 11,
+          "ref": 6,
+          "will": 11,
+          "special": [
+            "Hit 'em hard +3"
+          ]
+        },
+        {
+          "level": 20,
+          "bab": [
+            20,
+            15,
+            10,
+            5
+          ],
+          "fort": 12,
+          "ref": 6,
+          "will": 12,
+          "special": [
+            "Monster specialist"
+          ]
+        }
+      ],
+      "features": [
+        {
+          "name": "Weapon and Armor Proficiency",
+          "text": "Monster hunters are proficient with all simple and martial weapons, light and medium armors, and shields (but not tower shields)."
+        },
+        {
+          "name": "Monster Lore",
+          "level": 1,
+          "text": "Having studied a number of subjects and creatures, monster hunters have become well-versed in the special attacks, defenses, and vulnerabilities of the foes he hunts. The monster hunter may add his class level to his Knowledge skill when making a check to learn some piece of relevant information, as long as he has at least one rank in that skill. For information on the Knowledge skill and the monsters related to particular categories, see the Knowledge and Monsters sidebar."
+        },
+        {
+          "name": "Expert Tracker (Ex)",
+          "level": 1,
+          "text": "A monster hunter possesses great skill at locating his quarry. At first level, he gains a +2 bonus to Survival checks made to track."
+        },
+        {
+          "name": "Monster Specialist",
+          "level": 2,
+          "text": "The monster hunter’s training gives him a variety of techniques with which he can overcome just about any kind of monster. However, he develops specific talents that lend themselves to defeating monsters of a particular type. As the monster hunter advances, he can further specialize, increasing his skills against a monster type, or diversify, developing tools to help defeat several different types of foes.\n\nAberration Hunter: Sense Aberrations (Apprentice) (Su): At will, as a standard action, the monster hunter can automatically sense the presence or absence of aberrations within a 30-foot radius. After a second round of concentration—another standard action—he can detect the number of aberrations and the strength of the strongest aberration present. If he concentrates for a third round, the monster hunter can detect the strength and location of each aberration. If an aberration is outside his line of sight, the monster hunter discerns its direction, but not its exact location. Mastery: Once the monster hunter achieves mastery in this specialty, the range of this ability extends out to 60-feet. Smite Aberration ( Journeyman) (Su): Once per day, the monster hunter may make a special smite attack with a normal attack that applies only to aberrations. He adds his Intelligence bonus to the attack roll, and on a successful hit, the monster hunter deals extra damage equal to his class level. Mastery: The monster hunter may make a number of smite attacks per day equal to his Intelligence bonus (minimum 1). Thwart Aberration (Master) (Ex): Whenever targeted by an aberration’s spell, spell-like, or supernatural ability, the monster hunter may add his Intelligence bonus (if any) to his saving throw. Furthermore, if the save has a reduced effect for a successful save, such as Will partial or Reflex half, and the monster hunter succeeds on the saving throw, he instead takes no damage and is unaffected by the ability.\n\nAnimal Hunter: Detect Animals (Apprentice) (Sp): At will, as a standard action, the monster hunter can cast detect animals or plants (animals only) as a caster equal to his class level. Mastery: The monster hunter may use this ability as a swift action. Wilderness Lore ( Journeyman) (Ex): When making Survival checks to get along in the wild, the monster hunter can move up to three-quarters of his overland speed while hunting and foraging. In addition, he can provide food and water for two people for every 2 points by which the check exceeded 10. Finally, the monster hunter may add his Intelligence bonus to all Perception and Survival checks when tracking an animal. Mastery: Animals are considered one size smaller when grappling with the monster hunter. Beastmaster (Master) (Sp): The monster hunter gains the ability to cast a small number of spells as spell-like abilities. He may cast calm animals, hide from animals, and hold animal, each once per day. His caster level equals his class level. The save DCs for these spells are Intelligence-based.\n\nConstruct Hunter: Agility (Apprentice) (Ex): The monster hunter gains a +2 dodge bonus to AC against attacks of opportunities caused when he moves out of or within a construct’s threatened area. A condition that makes the monster hunter lose his Dexterity bonus to Armor Class (if any) also makes him lose his dodge bonus. Like all dodge bonuses, this ability stacks with the Mobility feat. Mastery: The monster hunter’s dodge bonus increases to +4. Tough ( Journeyman) (Ex): The monster hunter need never make a save against massive damage from attacks made by a construct. In addition, he gains a +2 insight bonus to saves against a construct’s special attacks. Mastery: The monster hunter’s insight bonus to saving throws against a construct’s special attacks increases to +4. Rend Dweomer (Master) (Su): The monster hunter may make a special touch attack to scramble the magical energy that grants a construct the semblance of life. On a successful attack, he deals 1d6 points of damage per class level (maximum 10d6). The monster hunter must wait 5 rounds between each use of this ability.\n\nDragon Hunter: Grit (Apprentice) (Ex): The monster hunter may add his Intelligence bonus to all saving throws against fear. Mastery: The monster hunter is immune to all fear effects. Evasion ( Journeyman) (Ex): Whenever the monster hunter makes a successful Reflex save against an attack that normally deals half damage on a successful save, he instead takes no damage. The monster hunter can only use this ability when wearing light or no armor. He cannot use evasion if helpless or somehow prevented from moving. Mastery: The monster hunter gains improved evasion. This works like evasion, except that while the monster hunter still takes no damage on a successful Reflex saving throw against attacks, he henceforth takes only half damage on a failed save. A helpless monster hunter does not gain the benefit of improved evasion. True Strike (Master) (Sp): The monster hunter may cast true strike as a spell-like ability. He must wait 5 rounds between each use of this ability. The monster hunter’s caster level equals his class level.\n\nElemental Hunter: Resist Energy (Apprentice) (Sp): The monster hunter may cast the resist energy spell as an immediate action. This ability functions exactly as the spell, but he is limited to acid, cold, electricity, or fire, and the monster hunter may only use this ability when he would take damage of one of the aforementioned energy types. The benefits last for a number of rounds equal to his Intelligence bonus (minimum 1 round) or until discharged, whichever occurs first, and he must wait 5 rounds in between each use of this ability. Mastery: The monster hunter may cast protection from energy instead of resist energy, subject to the same limitations as described above. Elemental Weapon ( Journeyman) (Su): As a standard action, the monster hunter can cause a melee weapon he is wielding to become wreathed with energy. He may select one energy type from any of the following: acid, cold, electricity, or fire. On a successful hit, the weapon deals 1d6 points of the appropriate energy damage. This effect lasts for a number of rounds equal to the monster hunter’s Intelligence bonus (minimum 1 round). The monster hunter must wait 5 rounds between each use of this ability. Mastery: An affected weapon deals an additional 3d6 points of damage of the appropriate type on a confirmed critical hit. Anti-elemental Aura (Master) (Su): The monster hunter emits an aura uncomfortable to elementals. The aura emanates 10 feet per point of his Intelligence bonus (minimum 10 feet). All elementals within the area take a –2 penalty to attack and damage rolls, saves, and checks. They lose this penalty if they move out of the range of the monster hunter’s aura.\n\nFey Hunter: Sharp Senses (Apprentice) (Ex): The monster hunter gains a +2 competence bonus on Perception checks. In addition, he gains a +2 bonus to Will saves against illusions. Mastery: The bonus on Perception checks and saves against illusions increases to +4. Spell Resistance ( Journeyman) (Su): The monster hunter gains spell resistance equal to 5 + his class level (maximum 15). Mastery: The monster hunter’s spell resistance equals 5 + his class level (no maximum). See.Invisibility (Master) (Sp): The monster hunter is always under the effect of a see invisibility spell. This spell may be dispelled, but he can reactivate it as a swift action.\n\nGiant Hunter: Giant Slayer (Apprentice) (Ex): The monster hunter gains a +1 bonus on attack rolls made to hit giants. In addition, he gains a +2 dodge bonus to Armor Class against giants. Any time the monster hunter loses his Dexterity bonus (if any) to Armor Class, such as when caught flat-footed, he loses this dodge bonus too. Mastery: The bonus to attack rolls increases to +2. Diehard ( Journeyman): The monster hunter gains the Diehard feat as a bonus feat. He need not meet the prerequisites for this feat. Mastery: The monster hunter gains Toughness as a bonus feat. Seize Opportunity (Master) (Ex): Whenever a giant attacks and misses the monster hunter, he may immediately move up to one-half his movement as an immediate action. Movement from this ability does not provoke attacks of opportunity.\n\nHumanoid Hunter: The monster hunter may select this type of hunter multiple times. The effects do not stack. Each time, select a new humanoid subtype. Favored Enemy (Apprentice) (Ex): Select one subtype of humanoid from any of the following: aquatic, dwarf, elf, goblinoid, gnoll, gnome, halfling, human, orc, or reptilian. Against this subtype, the monster humter gains a +2 bonus on Bluff, Perception, Sense Motive, and Survival checks. Likewise, the monster hunter gets a +2 bonus on weapon damage rolls against such creatures. This ability stacks with a ranger’s favored enemy class feature. Mastery: The monster hunter’s favored enemy bonus increases by +2. Smite Humanoid ( Journeyman) (Su): Once per day, the monster hunter may make a smite attack against a humanoid with a subtype that he selected for his apprentice ability using one normal melee attack. The monster hunter adds his Intelligence bonus (if any) to his attack roll and he deals 1 extra point of damage per class level. If the monster hunter accidentally smites a creature that is not a humanoid of the appropriate subtype, the smite has no effect, but the ability is still used up for that day. Mastery: The monster hunter may use this ability twice per day. Hold Humanoid (Master) (Sp): For a number of times per day equal to his Intelligence bonus (minimum 1/day), the monster hunter may cause a single humanoid creature of a subtype that he selected for his apprentice ability to become immobile unless that creature succeeds on a Will save (DC 13 + the monster hunter’s Intelligence modifier). An affected creature functions as if under the effects of a hold person spell and is entitled to a new save each round to break free from the effect. The monster hunter’s caster level equals his class level.\n\nMagical Beast Hunter: Hardy (Apprentice) (Ex): As an immediate action, the monster hunter may add his Intelligence bonus (if any) as an insight bonus to any one saving throw. He must wait 5 rounds between each use of this ability. Mastery: The monster hunter gains a +1 insight bonus on all saves. Evasion ( Journeyman) (Ex): The monster hunter gains evasion. This ability functions exactly as described under the journeyman ability of the dragon hunter. If the monster hunter already has evasion, he gains improved evasion instead. Mastery: The monster hunter gains improved evasion. This works like evasion, except that while the monster hunter still takes no damage on a successful Reflex saving throw against attacks, he henceforth takes only half damage on a failed save. A helpless monster hunter does not gain the benefit of improved evasion. Dreadful Blow (Master) (Ex): As a full-round action, the monster hunter may make a single attack against a magical beast using his highest base attack bonus. If the attack hits, in addition to normal damage, the magical beast must succeed on a Fortitude save (DC 10 + one-half the monster hunter’s class level + his Intelligence modifier) or lose access to all supernatural abilities for a number of rounds equal to the monster hunter’s Intelligence bonus. The monster hunter must wait 5 rounds between each use of this ability.\n\nMonstrous Humanoid Hunter: Expert Tracker (Apprentice) (Ex): The monster hunter may add his Intelligence bonus (if any) as an insight bonus on all Survival checks. In addition, when fighting monstrous humanoids, he gains a +2 bonus on damage rolls. Mastery: The damage bonus increases to +4. Incredible Toughness ( Journeyman) (Ex): The monster hunter gains +1 hit point per class level. This bonus is retroactive. Mastery: The monster hunter gain Great Fortitude as a bonus feat. If he already has this feat, he instead gains Toughness. Crippling Attack (Master) (Ex): As a full-round action, the monster hunter may make a single attack against a monstrous humanoid using his highest base attack bonus. If the attack hits, in addition to normal damage, the creature must succeed on a Fortitude save (DC 10 + one-half the monster hunter’s class level + his Intelligence modifier) or take Constitution damage equal to 1 + the monster hunter’s Intelligence bonus (minimum 2 points of damage). The monster hunter must wait 5 rounds between each use of this ability.\n\nOoze Hunter: Resistance to Acid (Apprentice) (Ex): The monster hunter gains resistance to acid 5. Mastery: The monster hunter’s resistance to acid increases to 10 and he may add his Intelligence bonus (if any) to all saving throws against paralysis. Turn Ooze ( Journeyman) (Su): For a number of times per day equal to his Intelligence bonus (minimum 1/day), the monster hunter can turn oozes. This ability otherwise functions exactly as if the monster hunter were a cleric with the Turn Undead feat. Mastery: The monster hunter gains 3 additional uses of this ability per day. Expert Grappler (Master) (Ex): The monster hunter gains Improved Grapple as a bonus feat. If he already has this feat, he may instead add his Intelligence bonus on grapple checks.\n\nOutsider Hunter: The monster hunter may select this type of hunter multiple times. The effects do not stack. Each time, select a new outsider subtype. Align Weapon (Apprentice) (Sp): Select one of the following subtypes: chaotic, evil, good, or lawful. As an immediate action, the monster hunter may add the opposite subtype—good to fight evil, chaos to fight law—as a damage descriptor to his weapon for the purposes of overcoming damage reduction. The weapon remains aligned for a number of rounds equal to his Intelligence bonus (minimum 1). Mastery: The monster hunter may cast the align weapon spell as a spell-like ability for a number of times per day equal to his Intelligence bonus (minimum 1/day). Turn Outsider ( Journeyman) (Su): For a number of times per day equal to his Intelligence bonus (minimum 1/day), the monster hunter can turn outsiders of the subtype he selected for his apprentice ability. Thus ability otherwise functions exactly as if the monster hunter were a cleric with the Turn Undead feat. Mastery: The monster hunter gains 3 additional uses of this ability per day. Dimensional Interference (Master) (Su): The monster hunter emits an aura out to a range of 10 feet per point of his Intelligence bonus (minimum 10 ft.). Outsiders of his selected type that attempt to cast conjuration spells or use conjuration spell-like abilities must first succeed on an opposed level check against him. If the monster hunter beats the outsider’s check result, their spell or spell-like effect fails. This ability is always active, though the monster hunter can suppress it for a round as a standard action.\n\nPlant Hunter: Detect Animals or Plants (Apprentice) (Sp): As a standard action, the monster hunter can cast detect animals or plants (plants only) as a caster equal to his class level. Mastery: The monster hunter may cast this spell as a swift action. Blight Touch ( Journeyman) (Su): As a standard action, the monster hunter may make a single melee touch attack against a plant creature. If he hits the creature, it takes 1d6 points of damage per point of his Intelligence bonus (minimum 1d6). The monster hunter must wait 5 rounds between each use of this ability. Mastery: Damage dealt by blight touch increases to 1d8 points of damage per point of the monster hunter’s Intelligence bonus (minimum 1d8). Repel Plants (Master) (Su): Plants sense danger from the monster hunter and will not willingly approach him. Any plant creature that’s within the range of the monster hunter’s presence (10-foot radius per point of his Intelligence bonus, minimum of 10 feet) takes a –4 penalty to attack and damage rolls, saves, and checks.\n\nUndead Hunter: Turn Undead (Apprentice) (Su): For a number of times per day equal to the monster hunter’s Intelligence bonus (minimum 1/day), he can turn undead. This ability otherwise functions exactly as if the monster hunter were a cleric with the Turn Undead feat. If he can already turn undead, his monster hunter levels stack with his other levels for the purposes of determining the saving throw DC. The monster hunter gains no other benefits, such as the ability to channel energy or convert spells to healing. Mastery: The monster hunter gains 3 additional uses of this ability per day. Ghost Touch Weapon ( Journeyman) (Su): For a number of rounds per day equal to his Intelligence bonus (minimum 1 round), the monster hunter may grant a magic weapon the ghost touch ability, allowing him to hit incorporeal creatures. Granting the weapon this property is a swift action. Granting this property to a ranged weapon confers the benefit onto its ammunition. Mastery: Any weapon the monster hunter wields counts as having the ghost touch property. Turn Vulnerability (Master) (Sp): Undead sense danger from the monster hunter and will not willingly approach him. Any undead creature that’s within the range of his influence (10-foot radius per point of his Intelligence bonus, minimum of 10 feet) counts as having 2 Hit Dice fewer than it actually has for the purposes of resolving turn or rebuke undead attempts.\n\nVermin Hunter: Poison Resistance (Apprentice) (Ex): The monster hunter may add his Intelligence bonus (minimum +1) to all saves against poison. In addition, he may add his Intelligence bonus as an insight bonus on Escape Artist checks. Mastery: The monster hunter become immune to poison that originates from vermin creatures. Turn Vermin ( Journeyman) (Su): For a number of times per day equal to his Intelligence bonus (minimum 1/day), the monster hunter can turn vermin. This ability otherwise functions as if the monster hunter were a cleric with the Turn Undead feat. Mastery: The monster hunter gain 3 more uses of this ability per day. Hide from Vermin (Master) (Sp): Vermin have a difficult time sensing the monster hunter’s presence. He gains concealment (20% miss chance) against all attacks made by vermin."
+        },
+        {
+          "name": "Monster Sense (Ex)",
+          "level": 3,
+          "text": "At 3rd level, the monster hunter gains a +1 bonus per different specialized foe to Perception and Survival checks. Thus, a monster hunter with two specialized foes (i.e. humans and vermin) gains a +2 bonus to these checks, while a monster hunter with five gains a +5 bonus."
+        },
+        {
+          "name": "Danger Sense (Ex)",
+          "level": 5,
+          "text": "At 5th level, the monster hunter gains a +1 bonus to initiative checks per specialized foe. Thus, a monster hunter with three different specialized foes (dragons, orcs, and undead for example) gains a +3 bonus to initiative checks."
+        },
+        {
+          "name": "Hit 'Em Hard (Ex)",
+          "level": 7,
+          "text": "At 7th level, the monster hunter gains a +1 bonus to attack rolls made against any creatures types for which he has the monster specialist ability. This ability is retroactive, such that if he selects a new creature type at 8th level, the bonus applies. The bonus increases to +2 at 13th level and +3 at 19th level."
+        },
+        {
+          "name": "Cause Pain (Ex)",
+          "level": 9,
+          "text": "Beginning at 9th level, the monster hunter learns to inflict great pain upon his chosen foes. Whenever he inflicts damage with a melee or ranged weapon, the monster hunter inflicts an additional +1 point of damage to any creature whose type is one he has selected with the monster specialist ability. This ability is retroactive, such that if he selects a new creature type at 10th level, the bonus applies. The bonus increases to +2 at 15th level."
+        },
+        {
+          "name": "Strong Defense (Ex)",
+          "level": 11,
+          "text": "At 11th level, the monster hunter has a better chance to shake off the special abilities and spells of his chosen enemies. He adds +1 to all his saving throws against any effect from a creature whose type he has selected with the monster specialist ability. This ability is retroactive, such that if he selects a new creature type at 12th level, the bonus applies. The bonus increases to +2 at 17th level."
+        }
+      ],
+      "additional_rules": [
+        {
+          "name": "Knowledge & Monsters",
+          "text": "Starting at 2nd level, the monster hunter selects a specialization from any of the following: aberration hunter, animal hunter, construct hunter, dragon hunter, elemental hunter, fey hunter, humanoid hunter, magical beast hunter, monstrous humanoid hunter, ooze hunter, outsider hunter, plant hunter, undead hunter, or vermin hunter. He gains the apprentice ability of the specialization. Every other level thereafter, the monster hunter may select a new specialization or improve an existing one, gaining the journeyman ability or master ability. He retains all benefits of lower levels of specialization. Gaining mastery in a specialty confers additional benefits to all abilities as presented in each description."
+        }
+      ],
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-noble",
+      "name": "Noble",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "category": "third-party",
+      "summary": "The noble is the king of interaction; he is the social elite, the commander of soldiers, the master of information, and the handler of political power, all rolled into one. In many fantasy campaigns, the noble is the member of the ruling class who, by birthright, has been tasked with governing the commoners under his influence. Similarly, nobles can be classified as anyone in a position of leadership who has received special training to perform in such a capacity. More than wealthy landowners, there are many heads of organizations, military commanders, and even natural-born leaders drawn from the lower classes who may function as nobles even though they lack social class or standing. Most true nobles are members of a noble house, an organization based on the noble family that exerts great influence over the politics and the people around them. Some nobles, such as those who serve in the military, come from some type of officer-training background that instills the knowledge they need to be an effective leader. Other nobles, such as those who lead less regal (and legal) organizations, promote themselves through their own talents and leadership ability.",
+      "hit_die": "d8",
+      "alignment": "Since a noble prefers to be in control of himself and those around him, he tends towards law. A noble determines his motivations from the good-evil axis, such that benevolent leaders are typically good while despots, absorbed with themselves and their achievements, gravitate toward evil.",
+      "role": "The noble is an exceptional leader, blessed with natural social abilities. Whether manipulating others into doing his will or steeling the resolve of outnumbered troops, the noble is always in control of himself and his followers. A master of subtlety and social interaction, the noble reads emotions and actions like words on a page and uses that knowledge as a weapon or lure depending on the situation.",
+      "class_skills": [
+        {
+          "skill": "Appraise",
+          "ability": null
+        },
+        {
+          "skill": "Bluff",
+          "ability": null
+        },
+        {
+          "skill": "Craft",
+          "ability": null
+        },
+        {
+          "skill": "Diplomacy",
+          "ability": null
+        },
+        {
+          "skill": "Intimidate",
+          "ability": null
+        },
+        {
+          "skill": "Knowledge (all)",
+          "ability": "int"
+        },
+        {
+          "skill": "Linguistics",
+          "ability": null
+        },
+        {
+          "skill": "Perform",
+          "ability": null
+        },
+        {
+          "skill": "Perception",
+          "ability": null
+        },
+        {
+          "skill": "Profession",
+          "ability": null
+        },
+        {
+          "skill": "Ride",
+          "ability": null
+        },
+        {
+          "skill": "Sense Motive",
+          "ability": null
+        }
+      ],
+      "skill_ranks_per_level": 6,
+      "starting_wealth": {
+        "dice": "8d6 x 10 gp",
+        "average_gp": 280
+      },
+      "progression": [
+        {
+          "level": 1,
+          "bab": [
+            0
+          ],
+          "fort": 0,
+          "ref": 2,
+          "will": 2,
+          "special": [
+            "Inspire",
+            "Leadership",
+            "material aid"
+          ],
+          "columns": {
+            "Leadership bonus": "+0"
+          }
+        },
+        {
+          "level": 2,
+          "bab": [
+            1
+          ],
+          "fort": 0,
+          "ref": 3,
+          "will": 3,
+          "special": [
+            "Breeding",
+            "organize +2"
+          ],
+          "columns": {
+            "Leadership bonus": "+1"
+          }
+        },
+        {
+          "level": 3,
+          "bab": [
+            2
+          ],
+          "fort": 1,
+          "ref": 3,
+          "will": 3,
+          "special": [
+            "Influence I"
+          ],
+          "columns": {
+            "Leadership bonus": "+1"
+          }
+        },
+        {
+          "level": 4,
+          "bab": [
+            3
+          ],
+          "fort": 1,
+          "ref": 4,
+          "will": 4,
+          "special": [
+            "Inspire"
+          ],
+          "columns": {
+            "Leadership bonus": "+2"
+          }
+        },
+        {
+          "level": 5,
+          "bab": [
+            3
+          ],
+          "fort": 1,
+          "ref": 4,
+          "will": 4,
+          "special": [
+            "Breeding"
+          ],
+          "columns": {
+            "Leadership bonus": "+2"
+          }
+        },
+        {
+          "level": 6,
+          "bab": [
+            4
+          ],
+          "fort": 2,
+          "ref": 5,
+          "will": 5,
+          "special": [
+            "Influence II"
+          ],
+          "columns": {
+            "Leadership bonus": "+3"
+          }
+        },
+        {
+          "level": 7,
+          "bab": [
+            5
+          ],
+          "fort": 2,
+          "ref": 5,
+          "will": 5,
+          "special": [
+            "Inspire",
+            "organize +4"
+          ],
+          "columns": {
+            "Leadership bonus": "+3"
+          }
+        },
+        {
+          "level": 8,
+          "bab": [
+            6,
+            1
+          ],
+          "fort": 2,
+          "ref": 6,
+          "will": 6,
+          "special": [
+            "Breeding"
+          ],
+          "columns": {
+            "Leadership bonus": "+4"
+          }
+        },
+        {
+          "level": 9,
+          "bab": [
+            6,
+            1
+          ],
+          "fort": 3,
+          "ref": 6,
+          "will": 6,
+          "special": [
+            "Influence III"
+          ],
+          "columns": {
+            "Leadership bonus": "+4"
+          }
+        },
+        {
+          "level": 10,
+          "bab": [
+            7,
+            2
+          ],
+          "fort": 3,
+          "ref": 7,
+          "will": 7,
+          "special": [
+            "Inspire"
+          ],
+          "columns": {
+            "Leadership bonus": "+5"
+          }
+        },
+        {
+          "level": 11,
+          "bab": [
+            8,
+            3
+          ],
+          "fort": 3,
+          "ref": 7,
+          "will": 7,
+          "special": [
+            "Breeding"
+          ],
+          "columns": {
+            "Leadership bonus": "+5"
+          }
+        },
+        {
+          "level": 12,
+          "bab": [
+            9,
+            4
+          ],
+          "fort": 4,
+          "ref": 8,
+          "will": 8,
+          "special": [
+            "Influence IV",
+            "organize +6"
+          ],
+          "columns": {
+            "Leadership bonus": "+6"
+          }
+        },
+        {
+          "level": 13,
+          "bab": [
+            9,
+            4
+          ],
+          "fort": 4,
+          "ref": 8,
+          "will": 8,
+          "special": [
+            "Inspire"
+          ],
+          "columns": {
+            "Leadership bonus": "+6"
+          }
+        },
+        {
+          "level": 14,
+          "bab": [
+            10,
+            5
+          ],
+          "fort": 4,
+          "ref": 9,
+          "will": 9,
+          "special": [
+            "Breeding"
+          ],
+          "columns": {
+            "Leadership bonus": "+7"
+          }
+        },
+        {
+          "level": 15,
+          "bab": [
+            11,
+            6,
+            1
+          ],
+          "fort": 5,
+          "ref": 9,
+          "will": 9,
+          "special": [
+            "Influence V"
+          ],
+          "columns": {
+            "Leadership bonus": "+7"
+          }
+        },
+        {
+          "level": 16,
+          "bab": [
+            12,
+            7,
+            2
+          ],
+          "fort": 5,
+          "ref": 10,
+          "will": 10,
+          "special": [
+            "Inspire"
+          ],
+          "columns": {
+            "Leadership bonus": "+8"
+          }
+        },
+        {
+          "level": 17,
+          "bab": [
+            12,
+            7,
+            2
+          ],
+          "fort": 5,
+          "ref": 10,
+          "will": 10,
+          "special": [
+            "Breeding",
+            "organize +8"
+          ],
+          "columns": {
+            "Leadership bonus": "+8"
+          }
+        },
+        {
+          "level": 18,
+          "bab": [
+            13,
+            8,
+            3
+          ],
+          "fort": 6,
+          "ref": 11,
+          "will": 11,
+          "special": [
+            "Influence VI"
+          ],
+          "columns": {
+            "Leadership bonus": "+9"
+          }
+        },
+        {
+          "level": 19,
+          "bab": [
+            14,
+            9,
+            4
+          ],
+          "fort": 6,
+          "ref": 11,
+          "will": 11,
+          "special": [
+            "Inspire"
+          ],
+          "columns": {
+            "Leadership bonus": "+9"
+          }
+        },
+        {
+          "level": 20,
+          "bab": [
+            15,
+            10,
+            5
+          ],
+          "fort": 6,
+          "ref": 12,
+          "will": 12,
+          "special": [
+            "Breeding"
+          ],
+          "columns": {
+            "Leadership bonus": "+10"
+          }
+        }
+      ],
+      "features": [
+        {
+          "name": "Weapon and Armor Proficiency",
+          "text": "The noble is proficient with all simple and martial weapons, and all armor and shields (except tower shields)."
+        },
+        {
+          "name": "Inspire (Ex)",
+          "level": 1,
+          "text": "The noble has the ability to unlock the potential for greatness in those around him and overwhelm his enemies with feelings of inferiority and weakness. At 1st level and every three levels thereafter, the noble may select an inspire ability from any of those described here. His target must be within 60 feet and she must be able to hear the noble clearly. For most inspire abilities to take effect, the noble must succeed on a Leadership check (1d20 + the noble’s Leadership score). If the check succeeds, the targets gain the benefits or drawbacks of the effect for a number of rounds equal to one-half the noble’s class level (minimum 1 round). For each additional target beyond the first within range and he would affect, increase the DC by 2. The noble may only have one inspire ability active at a time. If he activates a second ability, the first immediately ends. Using an inspire ability requires a standard action that does not provoke an attack of opportunity. He may use the ability as a swift action, but the DC increases by 10 and the effects last just 1 round. All inspire abilities are extraordinary, mind-affecting effects. The noble may use inspire once per day per class level. Awe: The noble’s mere presence overcomes his target. The noble must make a Leadership check opposed by his target’s modified level check (1d20 + its level + its Wisdom modifier + any bonuses against fear). Against multiple targets, just roll once. If the noble’s check succeeds, the target is dazed. Each round the effect persists, the target is entitled to another modified level check to throw off the effects of awe. In addition, if at any time the noble attacks the target, the effect immediately ends. Competence: The noble helps focus a target’s attention on a particular task. If he succeeds on a DC 10 Leadership check, his target gains a +2 competence bonus on all skill checks. Complacency: The noble causes a target to relax and let down his guard. If he succeeds on a DC 15 Leadership check, his target takes a –5 competence penalty on Perception checks and a –2 competence penalty on sleep spells and effects. Courage: The noble bolsters his allies against fear. If he succeeds on a DC 15 Leadership check, his target receives a +1 morale bonus on saving throws against charm and fear effects and a +1 morale bonus on attack and weapon damage rolls. Fear: The noble’s presence disturbs his foes, filling them with fear. He must make a Leadership check opposed by his target’s modified level check (1d20 + its level + its Wisdom modifier + any bonuses against fear). Against multiple targets, just roll once. If the check succeeds, the target is shaken. If the noble beats his target’s check by 5 or more, the target is cowering instead. Fury: The noble incites his target to acts of reckless violence. When used on a willing target, the noble must succeed on a DC 20 Leadership check. Against an unwilling target, the noble must make a Leadership check opposed by his target’s modified level check (1d20 + its level + its Wisdom modifier + any bonuses against enchantment effects). Against multiple targets, just roll once. If the noble succeeds on the check, his target enters a screaming rage, as if under the effects of the rage spell. Greatness: The noble may inspire greatness in an ally, encouraging her to greater fighting ability. If the noble succeeds on a DC 25 Leadership check, his target gains 10 temporary hit points, a +2 competence bonus on attack rolls and a +1 competence bonus on Fortitude saves. Heroics: The noble fills his target with tremendous heroism. If he succeeds on a DC 30 Leadership check, his target gains a +4 morale bonus on saving throws and a +4 dodge bonus to AC."
+        },
+        {
+          "name": "Leadership",
+          "level": 1,
+          "text": "At 1st level, the noble gains the Leadership feat, even if he does not meet the prerequisites. His cohort’s level is still limited to two less than his character level, so the noble must be at least 3rd level to gain a 1st-level cohort. In addition to the normal benefits of the Leadership feat, the noble uses his Leadership score to utilize many of his other class features."
+        },
+        {
+          "name": "Material Aid (Ex)",
+          "level": 1,
+          "text": "A noble has certain expectations when it comes to dealing with his own kind and so he can exploit the standing obligations of hospitality maintained by local rulers and other nobles. As long as the noble travels in his homeland or a land friendly to his homeland, he need never pay for food or lodging, as the noble gains these things from the local aristocracy. This ability may extend to his adventuring party depending on the noble, his nature, and motivations as determined by the GM."
+        },
+        {
+          "name": "Breeding (Ex)",
+          "level": 2,
+          "text": "The noble’s station creates more opportunities to learn and study under a variety of masters, giving him advanced training in a variety of areas. At 2nd level, he selects one area of expertise. He gains that expertise’s novice ability. At 5th level and every three levels thereafter, he may improve an existing area of expertise, gaining the next level of master (student, master, and finally savant), or select a new area of expertise, gaining the novice ability of that discipline.\n\nArcane Training: The noble has spent time under the tutelage of a wizard, sorcerer, or some other practitioner of arcane magic. To select this type of training, he must have an Intelligence or Charisma score of 11 or higher. Novice: The noble gains a +4 competence bonus divided as he chooses between, Knowledge (arcana), Knowledge (planes), Spellcraft, and Use Magic Device. Student: The noble may cast detect magic and read magic each once per day as spell-like abilities. His caster level equals one-half his class level. If he also has the Student ability of Religious Training, he may cast each of these spells twice per day. Master: If the noble has class levels in an arcane spellcasting class, he increases the caster level in that class by one. Otherwise, he selects one 0-level and one 1st-level sorcerer/wizard spell. He may cast each spell as a spell-like ability once per day. His caster level equals one-half his class level. The save DC, if any, is Intelligence- or Charisma-based. Savant: If the noble has class levels in an arcane spellcasting class, he increases the caster level in that class by one. Otherwise, he selects one 0-level, one 1st-level, and one 2nd-level sorcerer/wizard spell. He may cast each spell as a spell-like ability once per day. The noble’s caster level equals one-half his class level. The save DC, if any, is Intelligence- or Charisma-based.\n\nDiplomatic Training: The noble has been trained in the arts of diplomacy and negotiation. He must have a Charisma score of 11 or higher to select this area of expertise. Novice: The noble gains fluency in an extra three languages (except secret languages such as Druidic). Student: If the noble makes a DC 25 Sense Motive check as a swift action, he may add his Intelligence bonus as an insight bonus to a Bluff, Diplomacy, or Intimidate check against the target of his Sense Motive check. The noble may only use this ability when interacting with creatures of his type (humanoid, monstrous humanoid, and so on). Master: The noble can urge a target to take a particular course of action. He must make a Leadership check opposed by the target’s modified level check (1d20 + its level + its Wisdom modifier + any bonuses against mind-affecting effects). If the check succeeds, the noble affects his target as if he targeted her with the suggestion spell. This is an extraordinary ability. Savant: The noble gains a +4 circumstance bonus to his Leadership score for the purpose of determining his cohort’s and followers’ levels.\n\nIllicit Training: The noble gained an unconventional education from criminal and unsavory people likely far below his station. He must have Intelligence and Dexterity scores of 11 or higher to select this area of expertise. Novice: The noble gains a +4 competence bonus divided as he chooses between Disable Device, Linguistics, Sleight of Hand, or Stealth. Student: The noble gains sneak attack +1d6. This ability functions exactly as the rogue ability of the same name and stacks with all other sources of similar damage. See Pathfinder Core Rulebook for details. Master: The noble gains underworld connections. He may extend material aid to criminal outfits in his home city. Savant: The noble’s sneak attack damage increases by +1d6.\n\nMilitary Training: The noble received extensive military training, focused largely on strategy and tactics and leading men in battle. Novice: The noble may use the aid another action in combat to assist any ally within 30 feet that can clearly see and hear him. Student: The noble gains Mounted Combat as a bonus feat. Master: The noble may issue a command to those beneath his station. This ability functions exactly like the command spell. Unwilling targets are entitled to a Will save (DC 10 + one-half the noble’s class level + his Charisma bonus) to resist this effect. A target that successfully saves is immune to this ability for 24 hours. This is an extraordinary ability. Savant: As the master ability, but the ability functions as the greater command spell.\n\nScholarly Training: The noble received an excellent education and are learned about a great many subjects. He must have an Intelligence score of 11 or higher to select this area of expertise. Novice: The noble adds half his class level to all Knowledge skill. Student: The noble gain a +4 competence bonus divided as he chooses between any Knowledge skills. Master: The noble gains a +2 circumstance bonus to any Knowledge skill in which he has 5 ranks or more. If he later gains five ranks in a different Knowledge skill, he gains this bonus at that time. Scholar: All Intelligence-based skills are trained skills for the noble.\n\nReligious Training: The noble received extensive religious training, learning the intricacies of his faith."
+        },
+        {
+          "name": "Organize (Ex)",
+          "level": 2,
+          "text": "Starting at 2nd level, the noble can help allies complete a task by offering useful advice and words of encouragement. Whenever a group of characters uses the aid another action to enhance a skill check, attack roll, or Armor Class, the noble makes his own aid another check and then targets a number of characters equal to one-half his class level. If successful, all affected characters who are aiding add the indicated bonus to the bonus ordinarily conferred by the aid another action. For example, a 5th-level noble uses organize on three characters who aid a fourth in attacking an ogre. The three characters must hit an Armor Class 10 in order to each grant a +2 bonus to the attacker’s attack roll. The noble makes an attack roll against an AC 10 and hits. So, the other characters now add a +4 bonus each to the attacker’s attack roll."
+        },
+        {
+          "name": "Influence (Ex)",
+          "level": 3,
+          "text": "The noble has a certain sphere of influence and can coax others to perform tasks that benefit him and his companions. Examples include calling in favors, bullying a weak-willed thug, blackmailing another powerful noble, bribing a guard, or convincing an artisan to make something at a reduced price. Starting at 3rd level, select one of the following skills: Bluff, Diplomacy, Disguise, Handle Animal, Intimidate, or Perform. The noble gains a +1 bonus on all checks related to this skill. At 6th level and every three levels thereafter, he may select another skill to which he may apply this bonus. As well, the bonus to all previously selected skills increase by +1. For example, a 3rd level noble selected Bluff and gains a +1 bonus on all Bluff checks. At 6th level, the noble selects Diplomacy. His bonus to Bluff checks increases to +2 and he gains a +1 bonus on all Diplomacy checks."
+        }
+      ],
+      "additional_rules": [
+        {
+          "name": "Nobles and Aristocrats",
+          "text": "The relationship between the noble base class and the aristocrat NPC class described in the Pathfinder Core Rulebook is similar to the one between the fighter and the warrior. The noble occupies the same social strata as aristocrats but reflects advanced training, and a special knack for statecraft and intrigue over that of the common aristocrat. You can use both of these classes side-by-side, with NPCs possibly having levels in both aristocrat and noble, just aristocrat, or maybe all noble, depending on their skill and importance to the overall campaign. Novice: The noble gains a +4 competence bonus divided as he chooses between Diplomacy, Heal, Knowledge (religion), and Knowledge (planes). Student: The noble may cast detect magic and read magic each once per day as spell-like abilities. His caster level equals one-half his class level. If he also has the Student ability of Arcane Training, he may cast each of these spells twice per day. Master: If the noble has class levels in a divine spellcasting class, he increases the caster level in that class by one. Otherwise, he selects one 0-level and one 1st-level cleric spell. The noble may cast each spell as a spell-like ability once per day. His caster level equals one-half his class level. The save DC, if any, is Intelligence- or Charisma-based. Savant: If the noble has class levels in a divine spellcasting class, he increases the caster level in that class by one. Otherwise, he selects one 0-level, one 1st-level, and one 2nd-level cleric spell. The noble may cast each spell as a spell-like ability once per day. His caster level equals one-half his class level. The save DC, if any, is Intelligence- or Charisma-based."
+        }
+      ],
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-survivor",
+      "name": "Survivor",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "category": "third-party",
+      "summary": "Armies sweep through villages, slaughtering indiscriminately. Dragons ravage the countryside, orcs rape and plunder, and horrors beyond imagination rise up from shallow graves to prey upon honest commoners. And yet, despite the attrition, the death, and destruction, life continues. This is a testament to the tenacity of life, but it’s also the foundation for a breed of warrior called the survivor. A survivor is a hardened combatant, a living weapon tempered by adversity. Having lived despite all the odds, the survivor takes the brutal experiences of his past and grows stronger for it. Like the monk, the survivor specializes in fighting with the weapons he’s born with: his hands and feet. While he doesn’t have the speed of his counterpart, he has incredible intuition that allows him to react to dangerous threats, allowing him to avoid harm and anticipate dangers before they appear.",
+      "hit_die": "d12",
+      "alignment": "Survivors embrace freedom, self-reliance, and independence, and eschew concepts of order, duty, and the rule of law. Survivors make their own laws, knowing in their hearts what is right and what is wrong. Most survivors are chaotic. However, the survivor class draws good, neutral, and evil characters in equal numbers, since survivors can appear after an attack by well-intentioned paladins, just as survivors can be born from a savage assault by ogres, giants, and other evil races.",
+      "role": "The survivor functions in many ways like a monk. Rather than being trained in the fighting arts of a combat monastery, the survivor learns through trial and error, discovering new combat techniques from the hard lessons of life. As a survivor, you have the benefit of high hit points and the best attack bonus. Add to this an Armor Class and initiative bonus, and damage reduction, you easily make up for your lack of armor and weapons. In combat, you specialize in delivering powerful melee attacks, but instead of building on weapon training, all of your skills revolve around the improvement of your unarmed attacks. Since you are a melee specialist, you need to reach your enemies, which, thanks to your high Armor Class, you can do without fear of taking too many hits along the way. As you gain levels, you acquire special techniques to defeat your foe’s defenses. The most important ability is shattering strike, which allows you to give up extra attacks to overcome your foes’ damage reduction. At higher levels, you develop other techniques that allow you to sicken, and eventually stagger enemies, giving your allies the means to destroy your opponents.",
+      "class_skills": [
+        {
+          "skill": "Acrobatics",
+          "ability": null
+        },
+        {
+          "skill": "Climb",
+          "ability": null
+        },
+        {
+          "skill": "Craft",
+          "ability": null
+        },
+        {
+          "skill": "Heal",
+          "ability": null
+        },
+        {
+          "skill": "Intimidate",
+          "ability": null
+        },
+        {
+          "skill": "Perception",
+          "ability": null
+        },
+        {
+          "skill": "Profession",
+          "ability": null
+        },
+        {
+          "skill": "Sense Motive",
+          "ability": null
+        },
+        {
+          "skill": "Survival",
+          "ability": null
+        },
+        {
+          "skill": "Swim",
+          "ability": null
+        }
+      ],
+      "class_skills_note": "Use Rope is a 3.5 skill; Pathfinder folds it into Dexterity checks.",
+      "skill_ranks_per_level": 4,
+      "starting_wealth": {
+        "dice": "3d6 x 10 gp",
+        "average_gp": 105
+      },
+      "progression": [
+        {
+          "level": 1,
+          "bab": [
+            1
+          ],
+          "fort": 2,
+          "ref": 0,
+          "will": 0,
+          "special": [
+            "Bonus feat",
+            "unarmed strike"
+          ],
+          "columns": {
+            "Unarmed damage": "1d4",
+            "AC bonus": "+0",
+            "Initiative bonus": "+0"
+          }
+        },
+        {
+          "level": 2,
+          "bab": [
+            2
+          ],
+          "fort": 3,
+          "ref": 0,
+          "will": 0,
+          "special": [
+            "Shattering strike"
+          ],
+          "columns": {
+            "Unarmed damage": "1d6",
+            "AC bonus": "+0",
+            "Initiative bonus": "+0"
+          }
+        },
+        {
+          "level": 3,
+          "bab": [
+            3
+          ],
+          "fort": 3,
+          "ref": 1,
+          "will": 1,
+          "special": [
+            "Evasion"
+          ],
+          "columns": {
+            "Unarmed damage": "1d6",
+            "AC bonus": "+0",
+            "Initiative bonus": "+0"
+          }
+        },
+        {
+          "level": 4,
+          "bab": [
+            4
+          ],
+          "fort": 4,
+          "ref": 1,
+          "will": 1,
+          "special": [
+            "Bonus feat"
+          ],
+          "columns": {
+            "Unarmed damage": "1d8",
+            "AC bonus": "+0",
+            "Initiative bonus": "+1"
+          }
+        },
+        {
+          "level": 5,
+          "bab": [
+            5
+          ],
+          "fort": 4,
+          "ref": 1,
+          "will": 1,
+          "special": [
+            "Burst",
+            "indomitable"
+          ],
+          "columns": {
+            "Unarmed damage": "1d8",
+            "AC bonus": "+1",
+            "Initiative bonus": "+1"
+          }
+        },
+        {
+          "level": 6,
+          "bab": [
+            6,
+            1
+          ],
+          "fort": 5,
+          "ref": 2,
+          "will": 2,
+          "special": [
+            "Ignore condition"
+          ],
+          "columns": {
+            "Unarmed damage": "1d8",
+            "AC bonus": "+1",
+            "Initiative bonus": "+1"
+          }
+        },
+        {
+          "level": 7,
+          "bab": [
+            7,
+            2
+          ],
+          "fort": 5,
+          "ref": 2,
+          "will": 2,
+          "special": [
+            "Damage reduction 1/—"
+          ],
+          "columns": {
+            "Unarmed damage": "1d8",
+            "AC bonus": "+1",
+            "Initiative bonus": "+1"
+          }
+        },
+        {
+          "level": 8,
+          "bab": [
+            8,
+            3
+          ],
+          "fort": 6,
+          "ref": 2,
+          "will": 2,
+          "special": [
+            "Bonus feat",
+            "sickening strike"
+          ],
+          "columns": {
+            "Unarmed damage": "1d10",
+            "AC bonus": "+1",
+            "Initiative bonus": "+2"
+          }
+        },
+        {
+          "level": 9,
+          "bab": [
+            9,
+            4
+          ],
+          "fort": 6,
+          "ref": 3,
+          "will": 3,
+          "special": [
+            "Damage reduction 2/—"
+          ],
+          "columns": {
+            "Unarmed damage": "1d10",
+            "AC bonus": "+1",
+            "Initiative bonus": "+2"
+          }
+        },
+        {
+          "level": 10,
+          "bab": [
+            10,
+            5
+          ],
+          "fort": 7,
+          "ref": 3,
+          "will": 3,
+          "special": [
+            "Improved evasion"
+          ],
+          "columns": {
+            "Unarmed damage": "1d10",
+            "AC bonus": "+2",
+            "Initiative bonus": "+2"
+          }
+        },
+        {
+          "level": 11,
+          "bab": [
+            11,
+            6,
+            1
+          ],
+          "fort": 7,
+          "ref": 3,
+          "will": 3,
+          "special": [
+            "Damage reduction 3/—",
+            "ignore condition"
+          ],
+          "columns": {
+            "Unarmed damage": "1d10",
+            "AC bonus": "+2",
+            "Initiative bonus": "+2"
+          }
+        },
+        {
+          "level": 12,
+          "bab": [
+            12,
+            7,
+            2
+          ],
+          "fort": 8,
+          "ref": 4,
+          "will": 4,
+          "special": [
+            "Bonus feat"
+          ],
+          "columns": {
+            "Unarmed damage": "2d6",
+            "AC bonus": "+2",
+            "Initiative bonus": "+3"
+          }
+        },
+        {
+          "level": 13,
+          "bab": [
+            13,
+            8,
+            3
+          ],
+          "fort": 8,
+          "ref": 4,
+          "will": 4,
+          "special": [
+            "Damage reduction 4/—"
+          ],
+          "columns": {
+            "Unarmed damage": "2d6",
+            "AC bonus": "+2",
+            "Initiative bonus": "+3"
+          }
+        },
+        {
+          "level": 14,
+          "bab": [
+            14,
+            9,
+            4
+          ],
+          "fort": 9,
+          "ref": 4,
+          "will": 4,
+          "special": [
+            "Staggering strike"
+          ],
+          "columns": {
+            "Unarmed damage": "2d6",
+            "AC bonus": "+2",
+            "Initiative bonus": "+3"
+          }
+        },
+        {
+          "level": 15,
+          "bab": [
+            15,
+            10,
+            5
+          ],
+          "fort": 9,
+          "ref": 5,
+          "will": 5,
+          "special": [
+            "Damage reduction 5/—"
+          ],
+          "columns": {
+            "Unarmed damage": "2d6",
+            "AC bonus": "+3",
+            "Initiative bonus": "+3"
+          }
+        },
+        {
+          "level": 16,
+          "bab": [
+            16,
+            11,
+            6,
+            1
+          ],
+          "fort": 10,
+          "ref": 5,
+          "will": 5,
+          "special": [
+            "Bonus feat",
+            "ignore condition"
+          ],
+          "columns": {
+            "Unarmed damage": "2d8",
+            "AC bonus": "+3",
+            "Initiative bonus": "+4"
+          }
+        },
+        {
+          "level": 17,
+          "bab": [
+            17,
+            12,
+            7,
+            2
+          ],
+          "fort": 10,
+          "ref": 5,
+          "will": 5,
+          "special": [
+            "Damage reduction 6/—"
+          ],
+          "columns": {
+            "Unarmed damage": "2d8",
+            "AC bonus": "+3",
+            "Initiative bonus": "+4"
+          }
+        },
+        {
+          "level": 18,
+          "bab": [
+            18,
+            13,
+            8,
+            3
+          ],
+          "fort": 11,
+          "ref": 6,
+          "will": 6,
+          "special": [
+            "Deny massive damage"
+          ],
+          "columns": {
+            "Unarmed damage": "2d8",
+            "AC bonus": "+3",
+            "Initiative bonus": "+4"
+          }
+        },
+        {
+          "level": 19,
+          "bab": [
+            19,
+            14,
+            9,
+            4
+          ],
+          "fort": 11,
+          "ref": 6,
+          "will": 6,
+          "special": [
+            "Damage reduction 7/—"
+          ],
+          "columns": {
+            "Unarmed damage": "2d8",
+            "AC bonus": "+3",
+            "Initiative bonus": "+4"
+          }
+        },
+        {
+          "level": 20,
+          "bab": [
+            20,
+            15,
+            10,
+            5
+          ],
+          "fort": 12,
+          "ref": 6,
+          "will": 6,
+          "special": [
+            "Bonus feat",
+            "devastating strike"
+          ],
+          "columns": {
+            "Unarmed damage": "2d10",
+            "AC bonus": "+4",
+            "Initiative bonus": "+5"
+          }
+        }
+      ],
+      "features": [
+        {
+          "name": "Weapon and Armor Proficiency",
+          "text": "The survivor is proficient with all simple weapons. He is not proficient with any kind of armor or shields, and when wearing armor, using a shield, or carrying a medium or heavy load, he loses his AC bonus, as well as his initiative bonus."
+        },
+        {
+          "name": "AC Bonus (Ex)",
+          "level": 1,
+          "text": "The survivor has a keen ability to anticipate and avoid his opponent’s attacks. When unarmored and unencumbered, the survivor adds his Wisdom bonus (if any) to his AC. In addition, he gains a +1 bonus to AC at 5th level. This bonus increases by 1 for every five survivor levels thereafter (+2 at 10th, +3 at 15th, and +4 at 20th). These bonuses to AC apply even against touch attacks or when the survivor is caught flat-footed. He loses these bonuses when he is immobilized or helpless, when he wears any kind of armor, when using a shield, or when carrying a medium or heavy load."
+        },
+        {
+          "name": "Initiative Bonus (Ex)",
+          "level": 1,
+          "text": "Having endured all manner of hardships, the survivor has developed a preternatural instinct for anticipating danger. He may add his Wisdom bonus on initiative checks. In addition, the survivor gains a +1 bonus on initiative checks at 4th level. This bonus increases by 1 for every four survivor levels thereafter (+2 at 8th, +3 at 12th, +4 at 16th, and +5 at 20th)."
+        },
+        {
+          "name": "Unarmed Strike",
+          "level": 1,
+          "text": "At 1st level, the survivor gains Improved Unarmed Strike as a bonus feat. His attacks may be with either fist interchangeably or even from elbows, knees, and feet. This means that he may even make unarmed strikes with his hands full. There is no such thing as an off-hand attack for the survivor when striking unarmed. He may thus apply his full Strength bonus on damage rolls for all his unarmed strikes. Usually the survivor’s unarmed strikes deal lethal damage, but he can choose to deal nonlethal damage instead with no penalty on his attack roll. The survivor has the same choice to deal lethal or nonlethal damage while grappling. His unarmed strike is treated both as a manufactured and natural weapon for the purpose of spells and effects that enhance or improve either manufactured weapons or natural weapons."
+        },
+        {
+          "name": "Bonus Feat",
+          "level": 1,
+          "text": "At 1st level, the survivor may select either Agile or Athletic as a bonus feat. At 4th level, he may select either Blind-Fight or Combat Reflexes as a bonus feat. At 8th level, he may select either Great Fortitude, Iron Will, or Lightning Reflexes as a bonus feat. At 12th level, the survivor may select either Diehard or Power Attack as a bonus feat. At 16th level, he may select either Improved Bull Rush or Improved Overrun as a bonus feat. And at 20th level, the survivor may select either Knock Down (see Chapter Three: Supplemental Rules) or Spring Attack as a bonus feat. He need not have any of the prerequisites normally required for these feats to select them. If the survivor already has all the listed feats for the level, he may select any other bonus feat offered at a lower level."
+        },
+        {
+          "name": "Shattering Strike (Ex)",
+          "level": 2,
+          "text": "Starting at 2nd level, the survivor can take a full-round action to make a single powerful unarmed strike. The attack ignores 1 point of damage reduction or object hardness per two class levels (1 point at 2nd, 2 at 4th, 3 at 6th, and so on)."
+        },
+        {
+          "name": "Evasion (Ex)",
+          "level": 3,
+          "text": "Beginning at 3rd level, whenever the survivor makes a successful Reflex saving throw against an attack that normally deals half damage on a successful save, he instead takes no damage. The survivor can only use evasion if he is wearing light armor or no armor. The survivor does not get the benefit of evasion when he is helpless."
+        },
+        {
+          "name": "Burst (Ex)",
+          "level": 5,
+          "text": "Starting at 5th level, the survivor may push himself to move faster than normal. As a swift action, he may gain a +20-foot enhancement bonus to his land speed for 1 round. On the following round, this bonus drops to +10 feet, and on the third round, it drops to +5 feet. The survivor must wait one minute in between each use of burst."
+        },
+        {
+          "name": "Indomitable (Ex)",
+          "level": 5,
+          "text": "At 5th level, whenever the survivor fails a saving throw, he may immediately make a second saving throw at a –5 circumstance penalty to resist the effects. Once he uses this ability, the survivor must wait 5 rounds before using it again."
+        },
+        {
+          "name": "Ignore Condition (Ex)",
+          "level": 6,
+          "text": "At 6th level, the survivor gains immunity to a specific condition. Choose one from any of the following: checked, confused, dazed, dazzled, fascinated, fatigued, sickened, or stunned. If you use Green Ronin’s Advanced Gamemaster’s Guide, add the following conditions to this list: besotted, bewildered, enamored, groggy, and stupefied. Other conditions, drawn from other sources, may be available at the GM’s discretion. At 11th and 16th level, the survivor gains immunity to an additional condition."
+        },
+        {
+          "name": "Damage Reduction (Ex)",
+          "level": 7,
+          "text": "Beginning at 7th level, the survivor gains damage reduction. Subtract 1 from the damage he takes each time he is dealt damage from a weapon or a natural attack. At 9th level, and every two survivor levels thereafter (11th, 13th, 15th, 17th, and 19th level), this damage reduction rises by 1 point. Damage reduction can reduce damage to 0 but not below 0."
+        },
+        {
+          "name": "Sickening Strike (Ex)",
+          "level": 8,
+          "text": "Upon reaching 8th level, the survivor can take a full-round action to make a single unarmed strike to sicken his opponent. If he hits, the target must succeed on a Fortitude save (DC 10 + one-half his class level + his Strength bonus) or become sickened for 1 round. A sickened character takes a –2 penalty to attack and weapon damage rolls, skill checks, saving throws, and ability checks. Targets immune to critical hits are immune to sickening strike."
+        },
+        {
+          "name": "Improved Evasion (Ex)",
+          "level": 10,
+          "text": "At 10th level, the survivor’s evasion ability improves. He still takes no damage on a successful Reflex saving throw against attacks, but henceforth he takes only half damage on a failed save. If the survivor is helpless, he does not gain the benefit of improved evasion."
+        },
+        {
+          "name": "Staggering Strike (Ex)",
+          "level": 14,
+          "text": "Beginning at 14th level, the survivor may take a full-round action to make a single unarmed strike to stagger his opponent. If he hits, for 1 round the target may only take a single move or standard action. This condition affects the target even though the staggered condition ordinarily occurs only when a target’s nonlethal damage exactly equals its current hit point total. Targets immune to critical hits are immune to staggering strike."
+        },
+        {
+          "name": "Deny Massive Damage (Ex)",
+          "level": 18,
+          "text": "At 18th level, whenever the survivor takes 50 or more points of damage from a single attack, he need not make a Fortitude save to avoid death. Damage that reduces the survivor to –10 hit points or more still kills him."
+        },
+        {
+          "name": "Devastating Strike (Ex)",
+          "level": 20,
+          "text": "Finally, at 20th level, the survivor may take a full-round action to make a single unarmed strike to invoke fear in his opponent. If he hits, the target must succeed on a Fortitude save (DC 10 + one-half the survivor’s class level + his Strength bonus) or cower for 1 round. A cowering character is frozen in fear and can take no actions. As well, it takes a –2 penalty to Armor Class and it loses its Dexterity bonus (if any). Targets immune to fear are immune to devastating strike. This is a mind-affecting fear effect."
+        }
+      ],
+      "additional_rules": [
+        {
+          "name": "Survivor Unarmed Damage",
+          "text": "The survivor also deals more damage with his unarmed strikes than a normal person would, as shown on Table 2–5: The Survivor. The unarmed damage on Table 2–5 is only if he is Medium. If Small, the survivor deals less damage, and if Large, he deals more; see Table 2–6: Small or Large Survivor Unarmed Damage."
+        },
+        {
+          "name": "Massive Damage",
+          "text": "One of the subtle changes in the Pathfinder Core Rulebook is to make the well–known (and well–despised) massive damage rules an optional rule. If your group isn’t using the massive damage rules, substitute this ability for deny massive damage:"
+        },
+        {
+          "name": "Internal Resolve",
+          "text": "At 18th level, whenever the survivor makes a save against a spell with a death effect (a “save–or–die” spell), he gains a +5 bonus on his saving throw. In addition, unlike most saving throws, rolling a one in this special instance is not an automatic failure."
+        }
+      ],
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion",
+      "bonus_feats": {
+        "levels": {
+          "1": [
+            "Agile",
+            "Athletic"
+          ],
+          "4": [
+            "Blind-Fight",
+            "Combat Reflexes"
+          ],
+          "8": [
+            "Great Fortitude",
+            "Iron Will",
+            "Lightning Reflexes"
+          ],
+          "12": [
+            "Diehard",
+            "Power Attack"
+          ],
+          "16": [
+            "Improved Bull Rush",
+            "Improved Overrun"
+          ],
+          "20": [
+            "Knock Down",
+            "Spring Attack"
+          ]
+        },
+        "waive": true
+      }
     }
   ],
   "talents": [

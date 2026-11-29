@@ -166,7 +166,7 @@ def join(parts):
     "affecting" join as "mind-affecting"."""
     text = ''
     for p in parts:
-        if text.endswith('-') and p[:1].islower():
+        if text.endswith('-'):
             text = text + p
         else:
             text = (text + ' ' + p).strip()
@@ -232,13 +232,325 @@ def main():
     races = build_races(json.load(open(os.path.join(data_dir, 'races.json'), encoding='utf-8')))
     heights, ages = build_heights_ages(json.load(open(os.path.join(data_dir, 'heights.json'), encoding='utf-8')),
                                        json.load(open(os.path.join(data_dir, 'ages.json'), encoding='utf-8')))
+    paizo_classes = json.load(open(os.path.join(data_dir, 'classes.json'), encoding='utf-8'))
+    skills = json.load(open(os.path.join(data_dir, 'skills.json'), encoding='utf-8'))
+    classes = build_classes(paizo_classes, skills)
     book = {'id': BOOK_ID, 'name': 'Freeport Companion', 'publisher': ORIGIN,
             'author': 'Robert J. Schwalb, Adam Daigle, Brandon Hodge, John E. Ling, Jr., Greg A. Vaughan',
             'sources': [BOOK], 'notices': NOTICES,
-            'note': 'Freeport Companion (Pathfinder RPG Edition): the azhar, crag gnome and serpent people join the race list, '
-                    'and its feats, background feats included, join the feat list.'}
-    save_third_party(out_path, book, feats=sorted(feats, key=lambda r: r['name']), races=races, heights=heights, ages=ages)
-    print(f'{len(feats)} Freeport feats, {len(races)} races')
+            'note': 'Freeport Companion (Pathfinder RPG Edition): the assassin, corsair, monster hunter, noble and survivor join '
+                    'the class list (Third-party group), the azhar, crag gnome and serpent people the race list, and its feats, '
+                    'background feats included, the feat list.'}
+    save_third_party(out_path, book, feats=sorted(feats, key=lambda r: r['name']), races=races, heights=heights, ages=ages,
+                     classes=classes)
+    print(f'{len(feats)} Freeport feats, {len(races)} races, {len(classes)} classes')
+
+
+# ---- Base classes (Chapter Two: Freeport Classes; the cultist, an NPC class, is left out like the Core Rulebook's).
+# pages: the book's pages (printed page + 1) the class runs over; table: the page with its table. extra: the table's
+# columns after Special (kept as `columns` on each level). sidebars: boxed text inside the features (kept in
+# additional_rules, not as features). Any other heading among the features that isn't in the table is part of the
+# feature before it (the monster hunter's specialties, the noble's areas of training).
+CLASSES = [
+    {'id': 'fp-assassin', 'name': 'Assassin', 'pages': (9, 13), 'table': 9, 'extra': ['Poison save'],
+     'sidebars': ['Assassins and Assassins', 'Adjudicating Assassinations']},
+    {'id': 'fp-corsair', 'name': 'Corsair', 'pages': (13, 16), 'table': 14, 'extra': []},
+    {'id': 'fp-monster-hunter', 'name': 'Monster Hunter', 'pages': (16, 22), 'table': 17, 'extra': [],
+     'sidebars': ['Knowledge & Monsters']},
+    {'id': 'fp-noble', 'name': 'Noble', 'pages': (22, 25), 'table': 22, 'extra': ['Leadership bonus'],
+     'sidebars': ['Nobles and Aristocrats']},
+    {'id': 'fp-survivor', 'name': 'Survivor', 'pages': (25, 28), 'table': 26, 'extra': ['Unarmed damage', 'AC bonus', 'Initiative bonus'],
+     'sidebars': ['Survivor Unarmed Damage', 'Massive Damage', 'Internal Resolve']},
+]
+# The corsair's table gives "Sea Legs": the book's own feat (Freeport's, named "Sea Legs (Freeport)" here, as Paizo has a
+# different one). Headings the page layout splits ("Greater Improvised" at the foot of a column, "Weapon Fighting (Ex)"
+# at the top of the next) and pathfinder skills the book still names by their 3.5 names.
+SPECIAL_FIXES = {'Sea Legs': 'Sea Legs (Freeport)'}
+HEADING_FIXES = {('fp-corsair', 'Weapon Fighting (Ex)'): 'Greater Improvised Weapon Fighting (Ex)'}
+SKIP_HEADINGS = {('fp-monster-hunter', 'Greater Improvised')}  # the start of the corsair's heading, in the next page's head
+# Words a sidebar across both columns loses to the column beside it ("...prestige class in the Pathfinder Core Rulebook,
+# since both classes..." ends up under Death Attack): (class, feature or sidebar) -> [(text, replacement)].
+TEXT_MOVES = {('fp-assassin', 'Death Attack (Ex)'): [(' Pathfinder Core Rulebook, since', '')],
+              ('fp-assassin', 'Assassins and Assassins'): [('prestige class in the both', 'prestige class in the Pathfinder Core Rulebook, since both')]}
+OLD_SKILLS = {'Use Rope': 'Use Rope is a 3.5 skill; Pathfinder folds it into Dexterity checks.'}
+# Real words that start with A or I and would read as two ("Around" isn't "A round"); see unjam().
+REAL_AI_WORDS = {'around', 'away', 'again', 'aside', 'alike', 'aloft', 'awake', 'along', 'alone', 'amid', 'aboard', 'about',
+                 'ashore', 'ago', 'apart', 'afoot', 'abroad', 'aground', 'ahead', 'arise', 'aright', 'avail', 'await', 'award',
+                 'aware', 'amass', 'anew', 'afar', 'atop', 'alight', 'amend', 'awe', 'impart', 'item', 'its', 'idle', 'inch'}
+ORDINALS = {f'{n}{"st" if n == 1 else "nd" if n == 2 else "rd" if n == 3 else "th"}': n for n in range(1, 21)}
+
+
+def page_frags(page):
+    """Every piece of text on a page: (y from the top, x, point size, text)."""
+    frags = []
+
+    def visit(text, cm, tm, font, size):
+        if text.strip():
+            pt = round(size * (tm[3] or 1) * (cm[3] or 1))
+            frags.append((-round(tm[4] * cm[1] + tm[5] * cm[3] + cm[5]), round(tm[4] * cm[0] + tm[5] * cm[2] + cm[4]), pt,
+                          text.replace('\n', ' ')))
+    page.extract_text(visitor_text=visit)
+    return frags
+
+
+def table_lines(page):
+    """The small type (the class table, its class skills and skill ranks) as lines, top to bottom."""
+    rows = {}
+    for y, x, pt, t in page_frags(page):
+        if pt < 9:
+            rows.setdefault(y, []).append((x, t))
+    return [fix(mend(' '.join(t.strip() for _, t in sorted(rows[y])))) for y in sorted(rows)]
+
+
+def unjam(text, words):
+    """'Acorsair' -> 'A corsair', 'Ihad' -> 'I had' (the PDF runs a one-letter word into the next) when the rest is a word
+    the book uses on its own."""
+    def one(m):
+        w = m.group(0)
+        rest = w[1:]
+        return f'{w[0]} {rest}' if rest in words and w.lower() not in REAL_AI_WORDS else w
+    return re.sub(r"\b[AI][a-z’']{2,}", one, text)
+
+
+def norm_name(s):
+    s = re.sub(r'\s*\((?:Ex|Su|Sp)\)', '', s).replace('’', "'").replace('‘', "'").replace('&', 'and')
+    return re.sub(r'\s+', ' ', s).strip().lower()
+
+
+def norm_special(s):
+    """'Backstab +1d6' -> 'backstab', 'Corsair's luck 1/day' -> "corsair's luck", 'Influence III' -> 'influence'."""
+    s = norm_name(s)
+    s = re.sub(r'\s+(?:[+–-]?\d+d\d+|[+–-]?\d+(?:/\S+)?|\d+ ft\.|[ivx]+|\d+/day)$', '', s)
+    return s
+
+
+def class_skills(page, skills):
+    """The class skills and skill ranks printed with the class's table (in the page's own text order)."""
+    by_name = {s['name']: s.get('ability') for s in skills}
+    text = fix(mend(page.extract_text() or ''))
+    m = re.search(r'Class Skills:\s*(.+?)\s*Skill Ranks per Level:\s*(\d+)', text, re.S)
+    raw = re.sub(r'\s+', ' ', m.group(1)).strip().rstrip('.')
+    out, notes = [], []
+    for n in [x.strip() for x in re.split(r',\s*(?:and\s+)?(?![^(]*\))|\s+and\s+(?=[A-Z])', raw) if x.strip()]:
+        if n.startswith('Knowledge (all'):
+            out.append({'skill': 'Knowledge (all)', 'ability': 'int'})
+            continue
+        base = re.sub(r'\s*\(.*\)$', '', n)
+        if base in by_name:
+            out.append({'skill': n, 'ability': by_name[base]})
+        elif n in OLD_SKILLS:
+            notes.append(OLD_SKILLS[n])
+        else:
+            raise ValueError(f'unknown class skill: {n!r}')
+    return out, int(m.group(2)), notes
+
+
+def progression(lines, extra):
+    out = []
+    for line in lines:
+        m = re.match(r'(\d+(?:st|nd|rd|th)) ([+\d/]+) \+(\d+) \+(\d+) \+(\d+) ?(.*)$', line)
+        if not m:
+            continue
+        rest = m.group(6).split()
+        cols = rest[len(rest) - len(extra):] if extra else []
+        special = ' '.join(rest[:len(rest) - len(extra)] if extra else rest)
+        specials = [s.strip() for s in special.split(',') if s.strip() and s.strip() not in ('—', '–', '-')]
+        out.append({'level': ORDINALS[m.group(1)], 'bab': [int(x) for x in m.group(2).replace('+', '').split('/')],
+                    'fort': int(m.group(3)), 'ref': int(m.group(4)), 'will': int(m.group(5)),
+                    'special': [SPECIAL_FIXES.get(s, s).replace('’', "'").replace('‘', "'") for s in specials],  # (straight apostrophes, like the feature names)
+                    **({'columns': dict(zip(extra, cols))} if extra else {})})
+    assert [r['level'] for r in out] == list(range(1, 21)), [r['level'] for r in out]
+    return out
+
+
+def class_lines(cfg):
+    """The class's lines, (text, heading), from its banner ("- Corsair -") to the next banner."""
+    r = pypdf.PdfReader(PDF)
+    out, on = [], False
+    for i in range(cfg['pages'][0] - 1, cfg['pages'][1]):
+        for raw, heading in page_lines(r.pages[i]):
+            line = fix(re.sub(r'\s{2,}', ' ', mend(raw)).strip())
+            line = re.sub(r'([a-z]) y\b', r'\1y', line) if heading else line  # "Master y", "Militar y"
+            if heading:
+                line = re.sub(r'^\d*\s*Chapter (?:Two|Six): (?:Freeport|Prestige) Classes', '', line).strip()
+                if not line:
+                    continue
+                if re.fullmatch(r'- .+ -', line):
+                    if on:
+                        return out
+                    on = line == f'- {cfg["name"]} -'
+                    continue
+            if on and line:
+                out.append((line, heading))
+    return out
+
+
+def build_class(cfg, paizo_names, skills, words):
+    r = pypdf.PdfReader(PDF)
+    tlines = table_lines(r.pages[cfg['table'] - 1])
+    prog = progression(tlines, cfg['extra'])
+    cskills, ranks, skill_notes = class_skills(r.pages[cfg['table'] - 1], skills)
+    specials = {norm_special(s) for row in prog for s in row['special']}
+    feature_names = specials | {norm_name(e) for e in cfg['extra']} | {'weapon and armor proficiency'}
+    lines = class_lines(cfg)
+    # Skip the opening quote (headings from “ to ”, and the —attribution).
+    parts = {'summary': [], 'role': [], 'alignment': []}
+    features, sidebars, cur, where, hd, gold = [], [], None, 'summary', None, None
+    in_quote = False
+    i = 0
+    while i < len(lines):
+        line, heading = lines[i]
+        i += 1
+        if not heading:
+            in_quote = False
+        if heading:
+            # A pull quote: heading lines from “ to its closing ” or its —attribution.
+            if line.startswith('“') or in_quote:
+                in_quote = not (line.rstrip().endswith('”') or line.startswith('—'))
+                continue
+            if line.startswith('—') or (cfg['id'], line) in SKIP_HEADINGS:
+                continue
+            m = re.match(r'Table 2-\d+: The .+ \(Hit Die: (d\d+)\)', line)
+            if m:
+                hd = m.group(1)
+                continue
+            if line.startswith('Table '):
+                continue
+            # A heading split over two lines ("Weapon and Armor" / "Proficiency"; "Creating a" / "Monster Hunter").
+            if i < len(lines) and lines[i][1] and not re.search(r'\((?:Ex|Su|Sp)\)$', line) \
+                    and not lines[i][0].startswith(('“', '—', 'Table ')) and norm_name(line) not in feature_names \
+                    and line not in cfg.get('sidebars', []):
+                line = f'{line} {lines[i][0]}'
+                i += 1
+            line = HEADING_FIXES.get((cfg['id'], line), line)
+            name = norm_name(line)
+            if name.startswith('creating a'):
+                where = 'role'
+            elif name in ('abilities', 'races'):
+                where = None
+            elif name == 'alignment':
+                where = 'alignment'
+            elif name == 'class features':
+                where = 'features'
+            elif where == 'features' or where == 'sidebar':
+                if line in cfg.get('sidebars', []):
+                    cur = {'name': line, 'body': []}
+                    sidebars.append(cur)
+                    where = 'sidebar'
+                elif name in feature_names or any(name.startswith(s) or s.startswith(name) for s in specials if len(s) > 4):
+                    cur = {'name': re.sub(r'Weapon (?:and|&) Armor Proficiency', 'Weapon and Armor Proficiency', line), 'body': []}
+                    features.append(cur)
+                    where = 'features'
+                else:
+                    # Part of the feature before it: "Aberration Hunter", "Arcane Training".
+                    target = features[-1] if where == 'features' or not features else features[-1]
+                    target['body'].append(f'\n\n{line}: ')
+                    cur, where = target, 'features'
+            continue
+        if where == 'summary':
+            parts['summary'].append(line)
+        elif where == 'role':
+            parts['role'].append(line)
+        elif where == 'alignment':
+            m = re.match(r'Starting Gold: (\d+d\d+)\s*[×´x]\s*(\d+)(?: gp)? \((\d+) gp\)', line)
+            if m:
+                gold = {'dice': f'{m.group(1)} x {m.group(2)} gp', 'average_gp': int(m.group(3))}
+            elif not line.startswith('Starting Age'):
+                parts['alignment'].append(line)
+        elif where in ('features', 'sidebar') and cur is not None:
+            # Back from a sidebar: a line in mid-sentence carries on the feature before it.
+            if where == 'sidebar' and line[:1].islower() and cur['body'] and re.search(r'[.!?:]$', cur['body'][-1]) and features:
+                cur, where = features[-1], 'features'
+            if line.startswith('All of the following are class features'):
+                continue
+            cur['body'].append(line)
+
+    def text_of(body):
+        paras, para = [], []
+        for p in body:
+            if p.startswith('\n\n'):
+                if para:
+                    paras.append(join(para))
+                para = [p[2:].rstrip()]
+            else:
+                para.append(p)
+        if para:
+            paras.append(join(para))
+        return unjam('\n\n'.join(x for x in paras if x).replace(': \n', ': ').replace(':  ', ': '), words)
+
+    def level_of(name):
+        n = norm_name(name)
+        for row in prog:
+            if any(norm_special(s) == n for s in row['special']):
+                return row['level']
+        for row in prog:
+            if any(norm_special(s) == n or norm_special(s).startswith(n) or n.startswith(norm_special(s)) for s in row['special']):
+                return row['level']
+        return 1 if n in {norm_name(e) for e in cfg['extra']} else None
+
+    feats_out = []
+    for f in features:
+        t = text_of(f['body'])
+        for a, b in TEXT_MOVES.get((cfg['id'], f['name']), []):
+            t = t.replace(a, b)
+        lv = level_of(f['name'])
+        if lv is None:
+            m = re.search(r'(?:At|Starting at|Beginning at|Upon attaining) (\d+)(?:st|nd|rd|th) level', t)
+            lv = int(m.group(1)) if m else None
+        # A feature whose table entry was renamed (Sea Legs -> Sea Legs (Freeport)) takes that name, so the two pair up.
+        fname = next((SPECIAL_FIXES[k] for k in SPECIAL_FIXES if norm_name(f['name']) == k.lower()), f['name']).replace('’', "'")
+        feats_out.append({'name': fname, **({'level': lv} if lv and 'Proficiency' not in f['name'] else {}), 'text': t})
+    name = cfg['name'] + (' (Freeport)' if cfg['name'].lower() in paizo_names else '')
+    rec = {
+        'id': cfg['id'], 'name': name, 'source': BOOK, 'category': 'third-party',
+        'summary': unjam(opening(parts['summary'], 99), words), 'hit_die': hd,
+        'alignment': unjam(join(parts['alignment']), words), 'role': unjam(join(parts['role']), words),
+        'class_skills': cskills, **({'class_skills_note': ' '.join(skill_notes)} if skill_notes else {}),
+        'skill_ranks_per_level': ranks, 'starting_wealth': gold, 'progression': prog, 'features': feats_out,
+        **({'additional_rules': [{'name': s['name'], 'text': moved(cfg['id'], s['name'], text_of(s['body']))} for s in sidebars]} if sidebars else {}),
+        'origin': ORIGIN, 'third_party': BOOK_ID}
+    bonus = bonus_feat_lists(feats_out)
+    if bonus:
+        rec['bonus_feats'] = bonus
+    assert hd and gold, (cfg['id'], hd, gold)
+    return rec
+
+
+def moved(cid, name, text):
+    for a, b in TEXT_MOVES.get((cid, name), []):
+        text = text.replace(a, b)
+    return text
+
+
+def bonus_feat_lists(features):
+    """A class's bonus feat choices by class level, from its Bonus Feat feature: { levels: { "1": [names] }, waive: bool,
+    combat_from: level (any combat feat from then on) }."""
+    f = next((x for x in features if norm_name(x['name']) in ('bonus feat', 'bonus feats')), None)
+    if not f:
+        return None
+    t = f['text']
+    levels, combat_from = {}, None
+    # The corsair: "1st-Level Bonus Feat: Acrobatic, Agile Maneuvers, or Athletic." ... "20th-Level Bonus Feat: Any fighter bonus feat."
+    for m in re.finditer(r'(\d+)(?:st|nd|rd|th)-Level Bonus Feat: ([^.]+)\.', t):
+        if re.match(r'Any fighter bonus feat', m.group(2)):
+            combat_from = int(m.group(1))
+        else:
+            levels[m.group(1)] = [x.strip() for x in re.split(r',\s*(?:or\s+)?|\s+or\s+', m.group(2)) if x.strip()]
+    # The survivor: "At 4th level, he may select either Blind-Fight or Combat Reflexes as a bonus feat."
+    for m in re.finditer(r'(?:A|a)t (\d+)(?:st|nd|rd|th) level, (?:the survivor|he) may select either (.+?) as a bonus feat', t):
+        names = re.sub(r'\s*\(see [^)]*\)', '', m.group(2))
+        levels[m.group(1)] = [x.strip() for x in re.split(r',\s*(?:or\s+)?|\s+or\s+', names) if x.strip()]
+    return {'levels': levels, 'waive': bool(re.search(r'need not (?:have|meet) any of the prerequisites', t)),
+            **({'combat_from': combat_from} if combat_from else {})}
+
+
+def build_classes(paizo_classes, skills):
+    r = pypdf.PdfReader(PDF)
+    words = set()
+    for i in range(8, 30):
+        words |= set(re.findall(r"\b[a-z’']{2,}\b", mend(r.pages[i].extract_text() or '')))
+    paizo_names = {c['name'].lower() for c in paizo_classes}
+    return [build_class(cfg, paizo_names, skills, words) for cfg in CLASSES]
 
 
 # ---- Races (Chapter One: the azhar and crag gnomes; Chapter Eight: serpent people as characters).
