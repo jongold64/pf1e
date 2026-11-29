@@ -37,7 +37,7 @@ import { FEAT_TYPES, customFeatRecord, customFeatEffects, tidyCustomFeats } from
 import { tidyCustomSkills } from './custom-skills.js';
 import { BAB_KINDS, customClassRecord, tidyCustomClasses } from './custom-classes.js';
 import { RACE_SIZES, RACE_TYPES, RACE_SPEEDS, customRaceRecord, tidyCustomRaces } from './custom-races.js';
-import { GENDERS, heightRow, rollHeightWeight, heightRange, formatHeight, parseHeight, parseWeight, AGE_GROUPS, ageRow, ageGroup, rollAge, HAIR, EYES, pickOne } from './details.js';
+import { GENDERS, heightRow, rollHeightWeight, heightRange, formatHeight, parseHeight, parseWeight, AGE_GROUPS, ageRow, ageGroup, rollAge, HAIR, EYES, SKIN, pickOne } from './details.js';
 import { wheelHtml, startWheels } from './wheel.js';
 import { renderMundaneCraft, initMundaneCraft } from './tab-mundane-craft.js';
 import { allLanguages, languageState, tidyLanguages } from './languages.js';
@@ -3352,7 +3352,7 @@ function deityList(q, align) {
 // homeland are remembered for the next character (this device only); gender is a choice; height and weight are wheels,
 // with Roll on Paizo's Random Height & Weight table for the race (and the male or female row). A text box saves when you
 // leave it, so the page isn't redrawn while you type.
-const TEXT_DETAILS = [['player', 'Player'], ['campaign', 'Campaign'], ['homeland', 'Homeland'], ['age', 'Age'], ['hair', 'Hair'], ['eyes', 'Eyes']];
+const TEXT_DETAILS = [['player', 'Player'], ['campaign', 'Campaign'], ['homeland', 'Homeland'], ['age', 'Age'], ['hair', 'Hair'], ['eyes', 'Eyes'], ['skin', 'Skin']];
 const REMEMBERED = ['player', 'campaign', 'homeland'];
 const REMEMBER_KEY = 'pf1e-builder-details';
 function remembered() {
@@ -3426,8 +3426,9 @@ function renderDetails() {
   const row = detailsRow();
   const range = row && heightRange(row);
   const age = ageRoll();
-  // Age, hair and eyes end with a dice button: a random age from the table, a random colour.
-  const dice = k => k === 'age' ? (age ? 'Roll a starting age' : '') : k === 'hair' ? 'Random hair colour' : k === 'eyes' ? 'Random eye colour' : '';
+  // Age, hair, eyes and skin end with a dice button: a random age from the table, a random colour.
+  const dice = k => k === 'age' ? (age ? 'Roll a starting age' : '') : k === 'hair' ? 'Random hair colour' : k === 'eyes' ? 'Random eye colour'
+    : k === 'skin' ? 'Random skin tone' : '';
   const text = ([k, l]) => `<label>${l}<span class="detail-input"><input type="text" data-detail="${k}" value="${esc(d[k] || '')}" maxlength="80" autocomplete="off"
       ${REMEMBERED.includes(k) ? 'placeholder="Remembered" title="Remembered for your next character"' : ''}>${dice(k)
       ? `<button type="button" class="detail-dice" data-detail-random="${k}" title="${dice(k)}" aria-label="${dice(k)}">🎲</button>` : ''}</span></label>`;
@@ -3501,8 +3502,8 @@ function initDetails() {
         ageRolled: `Rolled ${r.dice}: ${r.rolls.join(' + ')} = ${r.age - a.row.adulthood}, plus adulthood ${a.row.adulthood}, so ${r.age} years.` } });
       return;
     }
-    if (rnd === 'hair' || rnd === 'eyes') {
-      const list = rnd === 'hair' ? HAIR : EYES;
+    if (rnd === 'hair' || rnd === 'eyes' || rnd === 'skin') {
+      const list = rnd === 'hair' ? HAIR : rnd === 'eyes' ? EYES : SKIN;
       // Never the same colour twice in a row.
       const pick = pickOne(list.filter(x => x !== state.details?.[rnd]));
       const { ageRolled, rolled } = state.details || {};

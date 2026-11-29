@@ -73,4 +73,8 @@ export const HAIR = ['black', 'dark brown', 'brown', 'chestnut', 'auburn', 'red'
   'golden', 'ash blond', 'platinum', 'white', 'silver', 'grey', 'salt and pepper', 'bald'];
 export const EYES = ['brown', 'dark brown', 'hazel', 'amber', 'green', 'grey', 'blue', 'pale blue', 'violet', 'black',
   'golden', 'silver', 'one blue and one green'];
+// Skin tones to pick from at random (plain words; a race's own colours, a tiefling's red or an ifrit's flame-red, are
+// typed in).
+export const SKIN = ['pale', 'fair', 'light', 'ruddy', 'freckled', 'olive', 'tan', 'golden', 'bronze', 'light brown', 'brown',
+  'dark brown', 'ebony', 'weathered'];
 export const pickOne = (list, rng = Math.random) => list[Math.floor(rng() * list.length)];
