@@ -2468,6 +2468,9 @@ It does a thing. More.` });
   const r = rollHeightWeight(dwarf, () => 0.5); // each d4 rolls 3
   check('dwarf male: 3 ft. 9 in. + 2d4 (3+3) = 4 ft. 3 in., 150 + 6 × 7 = 192 lbs.', [formatHeight(r.height), r.weight].join(', '), '4 ft. 3 in., 192');
   check('dwarf male range: 3 ft. 11 in. to 4 ft. 5 in., 164 to 206 lbs.', JSON.stringify(heightRange(dwarf)), '{"height":[47,53],"weight":[164,206]}');
+  const azhar = { base_height: 56, base_weight: 115, dice: '2d10', weight_multiplier: '2d4' };
+  check('azhar male (Freeport): 4 ft. 8 in. + 2d10 (6+6), 115 + 12 × 2d4 (3+3) = 187 lbs.; weight 119 to 275 lbs.',
+    [formatHeight(rollHeightWeight(azhar, () => 0.5).height), rollHeightWeight(azhar, () => 0.5).weight, JSON.stringify(heightRange(azhar).weight)].join(', '), '5 ft. 8 in., 187, [119,275]');
   check('a race with one row (changeling) uses it for any gender', heightRow(rows, 'changeling', 'male')?.gender, 'female');
   check('no row for a race without a table', heightRow(rows, 'elf', 'male'), null);
   check('older typed heights and weights are read', [parseHeight('5 ft. 4 in.'), parseHeight(`5'10"`), parseHeight('6 ft'), parseHeight('tall'), parseWeight('150 lbs.')].join(), '64,70,72,,150');

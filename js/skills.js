@@ -131,7 +131,9 @@ export function racialSkillBonuses(race) {
   const out = {};
   for (const t of race?.traits || []) {
     const text = String(t.text || '').replace(/ checks and /g, ' and ');
-    for (const m of text.matchAll(/\+(\d+) racial bonus on ([A-Za-z ,()']+?) checks([^,;.]*)/g)) {
+    // "+2 racial bonus on Intimidate checks", "+8 racial bonus to Swim checks", and "a +2 bonus to Acrobatics, Climb, and
+    // Profession (sailor) skill checks" (Freeport's azhar).
+    for (const m of text.matchAll(/\+(\d+) (?:racial bonus (?:on|to)|bonus (?:on|to)(?= [A-Za-z ,()']+? skill checks)) ([A-Za-z ,()']+?)(?: skill)? checks([^,;.]*)/g)) {
       const tail = m[3].trim();
       if (tail && !/^due to/.test(tail)) continue;
       const names = m[2].split(/,\s*(?:and\s+)?|\s+and\s+/).map(s => s.trim()).filter(Boolean);

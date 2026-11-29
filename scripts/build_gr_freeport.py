@@ -228,12 +228,184 @@ def main():
         r['origin'] = ORIGIN
         r['third_party'] = BOOK_ID
         feats.append({k: r[k] for k in order if k in r and r[k] not in (None, '')})
+    data_dir = os.path.dirname(os.path.abspath(out_path))
+    races = build_races(json.load(open(os.path.join(data_dir, 'races.json'), encoding='utf-8')))
+    heights, ages = build_heights_ages(json.load(open(os.path.join(data_dir, 'heights.json'), encoding='utf-8')),
+                                       json.load(open(os.path.join(data_dir, 'ages.json'), encoding='utf-8')))
     book = {'id': BOOK_ID, 'name': 'Freeport Companion', 'publisher': ORIGIN,
             'author': 'Robert J. Schwalb, Adam Daigle, Brandon Hodge, John E. Ling, Jr., Greg A. Vaughan',
             'sources': [BOOK], 'notices': NOTICES,
-            'note': 'Freeport Companion (Pathfinder RPG Edition): its feats, background feats included, join the feat list.'}
-    save_third_party(out_path, book, feats=sorted(feats, key=lambda r: r['name']))
-    print(f'{len(feats)} Freeport feats')
+            'note': 'Freeport Companion (Pathfinder RPG Edition): the azhar, crag gnome and serpent people join the race list, '
+                    'and its feats, background feats included, join the feat list.'}
+    save_third_party(out_path, book, feats=sorted(feats, key=lambda r: r['name']), races=races, heights=heights, ages=ages)
+    print(f'{len(feats)} Freeport feats, {len(races)} races')
+
+
+# ---- Races (Chapter One: the azhar and crag gnomes; Chapter Eight: serpent people as characters).
+# Each race's traits as the book names them, in order (a trait's text runs to the next name at the start of a line).
+AZHAR_TRAITS = ['+2 Dexterity, +2 Charisma, –2 Wisdom', 'Medium', 'Normal Speed', 'Fire Affinity', 'Darkvision',
+                'Might of the Efreet', 'Gifted Sailors', 'Vulnerability to Cold', 'Native Outsider', 'Languages']
+SERPENT_TRAITS = ['–2 Constitution, +2 Intelligence, +2 Charisma', 'Change Shape', 'Darkvision', 'Skilled',
+                  'Improved Initiative', 'Armor', 'Languages']
+# Facts the trait lists leave out. The azhar's languages trait misprints its own tongue "Ahharan" (Azharan in the
+# language table and the rest of the chapter). Serpent people as characters give no size, speed or type: those are the
+# book's serpent person stat blocks' (Medium monstrous humanoid (reptilian, shapechanger), Spd 20 ft., swim 20 ft.).
+TEXT_FIXES = {'Ahharan': 'Azharan', 'Aserpent': 'A serpent', 'Crags gnomes': 'Crag gnomes'}
+SERPENT_STATS = {'size': 'Medium', 'base_speed': 20, 'type': 'monstrous humanoid', 'subtypes': ['reptilian', 'shapechanger'],
+                 'speed_text': 'Serpent people have a base speed of 20 feet and a swim speed of 20 feet (the book’s serpent '
+                               'person stat blocks; their racial traits don’t say).'}
+ABILITIES = {'strength': 'str', 'dexterity': 'dex', 'constitution': 'con', 'intelligence': 'int', 'wisdom': 'wis', 'charisma': 'cha'}
+
+
+def fix(text):
+    for a, b in TEXT_FIXES.items():
+        text = text.replace(a, b)
+    return text
+
+
+def section(first, last, start, stop):
+    """The body lines between heading `start` and heading `stop` (headings by text, in reading order), pages first..last."""
+    r = pypdf.PdfReader(PDF)
+    out, on = [], False
+    for i in range(first - 1, last):
+        for raw, heading in page_lines(r.pages[i]):
+            line = fix(re.sub(r'\s{2,}', ' ', mend(raw)).strip())
+            if heading and line.startswith(stop) and on:
+                return out
+            if heading and line.startswith(start):
+                on = True
+                continue
+            # (Headings inside it, a pull quote or a sidebar's title, are left out.)
+            if on and line and not heading:
+                out.append(line)
+    return out
+
+
+def opening(lines, at_least=4):
+    """The first lines of a section, to the end of a sentence once there are `at_least` of them."""
+    out = []
+    for line in lines:
+        out.append(line)
+        if len(out) >= at_least and line.endswith('.'):
+            break
+    return join(out)
+
+
+def split_traits(lines, names):
+    """Trait name -> text, each trait starting at a line that begins with its name (and a colon, a full stop or nothing)."""
+    out, cur = {}, None
+    for line in lines:
+        hit = next((n for n in names if n not in out and line.startswith(n)), None)
+        if hit:
+            cur = hit
+            out[cur] = [line[len(hit):].lstrip(':. ').strip()]
+        elif cur:
+            out[cur].append(line)
+    return {n: join(p) for n, p in out.items()}
+
+
+def ability_mods(name):
+    return {ABILITIES[w.lower()]: int(v.replace('–', '-')) for v, w in re.findall(r'([+–-]\d+)\s+(\w+)', name)}
+
+
+def languages(text):
+    m = re.search(r'begin play speaking (.+?)\.\s*(.*)', text)
+    start = [x.strip() for x in re.split(r',\s*(?:and\s+)?|\s+and\s+', m.group(1))]
+    bonus = re.search(r'following:\s*(.+?)\.$', m.group(2))
+    bonus = [x.strip() for x in re.split(r',\s*(?:and\s+)?|\s+and\s+', bonus.group(1))] if bonus else (
+        ['Any (other than secret languages)'] if re.search(r'learn any other language', m.group(2)) else [])
+    return {'starting': start, 'bonus': bonus}
+
+
+def trait_list(texts, kinds):
+    return [{'name': n, 'text': t, **({'kind': kinds[n]} if n in kinds else {})} for n, t in texts.items()]
+
+
+def build_races(paizo_races):
+    races = []
+    # Azhar: a full race (Chapter One).
+    intro = section(7, 7, 'Azhar', 'Azhari Racial Traits')
+    traits = split_traits(section(7, 7, 'Azhari Racial Traits', 'Azhari Characters'), AZHAR_TRAITS)
+    first = AZHAR_TRAITS[0]
+    races.append({
+        'id': 'fp-azhar', 'name': 'Azhar', 'plural': 'Azhar', 'source': BOOK, 'category': 'third-party',
+        'summary': join(intro), 'size': 'Medium', 'base_speed': 30, 'type': 'outsider', 'subtypes': ['native'],
+        'senses': ['darkvision 60 ft.'], 'languages': languages(traits['Languages']),
+        'ability_modifiers': ability_mods(first),
+        'traits': trait_list(traits, {first: 'ability_scores', 'Medium': 'size', 'Normal Speed': 'speed',
+                                      'Native Outsider': 'type', 'Languages': 'languages'}),
+        'alternate_traits': [], 'favored_class_options': [], 'origin': ORIGIN, 'third_party': BOOK_ID})
+    # Serpent people (Chapter Eight, "Serpent People as Characters").
+    sp = section(148, 148, 'Serpent People as Characters', 'Degenerate')
+    sp = [x for x in sp if not x.startswith('Serpent people possess the following')]
+    traits = split_traits(sp, SERPENT_TRAITS)
+    first = SERPENT_TRAITS[0]
+    races.append({
+        'id': 'fp-serpent-people', 'name': 'Serpent People', 'plural': 'Serpent People', 'source': BOOK,
+        'category': 'third-party', 'summary': opening(section(147, 147, 'Society and Culture', 'Treasure')),
+        'size': SERPENT_STATS['size'], 'base_speed': SERPENT_STATS['base_speed'], 'type': SERPENT_STATS['type'],
+        'subtypes': SERPENT_STATS['subtypes'], 'senses': ['darkvision 60 ft.'], 'languages': languages(traits['Languages']),
+        'ability_modifiers': ability_mods(first),
+        'traits': [{'name': first, 'text': first, 'kind': 'ability_scores'},
+                   {'name': 'Speed', 'text': SERPENT_STATS['speed_text'], 'kind': 'speed'}]
+                  + trait_list({n: t for n, t in traits.items() if n != first}, {'Languages': 'languages'}),
+        'alternate_traits': [], 'favored_class_options': [], 'origin': ORIGIN, 'third_party': BOOK_ID})
+    # Crag gnome: a gnome with the book's changes ("in addition to normal gnome traits, except where noted").
+    gnome = next(r for r in paizo_races if r['id'] == 'gnome')
+    lines = section(6, 6, 'Crag Gnome Racial Traits', 'Goblins')
+    bullets, cur = [], None
+    for line in lines:
+        if line.startswith('•'):
+            cur = [line[1:].strip()]
+            bullets.append(cur)
+        elif cur:
+            cur.append(line)
+    crag = {}
+    for b in bullets:
+        name, text = join(b).split(':', 1)
+        crag[name.strip()] = text.strip()
+    intro = section(6, 6, 'Crag Gnomes', 'Crag Gnome Racial Traits')
+    new = [{'name': 'Darkvision', 'text': crag['Darkvision']},
+           {'name': 'Crag Gnome Magic', 'text': crag['Crag Gnome Magic']},
+           {'name': 'Hatred', 'text': crag['Hatred']},
+           {'name': 'Languages', 'text': crag['Languages'], 'kind': 'languages'}]
+    replaced = {'Low-Light Vision', 'Hatred', 'Languages'}
+    traits = [t for t in gnome['traits'] if t['name'] not in replaced]
+    at = next(i for i, t in enumerate(traits) if t['name'] == 'Gnome Magic')
+    traits[at + 1:at + 1] = [new[1]]
+    traits.insert(next(i for i, t in enumerate(traits) if t.get('kind') == 'speed') + 1, new[0])
+    traits.insert(next(i for i, t in enumerate(traits) if t['name'] == 'Defensive Training') + 1, new[2])
+    traits.append(new[3])
+    races.append({
+        **{k: v for k, v in gnome.items() if k not in ('also_in', 'aon_sources', 'd20_sources', 'description', 'incomplete')},
+        'id': 'fp-crag-gnome', 'name': 'Crag Gnome', 'plural': 'Crag Gnomes', 'source': BOOK, 'category': 'third-party',
+        'summary': opening(intro), 'senses': ['darkvision 60 ft.'], 'languages': languages(crag['Languages']),
+        'traits': traits,
+        # Gnome alternate traits that replace what crag gnomes already changed (low-light vision, gnome magic's
+        # illusion DCs, hatred) don't fit; the rest stay.
+        'alternate_traits': [a for a in gnome.get('alternate_traits', [])
+                             if not re.search(r'replaces?[^.]*\b(low-light vision|gnome magic|hatred)\b', a['text'], re.I)],
+        'origin': ORIGIN, 'third_party': BOOK_ID})
+    return races
+
+
+def build_heights_ages(paizo_heights, paizo_ages):
+    """Height and weight rows (data/heights.json's shape) and starting age rows (ages.json's races) for the races: the
+    azhar's own height table ("Height Modifier × (2d4) lb.": a weight multiplier of dice) and the half-elf's ages, as the
+    book says; a crag gnome, the gnome's."""
+    heights, ages = [], []
+    for line in section(8, 8, 'Height and Weight', 'Roleplaying an Azhari'):
+        m = re.match(r'(Male|Female) (\d+) ft\. (\d+) in\. \+(\d+d\d+) (\d+) lb\. Height Modifier × \((\d+d\d+)\) lb\.', line)
+        if m:
+            heights.append({'race': 'fp-azhar', 'gender': m.group(1).lower(), 'base_height': int(m.group(2)) * 12 + int(m.group(3)),
+                            'base_weight': int(m.group(5)), 'dice': m.group(4), 'weight_multiplier': m.group(6), 'source': BOOK,
+                            'third_party': BOOK_ID})
+    assert len(heights) == 2, heights
+    as_race = re.search(r'Starting Age and Aging Effects: As ([\w-]+)', ' '.join(section(8, 8, 'Azhari Physical Characteristics', 'Height and Weight'))).group(1)
+    ages.append({**next(r for r in paizo_ages['races'] if r['race'] == as_race), 'race': 'fp-azhar', 'source': BOOK, 'third_party': BOOK_ID})
+    heights += [{**r, 'race': 'fp-crag-gnome', 'third_party': BOOK_ID} for r in paizo_heights if r['race'] == 'gnome']
+    ages.append({**next(r for r in paizo_ages['races'] if r['race'] == 'gnome'), 'race': 'fp-crag-gnome', 'third_party': BOOK_ID})
+    return heights, ages
 
 
 if __name__ == '__main__':

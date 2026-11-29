@@ -88,7 +88,8 @@ import { tidyChoices, initiatorClasses, initiatorLevel, maxManeuverLevel, maneuv
          maneuverFeatCounts, choiceProblems, stanceEffects, martialClassEffects, martialDaily, martialFeats } from './maneuvers.js';
 import { renderManeuvers, initManeuvers } from './tab-maneuvers.js';
 
-const RACE_GROUPS = [['core', 'Core'], ['featured', 'Featured'], ['uncommon', 'Uncommon'], ['other', 'Other'], ['custom', 'My custom races']];
+const RACE_GROUPS = [['core', 'Core'], ['featured', 'Featured'], ['uncommon', 'Uncommon'], ['other', 'Other'], ['third-party', 'Third-party'],
+                     ['custom', 'My custom races']];
 const CLASS_GROUPS = [['core', 'Core'], ['base', 'Base'], ['hybrid', 'Hybrid'], ['occult', 'Occult'], ['unchained', 'Unchained'],
                       ['alternate', 'Alternate'], ['prestige', 'Prestige'], ['third-party', 'Third-party'], ['custom', 'My custom classes']];
 const TABS = ['character', 'abilities', 'classes', 'feats', 'skills', 'spells', 'magic-items', 'craft', 'armor', 'weapons', 'equipment', 'build', 'guide'];
@@ -2895,10 +2896,12 @@ const STATUS_WORD = { met: 'met', unmet: 'not met', unknown: 'some can\'t be che
 // Racial bonus feats that need a choice (race-options.js RACE_FEATS): a list for each, under the alternate traits.
 function renderRaceFeats() {
   const box = $('race-feats');
-  if (!view.raceFeats.length) { box.innerHTML = ''; return; }
-  const weapons = view.raceFeats.some(f => f.kind === 'weapon');
+  // (A set feat, kind 'fixed', has nothing to choose: it's simply granted.)
+  const picks = view.raceFeats.filter(f => f.kind !== 'fixed');
+  if (!picks.length) { box.innerHTML = ''; return; }
+  const weapons = picks.some(f => f.kind === 'weapon');
   if (weapons && !data.weaponsById) { loadWeapons().then(render); box.innerHTML = '<p class="hint">Loading weapons…</p>'; return; }
-  box.innerHTML = view.raceFeats.map(f => {
+  box.innerHTML = picks.map(f => {
     const opts = f.kind === 'weapon'
       ? [...data.weaponsById.values()].filter(w => w.id !== 'unarmed-strike' && ['martial', 'exotic'].includes(w.proficiency))
         .sort((a, b) => a.name.localeCompare(b.name)).map(w => [w.id, `${w.name}${w.proficiency === 'exotic' ? ' (exotic)' : ''}`])
@@ -4002,6 +4005,11 @@ function archetypePicker(cls, level, openFeatures) {
 // A third-party book counts when the 3rd Party house rule is on and the book is ticked in the Third-party books card.
 const bookOn = id => !!state.houseRules.thirdParty && !!state.books[id];
 
+// The races the race picker offers: a third-party race only when its book is ticked, or when it's the character's.
+function offeredRaces() {
+  return data.races.filter(r => !r.third_party || bookOn(r.third_party) || r.id === state.race);
+}
+
 // The classes the class pickers offer: a third-party class only when its book is ticked (Third-party books, Build tab)
 // or the character already has levels in it.
 function offeredClasses(classLevels = []) {
@@ -4803,7 +4811,7 @@ function raceLine(r) {
 }
 // The Choose a race popup: a search box, every race A to Z (custom ones marked), and Make a custom race.
 function popRacePicker() {
-  const races = [...data.races].sort((a, b) => a.name.localeCompare(b.name));
+  const races = offeredRaces().sort((a, b) => a.name.localeCompare(b.name));
   openDetail('Choose a race', `<input type="search" class="pick-search" placeholder="Search races by name" autocomplete="off" aria-label="Search races">
     <div class="pick-column">${races.map(r => `<button type="button" data-race-pick="${esc(r.id)}" data-name="${esc(r.name.toLowerCase())}"
       aria-pressed="${r.id === state.race}"><b>${esc(r.name)}</b><small>${esc(raceLine(r))}</small></button>`).join('')}</div>
@@ -5863,6 +5871,10 @@ async function start() {
     data.talents.push(...data.thirdParty.talents);
     // Path of War: its feats join the feat list (offered only with the book ticked), its maneuvers and disciplines.
     data.feats.push(...(data.thirdParty.feats || []));
+    data.races.push(...(data.thirdParty.races || []));
+    // Their height and weight tables and starting ages (Freeport's azhar).
+    data.heights.push(...(data.thirdParty.heights || []));
+    if (data.ages) data.ages.races.push(...(data.thirdParty.ages || []));
     data.maneuvers = data.thirdParty.maneuvers || [];
     data.disciplines = data.thirdParty.disciplines || [];
   } catch (err) {

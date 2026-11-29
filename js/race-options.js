@@ -182,6 +182,8 @@ export function favoredChoices(race, classLevels, favoredClassId, picks = []) {
 export const RACE_FEATS = {
   'Adaptability': { kind: 'skill', feat: 'Skill Focus', label: 'Skill Focus in' },
   'Ancestral Arms': { kind: 'weapon', label: 'Weapon proficiency with' },
+  // A set feat, nothing to choose (Freeport's serpent people).
+  'Improved Initiative': { kind: 'fixed', feat: 'Improved Initiative' },
 };
 
 // The bonus feats the race (alternates applied) gives: [{ trait, feat, kind, value, label }]. picks: { trait: value }

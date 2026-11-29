@@ -9,7 +9,7 @@ let complete = false;  // spells, magic items and equipment included
 function entries(app) {
   const { data } = app;
   const out = [
-    ...data.races.map(r => ({ type: 'race', id: r.id, name: r.name, detail: `${r.category} race` })),
+    ...data.races.map(r => ({ type: 'race', id: r.id, name: r.name, detail: `${r.category} race`, book: r.third_party })),
     ...data.classes.map(c => ({ type: 'class', id: c.id, name: c.name, detail: `${c.category} class` })),
     ...data.feats.map(f => ({ type: 'feat', id: f.id, name: f.name, detail: (f.types || []).join(', '), book: f.third_party })),
     ...(data.archetypes || []).map(a => ({ type: 'archetype', id: a.id, name: a.name,

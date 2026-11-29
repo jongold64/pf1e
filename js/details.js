@@ -14,19 +14,24 @@ export function heightRow(rows, raceId, gender) {
 const parseDice = d => { const m = /^(\d+)d(\d+)$/.exec(d || ''); return m ? { count: Number(m[1]), sides: Number(m[2]) } : null; };
 
 // Height and weight from one roll of the modifier dice: the roll in inches on the base height, and the same roll times
-// the weight multiplier on the base weight. rng: () => [0, 1).
+// the weight multiplier on the base weight. A multiplier can be dice ("2d4": Freeport's azhar), rolled too.
+// rng: () => [0, 1).
 export function rollHeightWeight(row, rng = Math.random) {
-  const d = parseDice(row.dice);
-  const dice = Array.from({ length: d.count }, () => 1 + Math.floor(rng() * d.sides));
+  const rollDice = d => Array.from({ length: d.count }, () => 1 + Math.floor(rng() * d.sides));
+  const dice = rollDice(parseDice(row.dice));
   const roll = dice.reduce((n, x) => n + x, 0);
-  return { roll, dice, height: row.base_height + roll, weight: row.base_weight + roll * row.weight_multiplier };
+  const wd = parseDice(String(row.weight_multiplier));
+  const mult = wd ? rollDice(wd).reduce((n, x) => n + x, 0) : row.weight_multiplier;
+  return { roll, dice, height: row.base_height + roll, weight: row.base_weight + roll * mult };
 }
 
 // The heights and weights the table can give: { height: [min, max], weight: [min, max] }.
 export function heightRange(row) {
   const d = parseDice(row.dice);
+  const wd = parseDice(String(row.weight_multiplier));
+  const [lo, hi] = wd ? [wd.count, wd.count * wd.sides] : [row.weight_multiplier, row.weight_multiplier];
   return { height: [row.base_height + d.count, row.base_height + d.count * d.sides],
-    weight: [row.base_weight + d.count * row.weight_multiplier, row.base_weight + d.count * d.sides * row.weight_multiplier] };
+    weight: [row.base_weight + d.count * lo, row.base_weight + d.count * d.sides * hi] };
 }
 
 // 64 -> "5 ft. 4 in."

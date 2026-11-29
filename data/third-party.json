@@ -77,7 +77,7 @@
         "d20 Freeport Companion, © 2007, Green Ronin Publishing, LLC; Author Robert J. Schwalb.",
         "Freeport Companion: Pathfinder Roleplaying Game Edition, © 2008, Green Ronin Publishing, LLC; Authors Robert J. Schwalb, Adam Daigle, Brandon Hodge, John E. Ling, Jr., Greg A. Vaughan"
       ],
-      "note": "Freeport Companion (Pathfinder RPG Edition): its feats, background feats included, join the feat list."
+      "note": "Freeport Companion (Pathfinder RPG Edition): the azhar, crag gnome and serpent people join the race list, and its feats, background feats included, join the feat list."
     }
   ],
   "classes": [
@@ -29493,6 +29493,672 @@
       "benefit": "When casting a spell with a verbal component, you may apply the effects of any one metamagic feat you know as an immediate action without increasing the spell’s effective level. To do so, you must succeed on a caster level check (DC 15 + the spell’s level). If the check fails, the spell is wasted and you are stunned for 1 round.\n\nFor Words of Power to work, you must be able to cast the spell with the application of the metamagic feat normally. So, if the highest level spell you can cast is 3rd, you could not use Words of Power to apply the Still Spell feat to fireball since doing so would make the spell the equivalent of 4th level and therefore beyond your current capabilities.\n\nYou must wait 5 rounds between each use of this feat.",
       "special": "You may not use this feat with the Quicken Spell or Silent Spell feats.\n\nSpontaneous spellcasters (i.e. sorcerers) may use this feat to employ metamagic feats without increasing the spell’s casting time.",
       "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    }
+  ],
+  "ages": [
+    {
+      "race": "fp-azhar",
+      "adulthood": 20,
+      "intuitive": "1d6",
+      "self_taught": "2d6",
+      "trained": "3d6",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "third_party": "freeport-companion"
+    },
+    {
+      "race": "fp-crag-gnome",
+      "adulthood": 40,
+      "intuitive": "4d6",
+      "self_taught": "6d6",
+      "trained": "9d6",
+      "source": "Advanced Race Guide",
+      "third_party": "freeport-companion"
+    }
+  ],
+  "races": [
+    {
+      "id": "fp-azhar",
+      "name": "Azhar",
+      "plural": "Azhar",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "category": "third-party",
+      "summary": "The azhar (singular azhari) are a race of native outsiders that ply the waters around Freeport. Traders, explorers, and pirates, they are among the finest sailors in the World of Freeport. They claim descent from the efreet of the fabled City of Brass, though if true, it is a distant kinship. Despite their fiery heritage, they are a race of great seamen, famed for their sailing prowess. Azhari merchants (and no few pirates) are fast becoming a common sight in the World of Freeport. To the unfamiliar, an azhari looks like any other human, albeit with swarthy skin and bronze hair. All azhar have the same gleaming red eyes reminiscent of the flames of their descent. Although it’s often hard to tell from a distance, an azhari has an iris—often of a slightly darker color—and a pupil that is invisible without close inspection.",
+      "size": "Medium",
+      "base_speed": 30,
+      "type": "outsider",
+      "subtypes": [
+        "native"
+      ],
+      "senses": [
+        "darkvision 60 ft."
+      ],
+      "languages": {
+        "starting": [
+          "Azharan",
+          "Common"
+        ],
+        "bonus": [
+          "Draconic",
+          "Dwarven",
+          "Elven",
+          "Gnome",
+          "Ignan"
+        ]
+      },
+      "ability_modifiers": {
+        "dex": 2,
+        "cha": 2,
+        "wis": -2
+      },
+      "traits": [
+        {
+          "name": "+2 Dexterity, +2 Charisma, –2 Wisdom",
+          "text": "Azhar are impulsive and reckless, but nimble and strong-willed.",
+          "kind": "ability_scores"
+        },
+        {
+          "name": "Medium",
+          "text": "As Medium creatures, azhar have no special benefits or penalties due to size.",
+          "kind": "size"
+        },
+        {
+          "name": "Normal Speed",
+          "text": "Azhari base land speed is 30 feet.",
+          "kind": "speed"
+        },
+        {
+          "name": "Fire Affinity",
+          "text": "Azhar gain a +2 racial bonus to all saving throws against spells and spell-like effects with the fire descriptor."
+        },
+        {
+          "name": "Darkvision",
+          "text": "Azhar can see in the dark out to 60 feet."
+        },
+        {
+          "name": "Might of the Efreet",
+          "text": "The azhar carry the blood of the efreet in their veins. All azhar have a reserve of power from which they can draw in times of need. As an immediate action, an azhari can call upon his gift to gain a +4 inherent bonus to his Strength score for a number of rounds equal to his Charisma bonus (minimum 1 round). An azhari must wait 1 hour between each use of this ability."
+        },
+        {
+          "name": "Gifted Sailors",
+          "text": "Azhar gain a +2 bonus to Acrobatics, Climb, and Profession (sailor) skill checks."
+        },
+        {
+          "name": "Vulnerability to Cold",
+          "text": "Azhar take half again as much (+50%) damage as normal from spells and effects with the cold descriptor, regardless of whether a saving throw is allowed, or if the save is a success or failure."
+        },
+        {
+          "name": "Native Outsider",
+          "text": "As outsiders, Azhar can’t be targeted by spells or effects that specifically affect humanoids like charm person or hold person. However, as native outsiders, they may be raised, reincarnated, or resurrected as normal creatures.",
+          "kind": "type"
+        },
+        {
+          "name": "Languages",
+          "text": "Azhar characters begin play speaking Azharan and Common. Azhari with high Intelligence scores can choose from the following: Draconic, Dwarven, Elven, Gnome, and Ignan.",
+          "kind": "languages"
+        }
+      ],
+      "alternate_traits": [],
+      "favored_class_options": [],
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-serpent-people",
+      "name": "Serpent People",
+      "plural": "Serpent People",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "category": "third-party",
+      "summary": "The fall of Valossa dealt a devastating blow to the serpent people’s society. Before the cataclysm, this nation was the cultural center of the world, the birthplace of mathematics and the sciences. They embraced the arts, and their literature, paintings, and operas have, in their eyes at least, yet to be matched by other races. They were also incredible magicians, exploring the intricacies of arcane magic, while dabbling in psionic power. They transcended the Material Plane to explore other worlds and realities, bringing back with them artifacts from far-flung places to study or contain. But above all, they were a people with deep spiritual roots.",
+      "size": "Medium",
+      "base_speed": 20,
+      "type": "monstrous humanoid",
+      "subtypes": [
+        "reptilian",
+        "shapechanger"
+      ],
+      "senses": [
+        "darkvision 60 ft."
+      ],
+      "languages": {
+        "starting": [
+          "Common",
+          "Valossan"
+        ],
+        "bonus": [
+          "Any (other than secret languages)"
+        ]
+      },
+      "ability_modifiers": {
+        "con": -2,
+        "int": 2,
+        "cha": 2
+      },
+      "traits": [
+        {
+          "name": "–2 Constitution, +2 Intelligence, +2 Charisma",
+          "text": "–2 Constitution, +2 Intelligence, +2 Charisma",
+          "kind": "ability_scores"
+        },
+        {
+          "name": "Speed",
+          "text": "Serpent people have a base speed of 20 feet and a swim speed of 20 feet (the book’s serpent person stat blocks; their racial traits don’t say).",
+          "kind": "speed"
+        },
+        {
+          "name": "Change Shape",
+          "text": "A serpent person with a Charisma of 10 or higher can assume the form of any Small or Medium humanoid at will."
+        },
+        {
+          "name": "Darkvision",
+          "text": "Serpent people can see in the dark up to 60 feet."
+        },
+        {
+          "name": "Skilled",
+          "text": "Serpent people receive a +4 racial bonus on Escape Artist and Stealth checks, a +8 racial bonus to Swim checks, and +10 racial bonus to Disguise when using change shape."
+        },
+        {
+          "name": "Improved Initiative",
+          "text": "Serpent people gain Improved Initiative as a bonus feat."
+        },
+        {
+          "name": "Armor",
+          "text": "Serpent people have a +1 natural armor bonus."
+        },
+        {
+          "name": "Languages",
+          "text": "Serpent people begin play speaking Common and Valossan. Serpent people with high Intelligence scores can learn any other language (other than secret languages such as Druidic).",
+          "kind": "languages"
+        }
+      ],
+      "alternate_traits": [],
+      "favored_class_options": [],
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-crag-gnome",
+      "name": "Crag Gnome",
+      "plural": "Crag Gnomes",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "category": "third-party",
+      "summary": "In the World of Freeport, most gnomes have none of the playful qualities attributed to gnomes of other settings. While they share the same hatred of goblinoids and kobolds embraced by others of their kin, their animosity led them to a very dark place, one that would leave them ever changed by their implacable hatred of their racial nemeses. Crag gnomes, as they are known, are dire fellows, grim and consumed by an unquenchable lust for magic, driven by their need to preserve themselves from the depredations of their perceived countless enemies.",
+      "ability_modifiers": {
+        "con": 2,
+        "cha": 2,
+        "str": -2
+      },
+      "size": "Small",
+      "base_speed": 20,
+      "type": "humanoid",
+      "subtypes": [
+        "gnome"
+      ],
+      "senses": [
+        "darkvision 60 ft."
+      ],
+      "languages": {
+        "starting": [
+          "Common",
+          "Gnome",
+          "Terran"
+        ],
+        "bonus": [
+          "Draconic",
+          "Dwarven",
+          "Elven",
+          "Giant",
+          "Goblin",
+          "Orc"
+        ]
+      },
+      "traits": [
+        {
+          "name": "+2 Constitution, +2 Charisma, -2 Strength",
+          "text": "Gnomes are physically weak but surprisingly hardy, and their attitude makes them naturally agreeable.",
+          "kind": "ability_scores"
+        },
+        {
+          "name": "Small",
+          "text": "Gnomes are Small creatures and gain a +1 size bonus to their AC, a +1 size bonus on attack rolls, a -1 penalty to their Combat Maneuver Bonus and Combat Maneuver Defense, and a +4 size bonus on Stealth checks.",
+          "kind": "size"
+        },
+        {
+          "name": "Slow Speed",
+          "text": "Gnomes have a base speed of 20 feet.",
+          "kind": "speed"
+        },
+        {
+          "name": "Darkvision",
+          "text": "Crag gnomes can see in the dark up to 60 feet. This ability replaces low-light vision."
+        },
+        {
+          "name": "Defensive Training",
+          "text": "Gnomes gain a +4 dodge bonus to AC against monsters of the giant subtype."
+        },
+        {
+          "name": "Hatred",
+          "text": "+1 racial bonus on attack rolls against dwarves, kobolds, and goblinoids."
+        },
+        {
+          "name": "Gnome Magic",
+          "text": "Gnomes add +1 to the DC of any saving throws against illusion spells that they cast. Gnomes with Charisma scores of 11 or higher also gain the following spell-like abilities: 1/day-dancing lights, ghost sound, prestidigitation, and speak with animals. The caster level for these effects is equal to the gnome's level. The DC for these spells is equal to 10 + the spell's level + the gnome's Charisma modifier."
+        },
+        {
+          "name": "Crag Gnome Magic",
+          "text": "Add +1 to the Difficulty Class for all saving throws against earth spells cast by crag gnomes. This ability replaces the +1 bonus to the DCs of illusion spells cast by gnomes."
+        },
+        {
+          "name": "Illusion Resistance",
+          "text": "Gnomes gain a +2 racial saving throw bonus against illusion spells and effects."
+        },
+        {
+          "name": "Keen Senses",
+          "text": "Gnomes receive a +2 racial bonus on Perception checks."
+        },
+        {
+          "name": "Obsessive",
+          "text": "Gnomes receive a +2 racial bonus on a Craft or Profession skill of their choice."
+        },
+        {
+          "name": "Weapon Familiarity",
+          "text": "Gnomes treat any weapon with the word \"gnome\" in its name as a martial weapon."
+        },
+        {
+          "name": "Languages",
+          "text": "Crag gnomes begin play speaking Common, Gnome, and Terran. Crag gnomes with high Intelligence scores can choose from the following: Draconic, Dwarven, Elven, Giant, Goblin, and Orc.",
+          "kind": "languages"
+        }
+      ],
+      "alternate_traits": [
+        {
+          "name": "Academician",
+          "text": "Some gnomes are more academically inclined than their kin. Gnomes with this racial trait gain a +2 bonus on any single Knowledge skill. This racial trait replaces the obsessive racial trait."
+        },
+        {
+          "name": "Knack with Poison",
+          "text": "Some gnomes have an instinctive understanding of poisons and their uses. Gnomes gain a +2 racial bonus on Fortitude saves against poison and a +2 bonus on Craft (alchemy) checks to make poison. The bonus on Fortitude saving throws against poisons increases to +4 if the gnome accidentally poisons himself when applying or readying the substance. This racial trait replaces illusion resistance and obsessive."
+        },
+        {
+          "name": "Poison Minion",
+          "text": "Drow sometimes augment their slaves and frontline warriors by making them toxic, causing their bodies to internally produce mawbane poison (see below). The resulting poisonous creature makes a potent weapon in the effort to discourage neighboring monsters. Any creature that hits such a character with a bite attack is immediately exposed to its poison. The save DC for this poison is equal to 10 + 1/2 the character’s Hit Dice + the character’s Constitution modifier.\n\nMawbane Poison—ingested; save Fortitude as above; frequency 1/round for 4 rounds; effect 1d2 Constitution damage; cure 1 save.\n\nDwarves can take this trait in place of defensive training and hardy. Elves can take this trait in place of elven magic and weapon familiarity. Gnomes can take this trait in place of defensive training, gnome magic, and illusion resistance. Half-elves can take this trait in place of elven immunities and keen senses. Half-orcs can take this trait in place of orc ferocity and weapon familiarity. Humans can take this trait in place of skilled. Halfling physiology prevents them from taking this trait. Drow can take this trait in place of drow immunities, light blindness, spell resistance, and weapon familiarity. Wayangs can take this trait in place of light and dark, lurker, and shadow resistance.",
+          "replaces": "Defensive Training, Gnome Magic, Illusion Resistance",
+          "source": "Blood of Shadows",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Shadow Dodger",
+          "text": "Gnomes with this trait gain a +4 dodge bonus to their AC against incorporeal creatures and partially real creatures and objects, such as those created by shadow conjuration, but only if successfully disbelieved. This racial trait replaces defensive training and illusion resistance.",
+          "replaces": "Defensive Training, Illusion Resistance",
+          "source": "Horror Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Fey-Tongued",
+          "text": "Gnomes with this trait gain haunted fey aspect and speak with plants instead of dancing lights and speak with animals as spell-like abilities from the gnome magic racial trait. This racial trait alters the gnome magic racial trait.",
+          "replaces": "Gnome Magic",
+          "source": "Legacy of the First World",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Shadowplay",
+          "text": "Some illusionists are experts in manipulating light and darkness. Characters with this trait cast spells with the darkness, light, or shadow descriptor at +1 caster level.\n\nDwarves can take this trait in place of greed. Elves can take this trait in place of elven magic, also gaining the fetchling’s spell-like abilities racial trait. Gnomes can take this trait in place of gnome magic. Halflings can take this trait in place of weapon familiarity. Half-orcs can take this trait in place of intimidating, also gaining the gnome’s illusion resistance racial trait.",
+          "replaces": "Gnome Magic",
+          "source": "Blood of Shadows",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Intrepid Settler",
+          "text": "Some gnomes add to the thrill of living by settling in precarious places such as the flotsam of Gogpodda or the treehouses of Omesta. These intrepid gnomes gain a +2 racial bonus on saving throws against fear effects and on Acrobatics, Climb, and Swim checks. This racial trait replaces illusion resistance, keen senses, and obsessive.",
+          "replaces": "Illusion Resistance, Keen Senses, Obsessive",
+          "source": "Inner Sea Races",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Blended View",
+          "text": "Prerequisite: low-light vision. Half-drow whose non-drow parent had low-light vision might be blessed with a legacy of versatile senses. Characters with this trait keep their low-light vision but also gain darkvision to a distance of 60 feet.\n\nElves or gnome can take this trait in place of keen senses. Half-elves can take this trait in place of multitalented.",
+          "replaces": "Keen Senses",
+          "source": "Blood of Shadows",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Dusksight",
+          "text": "Characters who operate below canopies or fight in dimly lit caves and shadowy planes of existence learn to use their low-light vision to deduce a foe’s position from the flickers of shadows around a target. When making ranged attacks, characters with this trait can reroll the miss chance granted by cover to any target in dim light, and take the better of the two rolls. The miss chance for total concealment applies normally.\n\nDwarves can take this trait in place of hatred and darkvision, also gaining low-light vision. Elves, gnomes, half-elves, and halflings can take this trait in place of keen senses. Half-orcs can take this trait in place of weapon familiarity, also gaining low-light vision.",
+          "replaces": "Keen Senses",
+          "source": "Blood of Shadows",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Nature Affinity",
+          "text": "Gnomes with this racial trait gain a +2 racial bonus on Fortitude saves against diseases and poisons inflicted by fey, plants, and forest-related hazards. This replaces keen senses.",
+          "replaces": "Keen Senses",
+          "source": "Heroes from the Fringe",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Architectural Ingenuity",
+          "text": "Some gnomes demonstrate incredible talent for building and adjusting structures. These gnomes gain a +2 racial bonus on Knowledge (engineering) checks and on Craft and Perception checks related to structures (including structural traps). This racial trait replaces keen senses and obsessive.",
+          "replaces": "Keen Senses, Obsessive",
+          "source": "Inner Sea Races",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Inquisitive",
+          "text": "Gnomes have a knack for being in places they shouldn’t be. Gnomes with this trait gain a +2 racial bonus on Disable Device and Escape Artist checks. This racial trait replaces keen senses and obsessive.",
+          "replaces": "Keen Senses, Obsessive",
+          "source": "Horror Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Behind the Veil",
+          "text": "Characters with this trait slyly cover their body language and movements by acting in a shadowed or partitioned areas. These characters gain a +2 bonus on Bluff and Sleight of Hand checks while benefiting from concealment or cover.\n\nDwarves can take this trait in place of stonecunning. Elves, gnomes, and half-elves can take this trait in place of low-light vision. Half-orcs can take this trait in place of intimidating, also gaining the shadow blending fetchling racial trait. Halflings can take this trait in place of weapon familiarity.",
+          "replaces": "Low-Light Vision",
+          "source": "Blood of Shadows",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Artistic",
+          "text": "Gnomes with this racial trait gain a +2 racial bonus on a Perform skill of their choice.\n\nThis replaces obsessive.",
+          "replaces": "Obsessive",
+          "source": "Heroes from the Fringe",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Nosophobia",
+          "text": "Gnomes are humanoid, rather than fey, and are therefore not particularly susceptible to the Darkblight contagion afflicting the fey of the Fangwood. Nevertheless, many gnomes grow up fearing its taint and are obsessive about training their bodies to stave off illness of all kinds. These gnomes gain a +4 bonus on Fortitude saves against disease and poison, including magical diseases. This racial trait replaces obsessive.",
+          "replaces": "Obsessive",
+          "source": "Legacy of the First World",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Student of the City",
+          "text": "Gnomes of the city learn all they can from newcomers and tend to make contacts in all quarters. They gain a +2 racial bonus on Knowledge (local) checks, and can use that skill to gather information in place of Diplomacy. This racial trait replaces obsessive.",
+          "replaces": "Obsessive",
+          "source": "Heroes of the Streets",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Dimdweller",
+          "text": "Characters with this trait are at home in gloomy conditions. Whenever these characters benefit from concealment or full concealment due to darkness or dim light, they gain a +2 racial bonus on Intimidate, Perception, and Stealth checks.\n\nDwarves can take this trait in place of the greed and stonecunning traits. Elves, gnomes, halflings, and half-orcs can take this trait in place of weapon familiarity. Half-elves can take this trait in place of adaptability. Humans can take this trait in place of the skilled trait, also gaining darkvision to a range of 60 feet.",
+          "replaces": "Weapon Familiarity",
+          "source": "Blood of Shadows",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Fey Fortitude",
+          "text": "Gnomes with this racial trait are infused with a connection to life. They gain a +2 racial bonus on saves to resist death effects.\n\nThis replaces weapon familiarity.",
+          "replaces": "Weapon Familiarity",
+          "source": "Heroes from the Fringe",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Shadowhunter",
+          "text": "Those who understand the connection between shadows and the Negative Energy Plane know how to fight the spirits of darkness. Characters with this trait deal 50% weapon damage to incorporeal creatures when using nonmagical weapons (including natural and unarmed attacks), as if using magic weapons. They also gain a +2 bonus on saving throws to remove negative levels, and recover physical ability damage from attacks by undead creatures at a rate of 2 points per ability score per day (rather than the normal 1 point per ability score per day).\n\nDwarves, elves, gnomes, half-orcs, and halflings can take this trait in place of weapon familiarity. Half-elves can take this trait in place of elven immunities. Humans can take this trait in place of their bonus feat, also gaining Iron Will as a bonus feat.",
+          "replaces": "Weapon Familiarity",
+          "source": "Blood of Shadows",
+          "origin": "aonprd"
+        },
+        {
+          "name": "Sound Mimicry",
+          "text": "Gnomes with this racial trait are skilled at imitating sounds and voices. Doing so requires a Bluff check opposed by the listener’s Sense Motive check, and the gnome gains a +4 racial bonus on Bluff checks to mimic sounds (including accents and speech patterns) she has listened to for at least 10 minutes. Listeners unfamiliar with a particular sound take a –4 penalty on the Sense Motive check.\n\nThis replaces weapon familiarity.",
+          "replaces": "Weapon Familiarity",
+          "source": "Heroes from the Fringe",
+          "origin": "aonprd"
+        }
+      ],
+      "favored_class_options": [
+        {
+          "class": "Alchemist",
+          "text": "Add +1/2 to the number of bombs per day the alchemist can create."
+        },
+        {
+          "class": "Barbarian",
+          "text": "Add a +1/2 bonus to the barbarian's trap sense."
+        },
+        {
+          "class": "Bard",
+          "text": "Add +1 to the bard's total number of bardic performance rounds per day."
+        },
+        {
+          "class": "Cavalier",
+          "text": "Add +1 to the cavalier's mounted base speed. In combat this has no effect unless the cavalier has selected this reward five times (or another increment of five). If the cavalier ever replaces his mount, the new mount gains this bonus to its speed."
+        },
+        {
+          "class": "Cleric",
+          "text": "Add +1/2 to the cleric's channeled energy total when healing creatures of the animal, fey, and plant types."
+        },
+        {
+          "class": "Druid",
+          "text": "The druid gains energy resistance 1 against acid, cold, electricity, or fire. Each time the druid selects this reward, increase her resistance to one of these energy types by +1 (maximum 10 for any one type)."
+        },
+        {
+          "class": "Fighter",
+          "text": "Add +1 to the fighter's CMD when resisting a dirty trick or steal attempt."
+        },
+        {
+          "class": "Gunslinger",
+          "text": "The gunslinger reduces the amount of time needed to restore a broken firearm using the Gunsmithing feat by 5 minutes (maximum reduction of 50 minutes)."
+        },
+        {
+          "class": "Inquisitor",
+          "text": "Add a +1 bonus on concentration checks when casting inquisitor spells."
+        },
+        {
+          "class": "Magus",
+          "text": "Add one of the following weapon special abilities to the list of weapon special abilities the magus may add to his weapon using his arcane pool: defending, ghost touch, merciful, mighty cleaving, vicious; allying, conductive, corrosive, corrosive burst, menacing. Once an ability has been selected with this reward, it cannot be changed."
+        },
+        {
+          "class": "Monk",
+          "text": "Add +1 to the monk's Acrobatics check bonus gained by spending a point from his ki pool. A monk must be at least 5th level to select this benefit."
+        },
+        {
+          "class": "Oracle",
+          "text": "Add +1/2 to the oracle's level for the purpose of determining the effects of the oracle's curse ability."
+        },
+        {
+          "class": "Paladin",
+          "text": "Add +1/2 hit point to the paladin's lay on hands ability (whether using it to heal or harm)."
+        },
+        {
+          "class": "Ranger",
+          "text": "Add DR 1/magic to the ranger's animal companion. Each additional time the ranger selects this benefit, the DR/magic increases by +1/2 (maximum DR 10/magic). If the ranger ever replaces his animal companion, the new companion gains this DR."
+        },
+        {
+          "class": "Rogue",
+          "text": "The rogue gains a +1/2 bonus on Disable Device and Use Magic Device checks related to glyphs, symbols, scrolls, and other magical writings."
+        },
+        {
+          "class": "Sorcerer",
+          "text": "Select one bloodline power at 1st level that is normally usable a number of times per day equal to 3 + the sorcerer's Charisma modifier. The sorcerer adds +1/2 to the number of uses per day of that bloodline power."
+        },
+        {
+          "class": "Summoner",
+          "text": "Add +1 hit point to the summoner's eidolon."
+        },
+        {
+          "class": "Witch",
+          "text": "The witch gains 1/6 of a new witch hex."
+        },
+        {
+          "class": "Wizard",
+          "text": "Select one arcane school power at 1st level that is normally usable a number of times per day equal to 3 + the wizard's Intelligence modifier. The wizard adds +1/2 to the number of uses per day of that arcane school power."
+        },
+        {
+          "class": "Arcanist",
+          "text": "Add 1/6 to the number of points the arcanist gains in her arcane reservoir each day.",
+          "source": "Advanced Class Guide",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Bloodrager",
+          "text": "Add 1/4 to the bloodrager’s effective class level when determining the power of her bloodrager bloodline powers.",
+          "source": "Advanced Class Guide",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Brawler",
+          "text": "Increase the number of times per day the brawler can use martial flexibility by 1/4.",
+          "source": "Advanced Class Guide",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Druid",
+          "text": "The druid’s animal companion gains 1/4 point of DR/cold iron (maximum DR 5/cold iron). If the druid replaces her companion, the new companion gains this DR.",
+          "source": "Horror Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Hunter",
+          "text": "Add DR 1/magic to the hunter’s animal companion. Each time the hunter gains another level, the DR increases by 1/2 (maximum DR 10/magic). If the hunter replaces her animal companion, the new companion gains this damage reduction.",
+          "source": "Advanced Class Guide",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Investigator",
+          "text": "Add one extract formula from the investigator’s list to his formula book. This formula must be at least 1 formula level below the highest level the investigator can create.",
+          "source": "Advanced Class Guide",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Kineticist",
+          "text": "Gain a +1/2 bonus on Bluff, Diplomacy, Intimidate, and Sense Motive skill checks against creatures with the elemental subtype matching the kineticist’s primary element.",
+          "source": "Occult Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Kinetcist",
+          "text": "Add a +1/6 bonus on combat maneuver checks attempted as part of a substance infusion.",
+          "source": "Horror Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Magus",
+          "text": "Add 1/2 of an illusion spell from the sorcerer/ wizard spell list that isn’t on the magus spell list to the magus’s spellbook. The magus treats this spell as if it were on the magus spell list at the same level as on the sorcerer/ wizard list. This spell must be at least 1 level below the highest spell level the magus can cast.",
+          "source": "Horror Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Medium",
+          "text": "Gain a +1/2 bonus on Bluff, Diplomacy, Intimidate, and Sense Motive skill checks against spirits, undead, phantoms, and creatures native to the Astral Plane.",
+          "source": "Occult Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Mesmerist",
+          "text": "Increase the number of mesmerist tricks the mesmerist can use per day by 1/3.",
+          "source": "Occult Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Occultist",
+          "text": "Increase the duration of the occultist’s minor figment by 1 minute, and increase the total concealment miss chance from the occultist’s distortion resonant power by 2%. This doesn’t increase the maximum miss chance.",
+          "source": "Occult Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Psychic",
+          "text": "Increase the total number of points in the psychic’s phrenic pool by 1/3 point.",
+          "source": "Occult Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Rogue",
+          "text": "Add 1/4 to the Perception and Disable Device DCs of traps the rogue creates.",
+          "source": "Horror Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Shaman",
+          "text": "The shaman gains 1/6 of a new shaman hex.",
+          "source": "Advanced Class Guide",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Shifter",
+          "text": "Gain energy resistance 1 against acid, cold, electricity, or fire. Each time the shifter selects this reward, increase that energy resistance by 1, to a maximum of energy resistance 10. Once the gnome reaches energy resistance 10, she can select a new type of energy to build her resistance to the next time she selects this favored class option.",
+          "source": "Ultimate Wilderness",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Skald",
+          "text": "Add a +1 bonus on concentration checks when casting skald spells.",
+          "source": "Advanced Class Guide",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Slayer",
+          "text": "The slayer gains 1/6 of a new slayer talent.",
+          "source": "Advanced Class Guide",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Spiritualist",
+          "text": "Add 1/6 to the shield bonus granted to the spiritualist while under the effects of either spiritual interference or greater spiritual interference.",
+          "source": "Occult Adventures",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Swashbuckler",
+          "text": "Increase the number of times per day the swashbuckler can use charmed life by 1/4.",
+          "source": "Advanced Class Guide",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Vigilante",
+          "text": "Gain +1/2 on Bluff checks when attempting to tell a lie that would be true from the point of view of the vigilante’s current identity.",
+          "source": "Ultimate Intrigue",
+          "origin": "aonprd"
+        },
+        {
+          "class": "Warpriest",
+          "text": "Add 1/2 to the result of the warpriest’s channeled energy when healing creatures of the animal, fey, and plant types.",
+          "source": "Advanced Class Guide",
+          "origin": "aonprd"
+        }
+      ],
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    }
+  ],
+  "heights": [
+    {
+      "race": "fp-azhar",
+      "gender": "male",
+      "base_height": 56,
+      "base_weight": 115,
+      "dice": "2d10",
+      "weight_multiplier": "2d4",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "third_party": "freeport-companion"
+    },
+    {
+      "race": "fp-azhar",
+      "gender": "female",
+      "base_height": 51,
+      "base_weight": 85,
+      "dice": "2d10",
+      "weight_multiplier": "2d4",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "third_party": "freeport-companion"
+    },
+    {
+      "race": "fp-crag-gnome",
+      "gender": "male",
+      "base_height": 36,
+      "base_weight": 35,
+      "dice": "2d4",
+      "weight_multiplier": 1,
+      "source": "Advanced Race Guide",
+      "third_party": "freeport-companion"
+    },
+    {
+      "race": "fp-crag-gnome",
+      "gender": "female",
+      "base_height": 34,
+      "base_weight": 30,
+      "dice": "2d4",
+      "weight_multiplier": 1,
+      "source": "Advanced Race Guide",
       "third_party": "freeport-companion"
     }
   ]
