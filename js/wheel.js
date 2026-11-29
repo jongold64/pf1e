@@ -11,20 +11,40 @@ export function wheelHtml(key, label, values, current) {
     </div></div>`;
 }
 
-// Scrolls every wheel in box to its value; onPick(key, value) when one stops on another value. Arrow keys move one row.
+// Scrolls each wheel in box back to its value (after the box moved: moving it resets its scroll to the top).
+export function syncWheels(box) {
+  for (const w of box.querySelectorAll('[data-wheel]')) {
+    const items = [...w.querySelectorAll('li')];
+    w.scrollTop = Math.max(0, items.findIndex(li => li.dataset.v === w.dataset.value)) * ROW;
+  }
+}
+
+// How long after a touch, a mouse wheel turn or a key a scroll still counts as the person's (a flick keeps turning).
+const USER_MS = 4000;
+
+// Scrolls every wheel in box to its value; onPick(key, value) when the person turns one to another value. Arrow keys
+// move one row. A scroll nobody made (the card moved into a popup and its wheels jumped to the top) changes nothing:
+// the wheel goes back to its value.
 export function startWheels(box, onPick) {
   for (const w of box.querySelectorAll('[data-wheel]')) {
     const items = [...w.querySelectorAll('li')];
     const at = Math.max(0, items.findIndex(li => li.dataset.v === w.dataset.value));
     w.scrollTop = at * ROW;
     let timer = null;
+    let lastUser = 0;
+    const mark = () => { lastUser = Date.now(); };
+    for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'touchend', 'wheel', 'keydown']) w.addEventListener(ev, mark, { passive: true });
     const settle = () => {
+      if (Date.now() - lastUser > USER_MS) {
+        w.scrollTop = Math.max(0, items.findIndex(li => li.dataset.v === w.dataset.value)) * ROW;
+        return;
+      }
       const i = Math.min(items.length - 1, Math.max(0, Math.round(w.scrollTop / ROW)));
       items.forEach((li, j) => li.toggleAttribute('aria-selected', j === i));
       if (items[i] && items[i].dataset.v !== w.dataset.value) { w.dataset.value = items[i].dataset.v; onPick(w.dataset.wheel, items[i].dataset.v); }
     };
     w.addEventListener('scroll', () => { clearTimeout(timer); timer = setTimeout(settle, 180); }, { passive: true });
-    w.addEventListener('click', e => { const li = e.target.closest('li'); if (li) w.scrollTo({ top: items.indexOf(li) * ROW, behavior: 'smooth' }); });
+    w.addEventListener('click', e => { const li = e.target.closest('li'); if (li) { mark(); w.scrollTo({ top: items.indexOf(li) * ROW, behavior: 'smooth' }); } });
     w.addEventListener('keydown', e => {
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
       e.preventDefault();

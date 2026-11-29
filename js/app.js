@@ -39,7 +39,7 @@ import { tidyCustomSkills } from './custom-skills.js';
 import { BAB_KINDS, customClassRecord, tidyCustomClasses } from './custom-classes.js';
 import { RACE_SIZES, RACE_TYPES, RACE_SPEEDS, customRaceRecord, tidyCustomRaces } from './custom-races.js';
 import { GENDERS, heightRow, rollHeightWeight, heightRange, formatHeight, parseHeight, parseWeight, AGE_GROUPS, ageRow, ageGroup, rollAge, HAIR, EYES, SKIN, pickOne } from './details.js';
-import { wheelHtml, startWheels } from './wheel.js';
+import { wheelHtml, startWheels, syncWheels } from './wheel.js';
 import { renderMundaneCraft, initMundaneCraft } from './tab-mundane-craft.js';
 import { allLanguages, languageState, tidyLanguages } from './languages.js';
 import { initSearch } from './search-ui.js';
@@ -1402,6 +1402,8 @@ function popCard(card) {
   card.before(holder);
   card.classList.add('popped-card');
   $('detail-body').append(card);
+  // (Moving a card scrolls its height and weight wheels to the top: back to their values.)
+  syncWheels(card);
   poppedCard = card;
 }
 function restoreCard() {
@@ -1410,6 +1412,7 @@ function restoreCard() {
   const holder = document.querySelector('.card-holder');
   card.classList.remove('popped-card');
   if (holder) { holder.replaceWith(card); }
+  syncWheels(card);
 }
 
 // A Character tab card, larger, in a popup (bigCard: its contents as last drawn).
