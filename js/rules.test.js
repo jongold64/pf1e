@@ -234,6 +234,13 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
   const fighterSlot = slot('fighter', 1, 'class-fighter-L1');
   check('fighter slot takes Power Attack', slotAccepts(fighterSlot, feat('Power Attack')), true);
   check('fighter slot refuses Toughness', slotAccepts(fighterSlot, feat('Toughness')), false);
+  // A custom trait: its bonus and class skill become effects, counted like the list's traits; a bad saved one is tidied.
+  const { customTraitRecord, tidyCustomTraits } = await import('./custom-traits.js');
+  const ct = customTraitRecord({ id: 'ct-x', name: 'Sea Born', category: 'Regional', text: '', bonus: { target: 'Swim', value: 1 }, classSkill: 'Swim' });
+  check('custom trait: +1 Swim and Swim a class skill', JSON.stringify(ct.effects), '{"skills":{"Swim":1},"class_skills":["Swim"]}');
+  check('custom trait tidied: unknown category -> Custom, bad bonus dropped',
+    JSON.stringify(tidyCustomTraits([{ id: 'ct-1', name: 'X', category: 'Nope', bonus: { target: 'Nonsense', value: 2 } }], ['Swim'])[0]),
+    '{"id":"ct-1","name":"X","category":"Custom","text":"","bonus":null,"classSkill":""}');
   // A class with its own bonus feat lists by level (Freeport's corsair): a 5th-level slot takes the 1st- and 5th-level
   // feats, not the 10th's; from combat_from on, any combat feat.
   const corsair = { id: 'x-corsair', name: 'Corsair', progression: Array.from({ length: 20 }, (_, i) => ({ level: i + 1, bab: [i + 1], fort: 0, ref: 0, will: 0,

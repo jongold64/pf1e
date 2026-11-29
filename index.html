@@ -977,7 +977,10 @@
               race/region); under each name in small print: its category, what it counts and, greyed, whether you already have a
               trait of that category. Tap one to read it, what it would count alongside your other trait, and Choose it. Each trait must come from a
               different category (combat, faith, magic, social, race, regional...): traits from a category you already have are
-              greyed out with the reason.</li>
+              greyed out with the reason (unless the Open Traits house rule is on). <b>Make a custom trait</b>, under the list, makes one
+              it doesn't have (a third-party or homebrew trait): its name, category and what it does, with an optional trait bonus
+              (a save, initiative or a skill) and class skill that count while it's chosen. It goes straight into the slot you were
+              choosing, and shows in the list (Custom) for later; tap it there to change or delete it.</li>
             <li><b>Flaws</b> and <b>Drawback</b> cards appear when those house rules are on. <b>Choose a drawback</b> and each flaw's
               <b>Choose a flaw</b> open every one from A to Z in one column, with a search box and a line about each; tap one to read
               its full text, what the app changes and the feat or trait it gives, then <b>Take</b> it. A chosen one shows its text with
@@ -1291,7 +1294,9 @@
     <input id="trait-search" class="pick-search" type="search" placeholder="Search traits by name, category or race/region" autocomplete="off">
     <p id="trait-picker-count" class="hint"></p>
     <div id="trait-list" class="pick-column"></div>
-    <p class="hint">Tap a trait to read it and choose it. Greyed: you already have a trait of its category (one from each).</p>
+    <p class="hint">Tap a trait to read it and choose it. Greyed: you already have a trait of its category (one from each).
+      Not here (a third-party or homebrew trait)? Make your own:</p>
+    <div class="line-controls"><button type="button" id="trait-custom-new">Make a custom trait</button></div>
   </dialog>
 
   <!-- Search everything: opened by the Search button beside Print. -->

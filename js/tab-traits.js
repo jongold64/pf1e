@@ -4,6 +4,8 @@
 // rule is on).
 import { $, esc, paragraphs } from './dom.js';
 import { traitSlotCount, traitSlotLabels, TRAIT_PICKS, MANEUVERS, pickableWeapon } from './traits.js';
+import { TRAIT_CATEGORIES, SAVE_TARGETS } from './custom-traits.js';
+import { SKILLS } from './skills.js';
 
 let pickerSlot = null;
 
@@ -197,6 +199,45 @@ function popTraits(app) {
       Bonuses and class skills shown under Counted are added for you.</p>`);
 }
 
+// A custom trait's form in a popup (over the trait list): name, category, what it does, and an optional trait bonus and
+// class skill the app counts. d: the trait being changed, or null for a new one. Saving a new one puts it in the slot
+// being chosen.
+function editCustomTrait(app, d, choose) {
+  const skills = SKILLS.map(s => s.name);
+  const v = d || { name: '', category: 'Custom', text: '', bonus: null, classSkill: '' };
+  const opt = (list, cur) => list.map(([k, l]) => `<option value="${esc(k)}"${k === cur ? ' selected' : ''}>${esc(l)}</option>`).join('');
+  const targets = [['', 'none'], ...SAVE_TARGETS, ...skills.map(s => [s, s])];
+  app.openDetail(d ? `Change ${d.name}` : 'Make a custom trait', `<div class="custom-builder">
+    <div class="custom-grid">
+      <label>Name <input type="text" data-ct="name" value="${esc(v.name)}" placeholder="e.g. Font of Life" maxlength="60"></label>
+      <label>Category <select data-ct="category">${opt(TRAIT_CATEGORIES.map(c => [c, c]), v.category)}</select></label>
+    </div>
+    <label class="custom-text">What it does <textarea data-ct="text" rows="5" maxlength="2000" placeholder="The trait's rules, as the book gives them">${esc(v.text)}</textarea></label>
+    <div class="custom-grid">
+      <label>A trait bonus it gives (optional) <select data-ct="target">${opt(targets, v.bonus?.target || '')}</select></label>
+      <label>Amount <input type="number" data-ct="value" value="${v.bonus?.value || 1}" min="-10" max="10" step="1" inputmode="numeric"></label>
+      <label>A class skill it gives (optional) <select data-ct="classSkill">${opt([['', 'none'], ...skills.map(s => [s, s])], v.classSkill || '')}</select></label>
+    </div>
+    <p class="hint">A bonus or class skill chosen here counts in your numbers while the trait is in a slot (trait bonuses don't stack with
+      each other: the higher counts). Anything else it does is there to read.</p></div>`,
+  [{ label: d ? 'Save changes' : 'Add it', primary: true, run: () => {
+      const body = $('detail-body');
+      const val = k => body.querySelector(`[data-ct="${k}"]`).value;
+      const amount = Math.max(-10, Math.min(10, Math.trunc(Number(val('value'))) || 0));
+      const def = { id: d?.id || `ct-${Date.now().toString(36)}`, name: val('name').trim() || 'Custom trait', category: val('category'),
+        text: val('text').trim(), bonus: val('target') && amount ? { target: val('target'), value: amount } : null, classSkill: val('classSkill') };
+      const list = app.state.customTraits || [];
+      app.update({ customTraits: d ? list.map(x => (x.id === d.id ? def : x)) : [...list, def] });
+      if (!d && choose) choose(def.id);
+      else renderPicker(app);
+    } },
+   ...(d ? [{ label: 'Delete it', run: () => {
+      if (!confirm(`Delete ${d.name}? It comes out of any trait slot it's in.`)) return;
+      app.update({ customTraits: (app.state.customTraits || []).filter(x => x.id !== d.id), traits: app.state.traits.map(x => (x === d.id ? null : x)) });
+      renderPicker(app);
+    } }] : [])]);
+}
+
 export function initTraits(app) {
   $('trait-count-details').addEventListener('click', () => popTraits(app));
   // A trait's choice (Heirloom Weapon's weapon and benefit, Monk Weapon Skill's weapon).
@@ -227,6 +268,7 @@ export function initTraits(app) {
   });
   $('trait-search').addEventListener('input', () => renderPicker(app));
   $('trait-picker-close').addEventListener('click', () => $('trait-picker').close());
+  $('trait-custom-new').addEventListener('click', () => editCustomTrait(app, null, id => choose(id)));
   const choose = id => {
     const t = app.data.traitsById.get(id);
     if (!t || blockedBy(app, t)) return;
@@ -259,7 +301,9 @@ export function initTraits(app) {
         <h3>In the app</h3>${lines.length ? `<ul class="plain-list">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`
           : '<p>Not counted in the numbers automatically: apply it in play (or add it as a custom effect on the Build tab).</p>'}
         ${blocked ? `<p class="warning">${esc(blocked)}</p>` : ''}`,
-        blocked ? [] : [{ label: `Choose ${t.name}`, primary: true, run: () => choose(t.id) }]);
+        [...(blocked ? [] : [{ label: `Choose ${t.name}`, primary: true, run: () => choose(t.id) }]),
+         // A custom trait can be changed or deleted from here.
+         ...(t.custom ? [{ label: 'Change this custom trait', run: () => editCustomTrait(app, (app.state.customTraits || []).find(x => x.id === t.id), choose) }] : [])]);
       return;
     }
     const pick = e.target.closest('[data-trait-pick]');

@@ -34,6 +34,7 @@ import { tidyCustomWeapons, customWeaponRecord } from './custom-weapons.js';
 import { tidyCustomSpells, customSpellRecord } from './custom-spells.js';
 import { tidyCustomArmor, customArmorRecord } from './custom-armor.js';
 import { FEAT_TYPES, customFeatRecord, customFeatEffects, tidyCustomFeats } from './custom-feats.js';
+import { customTraitRecord, tidyCustomTraits } from './custom-traits.js';
 import { tidyCustomSkills } from './custom-skills.js';
 import { BAB_KINDS, customClassRecord, tidyCustomClasses } from './custom-classes.js';
 import { RACE_SIZES, RACE_TYPES, RACE_SPEEDS, customRaceRecord, tidyCustomRaces } from './custom-races.js';
@@ -145,6 +146,7 @@ const state = {
   customRaces: [],           // custom races (Build tab, Custom): custom-races.js
   customSkills: [],          // custom skills (Skills tab, Custom): custom-skills.js
   customFeats: [],           // custom feats' definitions (Feats tab, Custom): custom-feats.js
+  customTraits: [],          // custom traits' definitions (Feats tab, the trait list): custom-traits.js
   customArmor: [],           // custom armor and shields' definitions (Armor tab, Custom): custom-armor.js
   customSpells: [],          // custom spells' definitions (Spells tab, Custom): custom-spells.js
   customWeapons: [],         // custom weapons' definitions (Weapons tab, Custom): custom-weapons.js
@@ -323,6 +325,7 @@ function load(saved) {
   state.customSpells = tidyCustomSpells(state.customSpells);
   state.customArmor = tidyCustomArmor(state.customArmor);
   state.customFeats = tidyCustomFeats(state.customFeats, FEAT_BONUS_TARGETS.map(([k]) => k), BONUS_TYPES);
+  state.customTraits = tidyCustomTraits(state.customTraits, SKILLS.map(s => s.name));
   state.metamagic = Object.fromEntries(Object.entries(state.metamagic && typeof state.metamagic === 'object' ? state.metamagic : {})
     .filter(([id, m]) => typeof id === 'string' && m?.intensified === true).map(([id]) => [id, { intensified: true }]));
   state.costAdjust = tidyAdjustments(state.costAdjust);
@@ -425,6 +428,8 @@ function load(saved) {
     const rule = PATH_RULES[cid]?.find(r => (r.slot || r.kind) === kind) || (cid === 'sorcerer' && kind === 'arcane-bond' ? SORCERER_BOND : null);
     return !!x && !!rule && (rule.kinds || [rule.kind]).includes(x.kind) && x.classes.includes(cid);
   }));
+  // (Custom traits count: they're added to the trait data first.)
+  syncCustomTraits();
   state.traits = (Array.isArray(state.traits) ? state.traits : []).slice(0, 4)
     .map(id => (typeof id === 'string' && data.traitsById.has(id) ? id : null));
   if (typeof state.skills !== 'object' || state.skills === null) state.skills = {};
@@ -2556,6 +2561,13 @@ function syncCustomFeats() {
   for (let i = data.feats.length - 1; i >= 0; i--) if (data.feats[i].custom) data.feats.splice(i, 1);
   for (const d of defs) { const r = customFeatRecord(d); data.featsById.set(d.id, r); data.feats.push(r); }
 }
+// Custom traits go into the trait data too (they're chosen in trait slots like any other).
+function syncCustomTraits() {
+  if (!data.traitsById || !Array.isArray(data.traits)) return;
+  for (const id of [...data.traitsById.keys()]) if (id.startsWith('ct-')) data.traitsById.delete(id);
+  for (let i = data.traits.length - 1; i >= 0; i--) if (data.traits[i].custom) data.traits.splice(i, 1);
+  for (const d of state.customTraits || []) { const r = customTraitRecord(d); data.traitsById.set(d.id, r); data.traits.push(r); }
+}
 // What a custom feat's bonus can be on: the custom effect targets and each skill.
 const FEAT_BONUS_TARGETS = TARGETS;
 
@@ -2581,6 +2593,7 @@ function computeView() {
   syncCustomSpells();
   syncCustomArmor();
   syncCustomFeats();
+  syncCustomTraits();
   // The race with its chosen alternate racial traits swapped in (everything below reads this one).
   const race = raceWithAlternates(data.races.find(r => r.id === state.race), state.alternates);
   // Each class with its chosen archetypes applied (features replaced, class skills and proficiencies changed).

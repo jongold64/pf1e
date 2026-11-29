@@ -1311,6 +1311,7 @@ dialog.amount-dialog { margin: 6vh auto auto; }
 .custom-grid label { display: flex; flex-direction: column; gap: 2px; }
 .custom-grid label.check-row { flex-direction: row; align-items: center; gap: 6px; }
 .custom-builder textarea { width: 100%; box-sizing: border-box; }
+.custom-builder label.custom-text { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; }
 .custom-powers li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .custom-add { border: 1px dashed var(--border); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
 
