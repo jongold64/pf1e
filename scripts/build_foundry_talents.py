@@ -95,6 +95,19 @@ GROUPS.update({k: 'hex' for k in ['hex', 'major-hex', 'grand-hex']})
 # The occultist's implement schools: each page lists its focus powers.
 IMPLEMENT_SCHOOLS = ['Abjuration', 'Conjuration', 'Divination', 'Enchantment', 'Evocation', 'Illusion', "Mage's Paraphernalia",
                      'Necromancy', "Performer's Accoutrements", "Saint's Holy Regalia", 'Transmutation', 'Trappings of the Warrior']
+# Options neither Foundry nor AoN lists, entered by hand: (name, kind, class ids, book as ogl_notices.json names it, text).
+# Mute: Zaiobe's oracle curse (Pathfinder Adventure Path #49: The Brinewall Legacy, Jade Regent part 1, page 43), worded
+# as Hero Lab gives it (its slips mended: "Your cannot", "the cure", "modifyling"). An NPC's curse: it has no powers at
+# higher levels beyond more uses of the telepathic bond.
+MANUAL_OPTIONS = [
+    ('Mute', 'oracle-curse', ['oracle'], 'Jade Regent #1: The Brinewall Legacy',
+     "You cannot speak. You cannot use verbal spell components, or use other effects that require your voice. However, the "
+     "curse grants you the ability to cast all spells as if using the Silent Spell metamagic feat without modifying that "
+     "spell's actual level. Additionally, you can communicate telepathically with any creature you are in physical contact "
+     "with. You can also maintain a telepathic bond (as the spell) with one specific creature at a time by taking a "
+     "full-round action to link your mind to that creature during telepathic communication. This telepathic bond can be "
+     "changed 1/day plus one more time for every five levels of oracle (to a max of 5 times a day at 20th level)."),
+]
 AON_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'aonprd-classes', 'lists')
 # Options listed in a class feature's own text: (class id, feature name, kind).
 CLASS_TEXT_LISTS = [('antipaladin', 'Cruelty', 'cruelty'), ('stalwart-defender', 'Defensive Powers', 'defensive-power'),
@@ -289,6 +302,8 @@ def main():
         f = next(x for x in by_id[cid]['features'] if x['name'] == feature)
         for name, body, level in class_text_options(f['text']):
             add(name, kind, [cid], by_id[cid]['source'], body, level)
+    for name, kind, cids, book, body in MANUAL_OPTIONS:
+        add(name, kind, cids, book, body)
     # Ids are unique across kinds ("Fast Learner" is both a rogue talent and a slayer talent).
     seen = Counter(r['id'] for r in out.values())
     for r in out.values():

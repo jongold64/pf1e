@@ -448,6 +448,7 @@ Pathfinder Adventure Path #119: Prisoner of the Blight © 2017, Paizo Inc.; Auth
 Ironfang Invasion Player’s Guide © 2017, Paizo Inc.; Author: Crystal Frasier.
 Juju Zombie from the Tome of Horrors Complete © 2011, Necromancer Games, Inc., published and distributed by Frog God Games; Author: Scott Greene, based on original material by Gary Gygax.
 Pathfinder Campaign Setting: Isles of the Shackles © 2012, Paizo Publishing, LLC; Author: Mike Shel.
+Pathfinder Adventure Path #49: The Brinewall Legacy. © 2011, Paizo Publishing, LLC; Author: James Jacobs.
 Jade Regent Player’s Guide © 2011, Paizo Publishing, LLC; Authors: James Jacobs and Patrick Renie.
 Pathfinder Adventure Path #35: War of the River Kings. © 2010, Paizo Publishing, LLC; Author: Jason Nelson.
 Kingmaker Player's Guide. Copyright 2010, Paizo Publishing, LLC; Authors: James Jacobs, Mark Moreland, and F. Wesley Schneider.
@@ -588,7 +589,6 @@ Pathfinder Adventure Path #45: Broken Moon. © 2011, Paizo Publishing, LLC; Auth
 Pathfinder Adventure Path #46: Wake of the Watcher. © 2011, Paizo Publishing, LLC; Author: Greg A. Vaughan.
 Pathfinder Adventure Path #47: Ashes at Dawn. © 2011, Paizo Publishing, LLC; Author: Neil Spicer.
 Pathfinder Adventure Path #48: Shadows of Gallowspire. © 2011, Paizo Publishing, LLC; Author: Brandon Hodge.
-Pathfinder Adventure Path #49: The Brinewall Legacy. © 2011, Paizo Publishing, LLC; Author: James Jacobs.
 Executioner’s Hood from the Tome of Horrors, Revised. © 2002, Necromancer Games, Inc.; Author: Scott Greene, based on original material by Gary Gygax.
 Pathfinder Adventure Path #50: Night of Frozen Shadows. © 2011, Paizo Publishing, LLC; Author: Greg A. Vaughan.
 White Pudding from the Tome of Horrors, Revised © 2002, Necromancer Games, Inc.; Author: Scott Greene, based on original material by Gary Gygax.
