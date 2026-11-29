@@ -5743,12 +5743,11 @@ function openDetail(title, bodyHtml, actions = []) {
   if (poppedCard) { resumeCard = poppedCard; restoreCard(); }
   $('detail-title').textContent = title;
   $('detail-body').innerHTML = bodyHtml;
-  // Every popup ends with a way out: Cancel beside its choices, or Close when it only shows something.
+  // Its choices at the bottom; the one way out is Close at the top (it stays in view as the window scrolls).
   $('detail-actions').innerHTML = actions.map((a, i) =>
-    `<button type="button" data-action="${i}"${a.primary ? ' class="primary"' : ''}>${esc(a.label)}</button>`).join('')
-    + `<button type="button" data-action-close>${actions.length ? 'Cancel' : 'Close'}</button>`;
+    `<button type="button" data-action="${i}"${a.primary ? ' class="primary"' : ''}>${esc(a.label)}</button>`).join('');
+  $('detail-actions').hidden = !actions.length;
   $('detail-actions').onclick = e => {
-    if (e.target.closest('[data-action-close]')) { $('detail-dialog').close(); return; }
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     $('detail-dialog').close();
