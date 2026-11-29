@@ -1,6 +1,7 @@
 // Traits card on the Feats tab: a slot for each trait the character gets (2, or 3 with the Extra Campaign Trait
 // house rule), and a picker with every published trait, searchable and filtered by category. A trait from a category
-// another slot already has can't be chosen: the rules allow one trait from each category.
+// another slot already has can't be chosen: the rules allow one trait from each category (unless the Open Traits house
+// rule is on).
 import { $, esc, paragraphs } from './dom.js';
 import { traitSlotCount, traitSlotLabels, TRAIT_PICKS, MANEUVERS, pickableWeapon } from './traits.js';
 
@@ -104,8 +105,10 @@ function otherTraits(app) {
     .map(id => app.data.traitsById.get(id)).filter(Boolean);
 }
 
-// Why a trait can't go in the slot being chosen: another slot has a trait of its category. '' when it can.
+// Why a trait can't go in the slot being chosen: another slot has a trait of its category. '' when it can (always with
+// the Open Traits house rule).
 function blockedBy(app, t) {
+  if (app.state.houseRules.openTraits) return '';
   const same = otherTraits(app).find(o => o.category === t.category);
   return same ? `You already have a ${t.category} trait (${same.name}): the rules allow one trait from each category.` : '';
 }
@@ -179,7 +182,8 @@ function popTraits(app) {
   const labels = traitSlotLabels(state.houseRules, state.drawback);
   const chosen = state.traits.slice(0, count).map(id => data.traitsById.get(id));
   const cats = chosen.filter(Boolean).map(t => t.category);
-  const twice = [...new Set(cats.filter((c, i) => cats.indexOf(c) !== i))];
+  const open = !!state.houseRules.openTraits;
+  const twice = open ? [] : [...new Set(cats.filter((c, i) => cats.indexOf(c) !== i))];
   const rows = labels.map((l, i) => `<tr><td>${esc(l)}</td><td>${chosen[i] ? `${esc(chosen[i].name)} <small class="muted">${esc(chosen[i].category)}</small>` : '<span class="hint">not chosen</span>'}</td>
       <td>${chosen[i] && effectText(chosen[i]) ? esc(effectText(chosen[i])) : ''}</td></tr>`).join('');
   app.openDetail(`Traits: ${chosen.filter(Boolean).length} of ${count} chosen`, `
@@ -187,6 +191,7 @@ function popTraits(app) {
     <p>Every character starts with two traits.${state.houseRules.extraTrait ? ' The Extra Campaign Trait house rule adds a third.' : ''}${state.houseRules.drawbacks && state.drawback ? ' Your drawback adds one more.' : ''}
       The Additional Traits feat gives two more; the app has no slots for those yet, so note them yourself.</p>
     ${twice.length ? `<p class="warning">Two traits from the same category (${esc(twice.join(', '))}): the rules allow only one trait from each category.</p>`
+      : open ? '<p class="hint">The Open Traits house rule is on: traits can share a category.</p>'
       : '<p class="hint">The rules allow only one trait from each category (combat, faith, magic, social, race, regional, campaign...).</p>'}
     <p class="hint">Trait bonuses are their own type: two trait bonuses to the same thing don\u2019t stack (the higher counts).
       Bonuses and class skills shown under Counted are added for you.</p>`);

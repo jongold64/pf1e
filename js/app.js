@@ -256,6 +256,8 @@ const HOUSE_RULES = [
   ['flaws', 'Flaws', 'Flaws: up to two flaws, each giving a bonus feat (Feats tab).'],
   ['extraTrait', 'Extra Campaign Trait', 'Extra Campaign Trait: a third trait slot (Feats tab).'],
   ['drawbacks', 'Drawbacks', "Drawbacks (Ultimate Campaign): take one drawback and gain an extra trait (Feats tab)."],
+  // Your table's own rule, not a Paizo one (like Max HP).
+  ['openTraits', 'Open Traits', 'Open Traits: traits can come from the same category (two combat traits, two faith traits...), not just one from each.'],
   // A placeholder: no third-party content is in the app yet (only Paizo books), so this switch does nothing so far.
   ['extraChannel', 'Extra Channel (multiple)', 'Extra Channel (multiple): Extra Channel can be taken more than once, each time for two more channels a day (by the official rules it can be taken only once).'],
   ['thirdParty', '3rd Party', '3rd Party: third-party (non-Paizo) books can be switched on one by one in the Third-party books card below.'],
