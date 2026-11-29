@@ -25,7 +25,7 @@ import { familiarStats } from './familiar.js';
 import { eidolonStats } from './eidolon.js';
 import { featureHandling, HANDLING } from './feature-coverage.js';
 import { offTableFeatures } from './archetypes.js';
-import { buffById, missChance, effectDr, effectResist } from './effects.js';
+import { buffById, missChance, effectDr, effectResist, speedWithEffects } from './effects.js';
 import { raceResistances, raceFlySpeed } from './race-options.js';
 import { sizeBonusText } from './burn.js';
 
@@ -76,7 +76,9 @@ export function renderBuild(app, view, parts) {
     ...effectDr(view.buffs).map(d => `${d.value}/${d.against} (${d.from})`)];
   // Energy resistance from active effects (resist energy, a ring of energy resistance); protection from energy absorbs.
   // A race's fly speed (strix, syrinx, wyvaran...), shown beside the land speed.
-  const fly = raceFlySpeed(view.race);
+  // (Haste adds to it too.)
+  const raceFly = raceFlySpeed(view.race);
+  const fly = raceFly && { ...raceFly, speed: speedWithEffects(raceFly.speed, view.buffs, view.customAll, false) };
   // Racial resistance too (race-options.js raceResistances); for each energy the highest counts.
   const raceResist = raceResistances(view.race);
   const fromFx = effectResist(view.buffs);

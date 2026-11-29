@@ -70,7 +70,8 @@ export const BUFFS = [
   { id: 'good-hope', name: 'Good hope', bonuses: () => ['attack', 'damage', 'saves', 'skills', 'checks'].map(t => b(t, 'morale', 2)) },
   { id: 'greater-heroism', name: 'Greater heroism', bonuses: () => ['attack', 'saves', 'skills'].map(t => b(t, 'morale', 4)),
     note: 'immune to fear; temporary hp equal to caster level (max 20)' },
-  { id: 'haste', name: 'Haste', bonuses: () => [b('attack', 'untyped', 1), b('ac', 'dodge', 1), b('ref', 'dodge', 1), b('speed', 'enhancement', 30)],
+  // (haste: its speed bonus is on every kind of speed, at most doubling it: speedWithEffects.)
+  { id: 'haste', name: 'Haste', bonuses: () => [b('attack', 'untyped', 1), b('ac', 'dodge', 1), b('ref', 'dodge', 1), { ...b('speed', 'enhancement', 30), haste: true }],
     note: 'one extra attack at full bonus on a full attack' },
   { id: 'heroism', name: 'Heroism', bonuses: () => ['attack', 'saves', 'skills'].map(t => b(t, 'morale', 2)) },
   { id: 'inspire-courage', name: 'Inspire courage (bard)', scales: true, levelName: 'bard level',
@@ -280,6 +281,15 @@ export function hasteAttack(buffs = [], abilities = []) {
     if (x.id === 'blessing-of-fervor' && buff && buffAmount(buff, x.cl) === 3) return 'Blessing of fervor';
   }
   return (abilities || []).some(a => a && a.id === 'speed') ? 'Speed weapon' : '';
+}
+
+// One speed with the effects that are on: a land speed takes every speed bonus; another kind (fly) only haste's. Haste's
+// +30 ft. (an enhancement bonus, so not with another) is at most the speed itself: it can't more than double it.
+export function speedWithEffects(speed, buffs = [], custom = [], land = true) {
+  if (!speed) return speed;
+  const list = activeBonuses(buffs, custom).filter(x => x.target === 'speed' && (land || x.haste))
+    .map(x => (x.haste ? { ...x, value: Math.min(x.value, speed) } : x));
+  return list.length ? Math.max(5, speed + stackTotal(list)) : speed;
 }
 
 // Every bonus from the buffs that are on ([{ id, cl }]) and custom effects ([{ name, target, type, value, on }]),

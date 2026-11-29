@@ -554,7 +554,7 @@ export function renderArmorTab(app, view) {
     ...(view.fastMove?.length ? [{ label: 'Base speed', text: `${base} ft.` }] : []),
     ...(gear.slows ? [{ label: armorSpeed === base ? 'Medium or heavy armor (does not slow this race)' : `In ${gear.armor.move_category || gear.armor.category} armor`, text: `${armorSpeed} ft.` }] : []),
     ...(loadSpeed !== null ? [{ label: `Your ${view.load.load} load (the slower of armor and load counts)`, text: `${loadSpeed} ft.` }] : []),
-    ...(view.stats.fx.speed ? [{ label: 'Active effects (haste, longstrider...)', text: `${view.stats.fx.speed > 0 ? '+' : ''}${view.stats.fx.speed} ft.` }] : []),
+    ...(view.speedFx ? [{ label: 'Active effects (haste, at most doubling it; longstrider...)', text: `${view.speedFx > 0 ? '+' : ''}${view.speedFx} ft.` }] : []),
   ] });
   const rows = [
     ['Armor Class', stats.ac, 'ac'],

@@ -58,7 +58,7 @@ import { popBuff, popOnNow } from './tab-effects.js';
 import { popSource, itemRowChange, itemRowClick } from './item-rows.js';
 import { DEITY_CLASSES, NO_DEITY, deityDomainWhy, favoredWeaponIds, blessingWhy, blessingUses } from './deities.js';
 import { archetypeChoices, archetypeChoiceEffects, kensaiEffects, diminishedSpellcasting, blackBlade, choiceSources } from './archetype-choices.js';
-import { buffById, BONUS_TYPES, TARGETS, SKILL_TARGET_NAMES, effectTotals, shiftSize, activeBonuses, countedBonuses, setEffectMods, missChance, effectSpends } from './effects.js';
+import { buffById, BONUS_TYPES, TARGETS, SKILL_TARGET_NAMES, effectTotals, shiftSize, activeBonuses, countedBonuses, setEffectMods, missChance, effectSpends, speedWithEffects } from './effects.js';
 import { FLAWS, flawById, flawEffects } from './flaws.js';
 import { talentSlots, talentOptions, ruleOf, pluralOf, archetypeEffects, featTalentSlots, withBasicTalent, invocationTalents } from './talents.js';
 import { initEffects } from './tab-effects.js';
@@ -2818,8 +2818,10 @@ function computeView() {
   if (load?.slows && !(race.traits || []).some(t => t.name === 'Slow and Steady')) {
     speed = Math.min(speed ?? Infinity, slowedSpeed(baseSpeed));
   }
-  // Enhancement bonuses to speed from effects (haste, longstrider...).
-  if (speed !== null && speed !== undefined && fx.speed) speed = Math.max(5, speed + fx.speed);
+  // Bonuses to speed from effects (haste, at most doubling it; longstrider...).
+  const beforeFx = speed;
+  if (speed !== null && speed !== undefined && fx.speed) speed = speedWithEffects(speed, allBuffs, customAll);
+  const speedFx = speed && beforeFx ? speed - beforeFx : 0;
   // Entangled or exhausted: half speed.
   if (speed && fx.flags?.includes('halfSpeed')) speed = Math.max(5, Math.floor(speed / 2 / 5) * 5);
   return {
@@ -2833,7 +2835,7 @@ function computeView() {
       linguistics: state.skills.Linguistics || 0, chosen: state.languages, all: data.languageNames }),
     bonds: bondsFor(counts, state.alignment), slots, chosen, granted, raceFeats, haveFeats, featChoices, initiators, gear, stats, ctx, contextAt, speed, requirements, traits: chosenTraits, traitFx, traitSwitches, archFx, defenseOpts,
     schoolBonus: intenseSpells(counts),
-    load, fx, size, flawFx, customAll, fastMove, baseSpeed, buffs: allBuffs, fromItems,
+    load, fx, size, flawFx, customAll, fastMove, baseSpeed, speedFx, buffs: allBuffs, fromItems,
     // Talented monk: level, chosen edges and talents, and how much higher its specialty attack bonus is than its BAB.
     tm: tmEntry ? { level: tmEntry.level, picks: tmPicks, specialty: tmSpecialty } : null,
     // Enhancement bonuses and plain special abilities on worn armor, shield and weapons (Active effects card).

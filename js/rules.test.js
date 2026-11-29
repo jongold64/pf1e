@@ -15,7 +15,7 @@ import { abilityOptions, magicArmsPrice, spellItemPrice, craftCost, craftTime, c
 import { applyHp, addTempHp, classCounts, babList, racialAdjustments, saveBreakdown, acBreakdown, maneuverBreakdown, initiativeBreakdown, scoreRange, BUDGETS } from './rules.js';
 import { domainChoices, domainConflict, domainGrants } from './domains.js';
 import { withMaterial, materialsFor, weaponMaterialsFor } from './materials.js';
-import { effectTotals, stackTotal, acWithEffects, shiftSize, countedBonuses, BUFFS, buffAmount, setEffectMods, missChance, effectDr, hasteAttack } from './effects.js';
+import { effectTotals, stackTotal, acWithEffects, shiftSize, countedBonuses, BUFFS, buffAmount, setEffectMods, missChance, effectDr, hasteAttack, speedWithEffects } from './effects.js';
 import { flawEffects } from './flaws.js';
 import { itemEffects, itemBuffs, abilityEntries, gearMagic } from './item-effects.js';
 import { talentSlots, talentOptions, slotKinds, archetypeEffects, ruleOf, featTalentSlots } from './talents.js';
@@ -1441,6 +1441,9 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
 {
   check('same type: highest counts (bless + heroism morale)', effectTotals([{ id: 'bless' }, { id: 'heroism' }]).attack, 2);
   check('different types add (heroism morale + prayer luck + haste)', effectTotals([{ id: 'heroism' }, { id: 'prayer' }, { id: 'haste' }]).attack, 4);
+  check('haste speed: 30 ft. to 60; 20 ft. (heavy armor) only to 40; with longstrider still +30; fly 50 to 80, but longstrider not on fly',
+    [speedWithEffects(30, [{ id: 'haste' }]), speedWithEffects(20, [{ id: 'haste' }]), speedWithEffects(30, [{ id: 'haste' }, { id: 'longstrider' }]),
+     speedWithEffects(50, [{ id: 'haste' }], [], false), speedWithEffects(50, [{ id: 'longstrider' }], [], false)].join(), '60,40,60,80,50');
   check('haste, fervor’s extra attack (choice 3) or a speed weapon give one more attack; switched off or fervor’s +2, none',
     [hasteAttack([{ id: 'haste' }]), hasteAttack([{ id: 'blessing-of-fervor', cl: 3 }]), hasteAttack([], [{ id: 'speed' }]),
      hasteAttack([{ id: 'haste', on: false }]), hasteAttack([{ id: 'blessing-of-fervor', cl: 1 }])].join('|'), 'Haste|Blessing of fervor|Speed weapon||');
