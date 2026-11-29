@@ -43,8 +43,9 @@ function render(panel) {
   // Rolled from inside a popup window: show the result in that window (on top), not behind it; otherwise on the page.
   const host = [...document.querySelectorAll('dialog[open]')].at(-1) || document.body;
   if (panel.parentElement !== host) host.append(panel);
+  // Roll again: the same roll once more (it becomes the latest; this one moves to Earlier rolls).
   panel.innerHTML = `<div class="roll-head"><b>${esc(latest.title)}</b>
-      <button type="button" data-roll-close>Close</button></div>
+      <span class="roll-head-buttons">${latest.spec ? rollButton(latest.spec, 'Roll again') : ''}<button type="button" data-roll-close>Close</button></span></div>
     <ul class="roll-lines">${latest.lines.map(line).join('') || '<li>Nothing to roll.</li>'}</ul>
     ${older.length ? `<details class="roll-older"><summary>Earlier rolls</summary>${older.map(r =>
       `<div class="roll-earlier"><b>${esc(r.title)}</b><ul class="roll-lines">${r.lines.map(line).join('')}</ul></div>`).join('')}</details>` : ''}`;
@@ -62,7 +63,8 @@ export function initRolls() {
     const btn = e.target.closest?.('[data-roll]');
     if (btn) {
       e.preventDefault();
-      history.unshift(rollSpec(JSON.parse(btn.dataset.roll), undefined, options));
+      const spec = JSON.parse(btn.dataset.roll);
+      history.unshift({ ...rollSpec(spec, undefined, options), spec });
       history.length = Math.min(history.length, KEEP);
       render(panel);
       return;
