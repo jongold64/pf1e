@@ -8,7 +8,7 @@ import { abilityOptions } from './crafting.js';
 import { bondCost, bondEntry, bondText, bondProblems } from './weapon-bonds.js';
 import { proficiencyTest, weaponAttack, weaponCost, weaponCostRows, weaponLabel, isComposite, compositeRating, ratingPrice, abilityDamage, damageWithExtras, twoWeaponAttack, flurryBabs, isDouble, isMonkWeapon,
          powerAttackStep, unarmedForSize, improvedCritical, attackBreakdown, sizedWeapon, bigWeaponRules, WEAPON_SIZES } from './weapons.js';
-import { activeBonuses } from './effects.js';
+import { activeBonuses, hasteAttack } from './effects.js';
 import { weaponTraining, classWeaponDice, kiStrike, unarmedStyleDamage, linnormRows } from './class-features.js';
 import { traitWeaponRows, heirloomFor } from './traits.js';
 import { styleWeapon, deadlyStrikesDie, simpleCritical, tmFlurryBabs, kiWeaponsEntry, kiWeaponsCost, kiWeaponsText, KI_WEAPONS_MAX } from './talented-monk.js';
@@ -192,7 +192,11 @@ function combatContext(app, view) {
   const byTrait = w => heirloomFor(view.traits, app.state.traitPicks, w.id).proficient;
   // Ki: extra attack switched on (Character tab): one more attack at the highest bonus in a full attack.
   const kiExtra = !!(app.state.combat.kiFlurry && (view.defenseOpts?.monk?.kiPool || view.defenseOpts?.ninja));
-  const withKi = babs => (kiExtra ? [babs[0], ...babs] : babs);
+  // Haste (or blessing of fervor's extra attack, or a speed weapon: entry): one more at the highest bonus too.
+  const withKi = (babs, entry) => {
+    const more = (kiExtra ? 1 : 0) + (hasteAttack(view.buffs, entry?.abilities) ? 1 : 0);
+    return more ? [...Array(more).fill(babs[0]), ...babs] : babs;
+  };
   return { proficient: w => proficient(w) || byFeat(w) || byArchetype(w) || byTrait(w) || tmStyle(w), unarmed, flurry, chosenFor, flagsFor, smites: smite(view.stats), withKi,
            tmStyle, tmBab,
            armorPenalty: armorAttackPenalty(view.gear, view.haveFeats) };
@@ -240,7 +244,7 @@ function attackArgs(app, view, ctx, e) {
   return {
     // Arcane archer enhance arrows: arrows fired from a bow are +1 at least.
     weapon: sized.weapon, entry: { ...e, ...ctx.flagsFor(e, w),
-      ...(view.counts.some(c => c.cls.id === 'arcane-archer') && launcherOf(w) === 'bow' ? { ammo: { ...(e.ammo || { id: 'enhance-arrows' }), enh: Math.max(1, e.ammo?.enh || 0) } } : {}) }, bab: ctx.withKi(ctx.tmStyle(w) ? ctx.tmBab : view.stats.bab), mod: view.stats.mod, sizeAttack: SIZE_AC[view.size] ?? 0,
+      ...(view.counts.some(c => c.cls.id === 'arcane-archer') && launcherOf(w) === 'bow' ? { ammo: { ...(e.ammo || { id: 'enhance-arrows' }), enh: Math.max(1, e.ammo?.enh || 0) } } : {}) }, bab: ctx.withKi(ctx.tmStyle(w) ? ctx.tmBab : view.stats.bab, e), mod: view.stats.mod, sizeAttack: SIZE_AC[view.size] ?? 0,
     size: sized.diceSize, misfit: sized.penalty, sized, haveFeats: view.haveFeats, proficient: ctx.proficient(w) || !!e.proficient,
     armorPenalty: ctx.armorPenalty, unarmedDamage: w.id === 'unarmed-strike' && ctx.unarmed ? ctx.unarmed : null,
     options: app.state.combat,
@@ -562,7 +566,7 @@ export function renderMyWeapons(app, view) {
     const extra = crit.fx.vs.map(v => `<dt>${esc(v.name)}</dt><dd>+${esc(v.dice)} against ${esc(v.vs)}
         ${rollButton({ title: `${weaponName}: ${v.name.toLowerCase()} damage`, groups: [{ attacks: [], damage: v.dice, word: `${v.name.toLowerCase()} damage` }] }, `Roll +${v.dice}`)}</dd>`);
     if (ctx.flurry?.babs && (ctx.flurry.weapons ? ctx.flurry.weapons(w) : isMonkWeapon(w))) {
-      const f = weaponAttack({ ...args, bab: ctx.withKi(ctx.flurry.babs), hand: 'flurry', penalty: ctx.flurry.penalty });
+      const f = weaponAttack({ ...args, bab: ctx.withKi(ctx.flurry.babs, args.entry), hand: 'flurry', penalty: ctx.flurry.penalty });
       extra.push(`<dt>${esc(ctx.flurry.name)}</dt><dd><b>${esc(attackText(f))}</b>, ${esc(f.damage)}${usedText(f)}
         ${rollButton({ title: `${weaponName}: ${ctx.flurry.name.toLowerCase()}`, groups: [rollGroup('', f, crit)] })}</dd>`);
     }
@@ -747,7 +751,10 @@ export function showAttackDetails(app, i, part = null) {
   }
   app.openDetail(`${weaponLabel(w, e)}: ${attackText(a)}`, `
     <h3>Attack roll</h3>${table(b.attackRows, a.attacks.length > 1 ? 'First attack' : 'Total', signed(b.attackTotal))}
-    ${a.attacks.length > 1 ? `<p class="hint">Each extra attack from a high base attack bonus is 5 lower: ${esc(attackText(a))}.</p>` : ''}
+    ${a.attacks.length > 1 ? `<p class="hint">${[
+      hasteAttack(view.buffs, args.entry.abilities) && `${hasteAttack(view.buffs, args.entry.abilities)}: one more attack at your highest bonus in a full attack.`,
+      app.state.combat.kiFlurry && (view.defenseOpts?.monk?.kiPool || view.defenseOpts?.ninja) && 'Ki: one more attack at your highest bonus.',
+      'Each extra attack from a high base attack bonus is 5 lower'].filter(Boolean).map(esc).join(' ')}: ${esc(attackText(a))}.</p>` : ''}
     <h3>Damage</h3>${table([{ label: `Weapon dice (${args.size}${e.size ? ' weapon' : ''})`, text: dice }, ...b.damageRows], 'Damage', damageWithExtras(a.damage, crit.fx))}
     ${crit.fx.notes.length ? `<p class="hint">${esc(crit.fx.notes.join(' '))}</p>` : ''}
     <p class="hint">Power Attack, Rapid Shot and two-weapon choices are on the Combat options card above.</p>`);
@@ -766,9 +773,13 @@ export function weaponSummaries(app, view) {
     const flags = ctx.flagsFor(e, w);
     const crit = critOf(w, flags, have, args.entry);
     const extra = crit.fx.vs.map(v => `${v.name} +${v.dice} against ${v.vs}`);
+    // A flurry with this weapon: also a row of its own, with a roll, under the weapon on the Character tab.
+    let flurryRow = null;
     if (ctx.flurry?.babs && (ctx.flurry.weapons ? ctx.flurry.weapons(w) : isMonkWeapon(w))) {
-      const f = weaponAttack({ ...args, bab: ctx.withKi(ctx.flurry.babs), hand: 'flurry', penalty: ctx.flurry.penalty });
+      const f = weaponAttack({ ...args, bab: ctx.withKi(ctx.flurry.babs, args.entry), hand: 'flurry', penalty: ctx.flurry.penalty });
       extra.push(`${ctx.flurry.name} ${attackText(f)} (${f.damage})`);
+      flurryRow = { label: ctx.flurry.name, text: attackText(f), damage: f.damage,
+        spec: { title: `${weaponLabel(w, e)}: ${ctx.flurry.name.toLowerCase()}`, groups: [rollGroup('', f, crit)] } };
     }
     if (isDouble(w)) {
       const d2 = twoWeaponAttack({ ...args, main: { weapon: w, entry: args.entry, end: 0 }, off: { weapon: w, entry: args.entry, end: 1 } });
@@ -782,7 +793,7 @@ export function weaponSummaries(app, view) {
       range: w.range_ft ? `${w.range_ft} ft.` : '',
       extra,
       // Heirloom Weapon's attack of opportunity or combat maneuver with it (traitRolls), for the Character tab.
-      traitRolls: traitRolls(app, view, w, args, crit, weaponLabel(w, e)),
+      traitRolls: [...(flurryRow ? [flurryRow] : []), ...traitRolls(app, view, w, args, crit, weaponLabel(w, e))],
       proficient: args.proficient,
       // A melee weapon (spellstrike can use it); made by a class feature or chosen by an archetype (black blade, kensai).
       melee: w.group !== 'ranged', favored: isBlackBlade(e) || app.state.archChoices['magus-kensai:weapon'] === w.id,

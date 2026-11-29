@@ -1401,3 +1401,12 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 .custom-upgrades { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
 .custom-upgrades label.item-version { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .custom-upgrades label.item-version select { width: auto; min-height: 40px; }
+
+/* Popups never run off the right side: inside any popup, lines wrap to its width (the :is(#detail-dialog, dialog)
+   makes these win over the one-line rules for the page's own cards). */
+:is(#detail-dialog, dialog) { overflow-wrap: break-word; }
+:is(#detail-dialog, dialog) :is(td, th, dd, dt, li, p, span, b, small, label, h2, h3, .weapon-line, .fit-line) { white-space: normal; }
+:is(#detail-dialog, dialog) :is(.weapon-line, .fit-line) { flex-wrap: wrap; overflow: visible; }
+:is(#detail-dialog, dialog) table { max-width: 100%; }
+/* Attacks like +8/+8/+3 may break after a slash (<wbr>), the d20 beside them. */
+:is(#detail-dialog, dialog) .b-rc > span { white-space: normal; }

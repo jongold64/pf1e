@@ -156,7 +156,8 @@ export function renderBuild(app, view, parts) {
   // the other abilities with daily uses (each with a Use button); then the spells.
   const weapons = weaponSummaries(app, view);
   // Each number stays on one line with its d20 (b-rc).
-  const rc = (text, rollHtml) => `<span class="b-rc"><span>${esc(text)}</span>${rollHtml}</span>`;
+  // (In a popup a long one may wrap after a slash: +8/+8/+8/ +3/+3.)
+  const rc = (text, rollHtml) => `<span class="b-rc"><span>${esc(text).replaceAll('/', '/<wbr>')}</span>${rollHtml}</span>`;
   const atk = weapons.map(w => `<tr><td><span class="b-wname">${esc(w.name)}${w.proficient ? '' : ' <span class="warning" title="Not proficient: −4">⚠</span>'}</span>${w.range ? `<small class="muted b-range">${esc(w.range)}</small>` : ''}</td>
       <td>${rc(w.attack, roll(w.rolls.attack, `${w.name} attack`))}</td>
       <td>${rc(w.damage, roll(w.rolls.damage, `${w.name} damage`))}</td>

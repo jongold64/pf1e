@@ -269,6 +269,19 @@ export function missChance(buffs = []) {
   return { chance, from: on.filter(x => x.miss === chance).map(x => x.name) };
 }
 
+// One more attack at your highest bonus in a full attack: haste, blessing of fervor's extra-attack choice, or a weapon
+// with the speed special ability (abilities: the weapon's [{ id }]). They don't stack with each other (ki's extra attack
+// does). The source's name, or '' for none.
+export function hasteAttack(buffs = [], abilities = []) {
+  for (const x of buffs) {
+    if (x.on === false) continue;
+    if (x.id === 'haste') return 'Haste';
+    const buff = buffById.get(x.id);
+    if (x.id === 'blessing-of-fervor' && buff && buffAmount(buff, x.cl) === 3) return 'Blessing of fervor';
+  }
+  return (abilities || []).some(a => a && a.id === 'speed') ? 'Speed weapon' : '';
+}
+
 // Every bonus from the buffs that are on ([{ id, cl }]) and custom effects ([{ name, target, type, value, on }]),
 // each with its source's name.
 // A buff kept in the list but switched off ({ on: false }) gives nothing.
