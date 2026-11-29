@@ -8,6 +8,7 @@ const CORE = {
   'belt-of-giant-strength': 'belt-str', 'belt-of-incredible-dexterity': 'belt-dex', 'belt-of-mighty-constitution': 'belt-con',
   'headband-of-vast-intelligence': 'headband-int', 'headband-of-inspired-wisdom': 'headband-wis', 'headband-of-alluring-charisma': 'headband-cha',
   'ring-of-protection': 'ring-of-protection', 'amulet-of-natural-armor': 'amulet-of-natural-armor', 'cloak-of-resistance': 'cloak-of-resistance',
+  'ring-of-resistance': 'ring-of-resistance',
   'bracers-of-armor': 'bracers-of-armor', 'boots-of-striding-and-springing': 'boots-of-striding',
   // Ioun stones listed one by one (Adventurer's Guide): the core stones' effects.
   'dusty-rose-prism-normal-ioun-stone': 'ioun-dusty-rose', 'deep-red-sphere-normal-ioun-stone': 'ioun-deep-red',

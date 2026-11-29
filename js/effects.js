@@ -142,6 +142,8 @@ export const BUFFS = [
   item('ring-of-protection', 'Ring of protection', 'ac', 'deflection', range(1, 5)),
   item('amulet-of-natural-armor', 'Amulet of natural armor', 'ac', 'natural armor enhancement', range(1, 5)),
   item('cloak-of-resistance', 'Cloak of resistance', 'saves', 'resistance', range(1, 5)),
+  // (Pathfinder #123: it works as a cloak of resistance with the same bonus.)
+  item('ring-of-resistance', 'Ring of resistance', 'saves', 'resistance', range(1, 5)),
   item('bracers-of-armor', 'Bracers of armor', 'ac', 'armor', range(1, 8), { note: 'an armor bonus: it doesn\u2019t add to worn armor\u2019s (the higher counts)' }),
   item('boots-of-striding', 'Boots of striding and springing', 'speed', 'enhancement', [10], { levelName: 'feet', note: '+5 competence on Acrobatics checks to jump' }),
 

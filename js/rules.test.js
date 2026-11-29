@@ -1919,6 +1919,7 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
   check('ioun stone, clear: nothing counted', fx([{ id: 'ioun-stones', option: 'Clear', qty: 1 }]), '');
   check('belt of physical might: the chosen pair', fx([{ id: 'belt-of-physical-might', option: '+4', qty: 1, pick: 'belt-physical-might-dex-con' }]), 'belt-physical-might-dex-con:4');
   check('rod of alertness: +1 insight initiative; prayer when used', [fx([{ id: 'rod-of-alertness', qty: 1 }]), itemEffects(byId.get('rod-of-alertness')).map(r => r.when ? `${r.key}?` : r.key).join()].join('|'), `mi-rod-of-alertness:${byId.get('rod-of-alertness').cl}|mi-rod-of-alertness,prayer?`);
+  check('ring of resistance +2: +2 resistance on each save, like a cloak', effectTotals(itemBuffs([{ id: 'ring-of-resistance', option: '+2', qty: 1 }], byId)).fort, 2);
   check('two rings of protection: both listed (the higher counts by stacking)', effectTotals(itemBuffs([{ id: 'ring-of-protection', option: '+1', qty: 1 }, { id: 'ring-of-protection', option: '+3', qty: 1 }], byId)).ac.deflection, 3);
   check('an item with no bonuses: no effects', itemEffects(byId.get('bag-of-holding') || { name: 'Bag of Holding', id: 'x' }).length, 0);
   check('item effects named for the item', itemBuffs([{ id: 'bracers-of-falcons-aim', qty: 1 }], byId)[0].label, "Bracers of Falcon's Aim: aspect of the falcon");
