@@ -34,6 +34,50 @@
         "Divergent Paths - Roil Dancer, © 2017, Dreamscarred Press."
       ],
       "note": "Path of War: the stalker, warder, warlord, harbinger, mystic and zealot are in the class list (Classes tab, Third-party group), with their maneuvers and stances on the Classes tab; Path of War feats join the feat list."
+    },
+    {
+      "id": "freeport-companion",
+      "name": "Freeport Companion",
+      "publisher": "Green Ronin Publishing",
+      "author": "Robert J. Schwalb, Adam Daigle, Brandon Hodge, John E. Ling, Jr., Greg A. Vaughan",
+      "sources": [
+        "Freeport Companion: Pathfinder Roleplaying Game Edition"
+      ],
+      "notices": [
+        "The Book of Experimental Might, © 2008, Monte J. Cook. All rights reserved.",
+        "Tome of Horrors. © 2002, Necromancer Games, Inc.; Authors: Scott Greene, with Clark Peterson, Erica Balsley, Kevin Baase, Casey Christofferson, Lance Hawvermale, Travis Hawvermale, Patrick Lawinger, and Bill Webb; Based on original content from TSR.",
+        "Modern System Reference Document, © 2002-2004, Wizards of the Coast, Inc.; Authors Bill Slavicsek, Jeff Grubb, Rich Redman, Charles Ryan, Eric Cagle, David Noonan, Stan!, Christopher Perkins, Rodney Thompson, and JD Wiker, based on material by Jonathan Tweet, Monte Cook, Skip Williams, Richard Baker, Peter Adkison, Bruce R. Cordell, John Tynes, Andy Collins, and JD Wiker.",
+        "Death in Freeport Revised, © 2000–2004, Green Ronin Publishing, LLC; Author Chris Pramas.",
+        "Fading Suns: d20, © 2001, Holistic Design, Inc.",
+        "Falthar’s Curios, © 2000, Green Ronin Publishing, LLC; Author Chris Pramas.",
+        "Focus on Freeport #7: The Jade Serpent of Yig, © 2001, Green Ronin Publishing, LLC; Author William Simoni.",
+        "Legions of Hell, © 2001, Green Ronin Publishing, LLC; Author Chris Pramas.",
+        "Madness in Freeport Revised, © 2001–2004, Green Ronin Publishing, LLC; Author William Simoni.",
+        "Terror in Freeport Revised, © 2001–2004, Green Ronin Publishing, LLC; Author Robert J. Toth.",
+        "Seas of Blood, © 2001, Mongoose Publishing.",
+        "Assassin’s Handbook, © 2002, Green Ronin Publishing, LLC; Authors David “Zeb” Cook and Wolfgang Baur.",
+        "Armies of the Abyss, © 2002, Green Ronin Publishing, LLC; Authors Erik Mona and Chris Pramas.",
+        "Book of the Righteous, © 2002, Aaron Loeb.",
+        "Freeport: The City of Adventure, © 2002, Green Ronin Publishing, LLC; Authors Matt Forbeck and Chris Pramas.",
+        "Mutants & Masterminds, © 2002, Green Ronin Publishing, LLC; Author Steve Kenson.",
+        "Salon du Masque, © 2002, Green Ronin Publishing, LLC; Author Chris Pramas.",
+        "Secret College of Necromancy, © 2002, Green Ronin Publishing, LLC; Authors David “Zeb” Cook and Wolfgang Baur.",
+        "Avatar’s Handbook, © 2003, Green Ronin Publishing, LLC; Author Jesse Decker.",
+        "Book of Fiends, © 2003, Green Ronin Publishing, LLC; Authors Aaron Loeb, Erik Mona, Chris Pramas, and Robert J. Schwalb.",
+        "Cry Havoc, ©2003 Skip Williams. All rights reserved.",
+        "Tales of Freeport, © 2003, Green Ronin Publishing, LLC; Author Graeme Davis.",
+        "The Noble’s Handbook, © 2003, Green Ronin Publishing, LLC; Author Rodney Thompson.",
+        "Swords of Our Fathers, © 2003, The Game Mechanics.",
+        "The Unholy Warrior’s Handbook, © 2003, Green Ronin Publishing, LLC; Author Robert J. Schwalb.",
+        "Skull & Bones © 2003, Green Ronin Publishing, LLC; Authors Ian Sturrock, T.S. Luikart, and Gareth-Michael Skarka.",
+        "The Psychic’s Handbook, © 2004, Green Ronin Publishing, LLC; Author Steve Kenson.",
+        "Unearthed Arcana, © 2004, Wizards of the Coast, Inc.; Andy Collins, Jesse Decker, David Noonan, Rich Redman.",
+        "Advanced Player’s Manual, © 2005, Green Ronin Publishing: Author Skip Williams.",
+        "The Freeport Trilogy, © 2005, Green Ronin Publishing, LLC; Authors Chris Pramas, William Simoni, and Robert J. Toth.",
+        "d20 Freeport Companion, © 2007, Green Ronin Publishing, LLC; Author Robert J. Schwalb.",
+        "Freeport Companion: Pathfinder Roleplaying Game Edition, © 2008, Green Ronin Publishing, LLC; Authors Robert J. Schwalb, Adam Daigle, Brandon Hodge, John E. Ling, Jr., Greg A. Vaughan"
+      ],
+      "note": "Freeport Companion (Pathfinder RPG Edition): its feats, background feats included, join the feat list."
     }
   ],
   "classes": [
@@ -26889,6 +26933,2567 @@
       "benefit": "You add your zealot level to your soulknife level to determine the enhancement bonus granted by your enhanced mind blade class feature, the maximum enhancement bonus of your mind blade, the effects of your blade skills, and which blade skills you can select.",
       "origin": "Dreamscarred Press",
       "third_party": "path-of-war"
+    },
+    {
+      "id": "fp-acrobatic-attack",
+      "name": "Acrobatic Attack",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can make a series of attacks against your opponents while jumping and tumbling past them.",
+      "prerequisites_text": "Dex 15, Dodge, Mobility, Skill Focus (Acrobatics), Spring Attack, base attack bonus +9",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 15
+        },
+        {
+          "type": "feat",
+          "feat": "Dodge"
+        },
+        {
+          "type": "feat",
+          "feat": "Mobility"
+        },
+        {
+          "type": "feat",
+          "feat": "Skill Focus",
+          "detail": "Acrobatics"
+        },
+        {
+          "type": "feat",
+          "feat": "Spring Attack"
+        },
+        {
+          "type": "bab",
+          "value": 9
+        }
+      ],
+      "benefit": "When using the Acrobatics skill to successfully move through a threatened square without provoking attacks of opportunity, and if you are wielding a one-handed or light weapon and have one hand free, you may make a full attack action while you move. You may not attack from any single 5-foot square more than once. You take a –2 circumstance penalty on the first attack, and a cumulative –2 circumstance penalty for each additional attack (–4 for the second attack, –6 for the third attack, and –8 for the fourth attack).",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-agile-riposte",
+      "name": "Agile Riposte",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You know how to turn aside your opponent’s attack to create an opening in his defenses.",
+      "prerequisites_text": "Dex 13, Int 13, Combat Expertise, Combat Reflexes, Counterstrike, Dodge, Improved Dodge, base attack bonus +5",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Combat Expertise"
+        },
+        {
+          "type": "feat",
+          "feat": "Combat Reflexes"
+        },
+        {
+          "type": "feat",
+          "feat": "Counterstrike"
+        },
+        {
+          "type": "feat",
+          "feat": "Dodge"
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Dodge"
+        },
+        {
+          "type": "bab",
+          "value": 5
+        }
+      ],
+      "benefit": "On any round in which you use the Combat Expertise feat and use the Improved Dodge feat against an adjacent opponent, if that opponent misses you on its next attack, you may spend a use of Combat Reflexes to make a single attack of opportunity against that opponent. Each subsequent missed attack may provoke additional ripostes from you.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-aligned-summoning",
+      "name": "Aligned Summoning",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Creatures you summon whose alignment matches yours are more powerful than their normal counterparts.",
+      "prerequisites_text": "Augment Summoning, Spell Focus (conjuration), any non-neutral alignment",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Augment Summoning"
+        },
+        {
+          "type": "feat",
+          "feat": "Spell Focus",
+          "detail": "conjuration"
+        },
+        {
+          "type": "other",
+          "text": "any non-neutral alignment"
+        }
+      ],
+      "benefit": "Whenever you summon creatures whose alignment matches at least one component of your alignment, the creatures gain a +1 morale bonus on attack rolls, damage rolls, or saving throws (choose one). If the creatures’ alignment exactly matches yours, choose two of the previous options. The bonus selected applies to all creatures summoned with the spell or spell-like ability.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-armed-to-the-teeth",
+      "name": "Armed to the Teeth",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "When properly armed you are a force to reckon with.",
+      "prerequisites_text": "Crack Shot",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Crack Shot"
+        }
+      ],
+      "benefit": "When armed with a one-handed melee weapon in your primary hand and a one-handed firearm in your off-hand, you only take a –2 penalty on attack rolls made with either weapon.",
+      "special": "Selecting this feat counts as selecting Two-Weapon Fighting for the purposes of qualifying for other feats that have Two-Weapon Fighting as a prerequisite.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-armlock",
+      "name": "Armlock",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "With a complex attack, you can prevent your opponent from slipping away.",
+      "prerequisites_text": "Str 17, Improved Unarmed Strike",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "str",
+          "value": 17
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Unarmed Strike"
+        }
+      ],
+      "benefit": "During your action, designate a single opponent whom you threaten and have damaged with an unarmed strike on this turn. With a successful combat maneuver, you prevent that opponent from physically moving via non-magical means for 1 round. You may only use this feat on creatures that are no more than one size category larger or smaller than you. The effects of this feat immediately end if you move into a space that is not adjacent to the target.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-blasphemous-aura",
+      "name": "Blasphemous Aura",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your mere presence diminishes other clerics’ ability to channel positive energy to turn undead.",
+      "prerequisites_text": "Cha 13, strong aura of evil",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 13
+        },
+        {
+          "type": "other",
+          "text": "strong aura of evil"
+        }
+      ],
+      "benefit": "All undead within 30 feet of you gain a bonus to Will saves equal to your Charisma bonus against channel energy effects to turn them.\n\nFurthermore, if you have the Command Undead feat, you may channel negative energy as an immediate action to improve the channel resistance of all undead within 10 feet by +2. Undead that don’t have channel resistance instead gain channel resistance +2. This bonus stacks with the bonus given to Will saves for undead within the blasphemous aura.\n\nThis feat is a supernatural ability.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-blinding-strike",
+      "name": "Blinding Strike",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You can deliver a terrible attack to steal your opponent’s vision for a time.",
+      "prerequisites_text": "Dex 13, Str 13, Power Attack, base attack bonus +6",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "ability",
+          "ability": "str",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Power Attack"
+        },
+        {
+          "type": "bab",
+          "value": 6
+        }
+      ],
+      "benefit": "As a full-round action, make a single melee attack using your highest attack bonus at a –4 circumstance penalty. If this attack hits and deals damage, your opponent must succeed on a Reflex save (DC 10 + 1/2 your level + your Strength modifier) or become blinded for 1 round. If you scored a confirmed critical hit on this attack, you may forgo the extra damage to instead blind your opponent permanently (remove blindness/deafness, regeneration, or similar spells restore lost sight).\n\nCreatures that do not rely on eyes to see as well as creatures that are immune to critical hits are immune to the effects of this feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-blood-of-pirates",
+      "name": "Blood of Pirates",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Background"
+      ],
+      "description": "Growing up in the City of Adventure has lent you a natural hardiness and resilience to various hazards of the body and the mind.",
+      "prerequisites_text": "You must have been born and raised in Freeport",
+      "prerequisites": [
+        {
+          "type": "other",
+          "text": "You must have been born and raised in Freeport"
+        }
+      ],
+      "benefit": "You gain a +2 competence bonus on Fortitude saves to resist disease and poison and a +1 competence bonus on Will saves made to resist mind-affecting effects.",
+      "special": "You may only select this feat at 1st level, and it cannot be taken with any other Bloodline feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-bloody-fists",
+      "name": "Bloody Fists",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your unarmed attacks are especially powerful.",
+      "prerequisites_text": "Str 15, Improved Unarmed Strike",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "str",
+          "value": 15
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Unarmed Strike"
+        }
+      ],
+      "benefit": "Your unarmed strikes deal an extra 2 points of nonlethal damage. If you choose to deal lethal damage with your unarmed strike, the extra damage from this feat remains nonlethal damage.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-body-shield",
+      "name": "Body Shield (Freeport)",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You can defend an ally by interposing your body between the attack and your ally.",
+      "prerequisites_text": "Dex 15, Dodge",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 15
+        },
+        {
+          "type": "feat",
+          "feat": "Dodge"
+        }
+      ],
+      "benefit": "On your turn as a free action, you can choose to take a -1 penalty to your Armor Class and CMD to grant a +1 shield bonus to an adjacent ally. When your base attack bonus reaches +4, and every +4 thereafter, the penalty increases by –1 and the shield bonus increases by +1. If your ally is missed by a margin equal to the AC bonus you granted, the same attack instead applies to you. Compare the modified attack roll to your AC (modified by this feat). If the roll equals or exceeds your AC, the attack successfully strikes you.\n\nThe effects of this feat last until your next turn.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-born-marine",
+      "name": "Born Marine",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "Trained in the dirty fighting techniques of corsairs and pirates, you can deftly knock aside your foes’ weapons to create opportunities where none existed before.",
+      "prerequisites_text": "Swim 2 ranks, Weapon Focus (cutlass), base attack bonus +1",
+      "prerequisites": [
+        {
+          "type": "skill",
+          "skill": "Swim",
+          "ranks": 2
+        },
+        {
+          "type": "feat",
+          "feat": "Weapon Focus",
+          "detail": "cutlass"
+        },
+        {
+          "type": "bab",
+          "value": 1
+        }
+      ],
+      "benefit": "You gain a +1 competence bonus on Acrobatics, Profession (sailor), and Swim checks. In addition, whenever you successfully disarm an opponent, you may spend one of your attacks of opportunity in the round to make a single attack against that foe using your highest attack bonus.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-brilliant-tactician",
+      "name": "Brilliant Tactician",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "When examining a battlefield, you are adept at finding tactical advantages.",
+      "prerequisites_text": "Int 13, Cha 13",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 13
+        },
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 13
+        }
+      ],
+      "benefit": "As a full-round action, select one ally within 30 feet. That ally gains an insight bonus to his Armor Class or on his next attack roll equal to your Charisma bonus. This bonus lasts until the start of your next turn. Once you use this feat, you must wait 5 rounds before using it again.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-burst-of-activity",
+      "name": "Burst of Activity",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can call upon hidden reserves of energy to make sudden flurries of activity.",
+      "prerequisites_text": "Con 15, Dex 13, Dodge, Improved Initiative, Mobility, Spring Attack, base attack bonus +4",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "con",
+          "value": 15
+        },
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Dodge"
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Initiative"
+        },
+        {
+          "type": "feat",
+          "feat": "Mobility"
+        },
+        {
+          "type": "feat",
+          "feat": "Spring Attack"
+        },
+        {
+          "type": "bab",
+          "value": 4
+        }
+      ],
+      "benefit": "On your turn, you may take an extra move action, either before or after your regular actions. Once you use this ability, you can safely use it again 10 rounds later. If you use this feat a second time before the 10 rounds have elapsed, you become fatigued for the remainder of the encounter. If you use it twice before the 10 rounds have elapsed, you become exhausted for the duration of the encounter and for 1 hour thereafter.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-canny-charge",
+      "name": "Canny Charge",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You are less vulnerable when charging.",
+      "prerequisites_text": "Dex 13, Int 13, Combat Expertise, Dodge",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Combat Expertise"
+        },
+        {
+          "type": "feat",
+          "feat": "Dodge"
+        }
+      ],
+      "benefit": "You no longer take a penalty to AC when charging. You may, however, accept a –2 penalty on your AC to deal an extra 1d6 points of damage on a successful charge attack.",
+      "normal": "Charging characters take a –2 penalty to AC.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-cheat-death",
+      "name": "Cheat Death",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your understanding of anatomy and healing is so great, you can drag souls back from beyond the brink of death.",
+      "prerequisites_text": "Heal 7 ranks",
+      "prerequisites": [
+        {
+          "type": "skill",
+          "skill": "Heal",
+          "ranks": 7
+        }
+      ],
+      "benefit": "You can restore life to a dead creature so long as it has not been dead for more than 1 round. If you reach the target in time, you must spend a full-round action and succeed on a DC 25 Heal check. If you succeed, the target is immediately restored to –9 hit points and is now stable.\n\nFor every 5 ranks in Heal beyond 7, the target creature can be dead for 1 additional round before you attempt to use this feat to save them.",
+      "special": "You may not use this feat on constructs, oozes, plants, or undead creatures. Creatures whose bodies have been irrevocably destroyed, such as with a disintegrate spell, cannot be restored to life using this feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-chill-hand",
+      "name": "Chill Hand",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your touch is as cold as the grave.",
+      "prerequisites_text": "Caster level 3rd, ability to cast chill touch",
+      "prerequisites": [
+        {
+          "type": "caster_level",
+          "value": 3
+        },
+        {
+          "type": "other",
+          "text": "ability to cast chill touch"
+        }
+      ],
+      "benefit": "So long as you have a chill touch spell prepared or an available slot with which you may cast the chill touch spell, your unarmed strike attacks deal cold damage instead of nonlethal (or lethal) damage.\n\nYou also cast spells with the cold descriptor at +1 caster level.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-combat-surge",
+      "name": "Combat Surge",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can push yourself to act more quickly.",
+      "prerequisites_text": "Improved Initiative",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Improved Initiative"
+        }
+      ],
+      "benefit": "At any point in the round but before your turn, you may take a standard or a move action. This counts as your action for the round. On the round following your use of Combat Surge, you gain the staggered condition.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-combat-throw",
+      "name": "Combat Throw",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You are adept at tripping and knocking down opponents in combat.",
+      "prerequisites_text": "Dex 13, Dodge, Improved Dodge, Improved Unarmed Strike",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Dodge"
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Dodge"
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Unarmed Strike"
+        }
+      ],
+      "benefit": "You gain a +2 bonus to your CMB any time you attempt a trip or bull rush attack, and a +2 to your CMD when you try to avoid a trip or bull rush attack made against you.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-counterstrike",
+      "name": "Counterstrike",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You take advantage of opportunities when they present themselves.",
+      "prerequisites_text": "Dex 13, Combat Reflexes, Dodge, Improved Dodge",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Combat Reflexes"
+        },
+        {
+          "type": "feat",
+          "feat": "Dodge"
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Dodge"
+        }
+      ],
+      "benefit": "Once per round, if the opponent you designated as the target of your Improved Dodge feat makes a melee attack against you and misses, you can make an attack of opportunity against that opponent. This attack counts against your normal limit of attacks of opportunity for the round.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-crabs-rush",
+      "name": "Crab’s Rush",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "Your scuttling, side-to-side movement makes you hard to hit.",
+      "prerequisites_text": "Dex 13, Dodge, Mobility",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Dodge"
+        },
+        {
+          "type": "feat",
+          "feat": "Mobility"
+        }
+      ],
+      "benefit": "Whenever you fight defensively, you only take a –2 penalty on your attack rolls to gain a +2 bonus to your Armor Class (or +3 if you have 5 or more ranks in Acrobatics).",
+      "normal": "When fighting defensively, you take a –4 penalty on your attack roll to gain a +2 bonus to your Armor Class.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-crack-shot",
+      "name": "Crack Shot",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "Your skill at firearms allows you to maximize the weapon’s usefulness even in melee.",
+      "prerequisites_text": "Weapon Focus (any firearm), base attack bonus +6",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Weapon Focus",
+          "detail": "any firearm"
+        },
+        {
+          "type": "bab",
+          "value": 6
+        }
+      ],
+      "benefit": "When wielding a loaded firearm for which you have the Weapon Focus feat, you threaten adjacent squares. You no longer provoke attacks of opportunity when firing this weapon while in a threatened space.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-dead-eye-shot",
+      "name": "Dead-Eye Shot",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "Whenever you take extra time with a shot, you are deadly accurate.",
+      "prerequisites_text": "Precise Shot, Far Shot",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Precise Shot"
+        },
+        {
+          "type": "feat",
+          "feat": "Far Shot"
+        }
+      ],
+      "benefit": "Before making a ranged attack, you may spend a move action to line up your shot to gain a +4 circumstance bonus on your next attack roll. Once you begin aiming, you cannot move, even to take a 5-foot step, until after you make the attack or the benefit of this feat is lost. Likewise, if your concentration is disrupted or you are attacked before your next action, you lose the benefit of this feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-desperate-lunge",
+      "name": "Desperate Lunge",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You can extend your reach but at the expense of your defense.",
+      "prerequisites_text": "Lunge, base attack bonus +9",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Lunge"
+        },
+        {
+          "type": "bab",
+          "value": 9
+        }
+      ],
+      "benefit": "When using the Lunge feat, you may take an additional –5 penalty to your Armor Class to take an additional 5-foot step this round. This 5-foot step is in addition to any movement taken during the round, including any other 5-foot step. This additional 5-foot step provokes attacks of opportunity, and the penalty lasts until the start of your next turn. If you take this step, you cannot take a 5-foot step during your next turn. If you take a move action during your next turn, subtract 5 feet from your total movement.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-dimension-drop",
+      "name": "Dimension Drop",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can use your mobility to get the jump on your opponents.",
+      "prerequisites_text": "Abundant step or the ability to cast dimension door, sneak attack +1d6",
+      "prerequisites": [
+        {
+          "type": "other",
+          "text": "Abundant step or the ability to cast dimension door"
+        },
+        {
+          "type": "other",
+          "text": "sneak attack +1d6"
+        }
+      ],
+      "benefit": "Whenever you cast dimension door or any other conjuration (teleportation) spell to move to a square that threatens an opponent, you may immediately make a single attack at your highest attack bonus. The target loses its Dexterity bonus (if any) to AC for this attack.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-dirty-spellcasting",
+      "name": "Dirty Spellcasting",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "By feinting while casting a spell, you can punch through your opponent’s defenses.",
+      "prerequisites_text": "Int 15, Combat Casting, Combat Expertise, Improved Feint",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 15
+        },
+        {
+          "type": "feat",
+          "feat": "Combat Casting"
+        },
+        {
+          "type": "feat",
+          "feat": "Combat Expertise"
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Feint"
+        }
+      ],
+      "benefit": "When casting a spell on the defensive against an opponent that threatens you, you may make a Bluff check as an immediate action to feint in combat. If you succeed, not only is your target denied his Dexterity bonus to AC, but he also takes a –2 circumstance penalty to his saving throws against the spell you cast.",
+      "normal": "Feinting is only possible with melee attacks.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-disciplined-warrior",
+      "name": "Disciplined Warrior",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You are trained to stand fast in the face of overwhelming numbers and against terrifying foes.",
+      "prerequisites": [],
+      "benefit": "Whenever you fail a Will save against a fear spell or effect, you may immediately make a second saving throw at a –5 penalty to negate the effect. If this second save fails, you are affected as normal.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-divine-blessing",
+      "name": "Divine Blessing",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You enjoy the favor of your god.",
+      "prerequisites_text": "Cha 13",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 13
+        }
+      ],
+      "benefit": "Choose a divine spellcasting class. You may substitute your Charisma modifier for your Wisdom modifier for the purposes of determining your save DC and bonus spells. In addition, your caster level for the selected class increases by +2, up to your maximum Hit Dice. The increase to caster level does not affect your spells per day; it only increases your caster level as it applies to the effects of divine spells you cast and your caster level check to overcome spell resistance.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-domain-specialization",
+      "name": "Domain Specialization",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can draw more strongly from your deity’s spheres.",
+      "prerequisites_text": "Wis 15",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "wis",
+          "value": 15
+        }
+      ],
+      "benefit": "Select one of your domains. You may sacrifice a prepared non-domain spell to cast a spell of the same level or lower of your selected domain.",
+      "special": "You may select this feat more than once. Each time, the benefits apply to a different domain.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-double-kick",
+      "name": "Double Kick",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "When enemies seek to surround you, you can leap into the air to strike at adjacent foes.",
+      "prerequisites_text": "Wis 19, Acrobatics 6 ranks, Eyes in the Back of Your Head, Improved Unarmed Strike, base attack bonus +6",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "wis",
+          "value": 19
+        },
+        {
+          "type": "skill",
+          "skill": "Acrobatics",
+          "ranks": 6
+        },
+        {
+          "type": "feat",
+          "feat": "Eyes in the Back of Your Head"
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Unarmed Strike"
+        },
+        {
+          "type": "bab",
+          "value": 6
+        }
+      ],
+      "benefit": "Whenever you are flanked, you may make a single unarmed attack against two opponents at once. Make the attack roll as normal, but compare the results of the one roll against the AC of both opponents separately. Each opponent you hit takes your unarmed strike damage plus 1-1/2 times your Strength bonus. As well, damaged opponents are knocked 5 feet away from you, unless prevented by an obstacle, such as another character, a wall, column, and so on.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-drac-bloodline",
+      "name": "Drac Bloodline",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Background"
+      ],
+      "description": "You are a distant descendant of Captain Drac, one of Freeport’s first Sea Lords. While the position of Sea Lord no longer requires a person to carry the Drac blood, there are those who would see this old bloodline extinguished (something your GM is sure to exploit).",
+      "prerequisites": [],
+      "benefit": "You gain a +1 competence bonus on all Bluff, Intimidate, and Sense Motive checks. Furthermore, if ever you fail on one of these checks, you may immediately make a second skill check using this skill to try again, but at a –5 penalty.",
+      "special": "You may only take this feat at 1st level, and it cannot be taken with any other Bloodline feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-dreadful-blow",
+      "name": "Dreadful Blow",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can deliver a terrible attack to stagger your foe.",
+      "prerequisites_text": "Sneak attack +2d6",
+      "prerequisites": [
+        {
+          "type": "other",
+          "text": "Sneak attack +2d6"
+        }
+      ],
+      "benefit": "Whenever you make a successful sneak attack, you may sacrifice 2d6 points of sneak attack damage to restrict your opponent’s actions. On your opponent’s next turn, he may only take a single move or standard action.",
+      "special": "For the purpose of this feat, any extra damage, such as an assassin’s backstab ability, qualifies as sneak attack.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-entangle-weapon",
+      "name": "Entangle Weapon",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "By sacrificing your effectiveness in combat, you can compromise your opponent’s ability to attack.",
+      "prerequisites_text": "Dex 15, Int 13, Combat Expertise, base attack bonus +4",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 15
+        },
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Combat Expertise"
+        },
+        {
+          "type": "bab",
+          "value": 4
+        }
+      ],
+      "benefit": "Whenever you successfully hit an opponent in melee, you may voluntarily take a –1 penalty to your attack roll and apply this same penalty to your selected opponent’s attack bonus. When your base attack bonus reaches +4, and every +4 thereafter, the penalty to both you and your opponent increases by –1. The effects of this feat last until your next turn.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-evasive-maneuver",
+      "name": "Evasive Maneuver",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can slip underneath your opponents’ defenses.",
+      "prerequisites_text": "Dex 13, Wis 13, Combat Reflexes, Dodge",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "ability",
+          "ability": "wis",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Combat Reflexes"
+        },
+        {
+          "type": "feat",
+          "feat": "Dodge"
+        }
+      ],
+      "benefit": "Whenever an opponent makes a charge attack against you, you may move 5 feet as an immediate action. This movement does not provoke attacks of opportunity, and you forfeit any other 5-foot step this turn. Your opponent may still be able to attack you if you are within reach, but he loses the normal +2 bonus to the attack roll, though he still takes the –2 penalty to AC for making the charge. If you attack this opponent on your next turn, you gain a +4 circumstance bonus on your attack roll.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-eyes-in-the-back-of-your-head",
+      "name": "Eyes in the Back of Your Head",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Opponents derive no benefit from flanking you.",
+      "prerequisites_text": "Wis 19, base attack bonus +3",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "wis",
+          "value": 19
+        },
+        {
+          "type": "bab",
+          "value": 3
+        }
+      ],
+      "benefit": "Attackers do not gain the usual +2 bonus to attack when flanking you. You lose the benefit of this feat whenever you would be denied your Dexterity bonus (if any) to AC. This feat does not prevent sneak attack damage from flanking opponents, only the bonus to attacks.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-false-attack",
+      "name": "False Attack",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You can make a feint to set your opponent up for a devastating attack.",
+      "prerequisites_text": "Int 13, Bluff 2 ranks, Combat Expertise, Improved Feint, base attack bonus +6",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 13
+        },
+        {
+          "type": "skill",
+          "skill": "Bluff",
+          "ranks": 2
+        },
+        {
+          "type": "feat",
+          "feat": "Combat Expertise"
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Feint"
+        },
+        {
+          "type": "bab",
+          "value": 6
+        }
+      ],
+      "benefit": "As a full-round action, you may make a single melee attack. If you hit, you deal 5 additional points of damage and gain a +4 circumstance bonus to confirm a critical if you threaten one. If you miss, you provoke an attack of opportunity from that opponent.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-fearsome-glare",
+      "name": "Fearsome Glare",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your imposing and terrifying presence intensifies your fear spells.",
+      "prerequisites_text": "Caster level 5th, ability to cast scare",
+      "prerequisites": [
+        {
+          "type": "caster_level",
+          "value": 5
+        },
+        {
+          "type": "other",
+          "text": "ability to cast scare"
+        }
+      ],
+      "benefit": "So long as you have a scare spell prepared or an available slot with which you may cast the scare spell, you gain a +3 competence bonus on Intimidate checks and the save DC for any fear spell you cast increases by +1.You also cast spells with the fear descriptor at +1 caster level.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-filthy",
+      "name": "Filthy",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your diet and poor hygiene give you an almost unnatural resistance to poison and disease.",
+      "prerequisites_text": "Any non-elf race",
+      "prerequisites": [
+        {
+          "type": "other",
+          "text": "Any non-elf race"
+        }
+      ],
+      "benefit": "You gain a +4 resistance bonus on Fortitude saves against disease and poison.",
+      "special": "As you are accustomed to filth and squalor, you take a –2 circumstance penalty on Diplomacy and Disguise checks. These penalties remain even if you bathe.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-firearms-drill",
+      "name": "Firearms Drill",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Spending long hours drilling with firearms makes reloading a snap.",
+      "prerequisites_text": "Dex 15, Firearms Proficiency, base attack bonus +1",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 15
+        },
+        {
+          "type": "feat",
+          "feat": "Firearms Proficiency"
+        },
+        {
+          "type": "bab",
+          "value": 1
+        }
+      ],
+      "benefit": "You can reload a firearm in 1 round.",
+      "normal": "It takes 3 rounds to reload a firearm.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-firearms-proficiency",
+      "name": "Firearms Proficiency",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You are skilled in the use of firearms.",
+      "prerequisites_text": "Base attack bonus +1",
+      "prerequisites": [
+        {
+          "type": "bab",
+          "value": 1
+        }
+      ],
+      "benefit": "You may make attack rolls with firearms normally.",
+      "normal": "Acharacter who uses a weapon with which he is not proficient takes a –4 penalty on attack rolls.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-flamboyant-display",
+      "name": "Flamboyant Display",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your dazzling weapon-play grants you a tactical advantage in combat.",
+      "prerequisites_text": "Cha 13, Weapon Finesse, base attack bonus +6",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Weapon Finesse"
+        },
+        {
+          "type": "bab",
+          "value": 6
+        }
+      ],
+      "benefit": "When wielding a light weapon or a weapon with which you may apply the benefits of the Weapon Finesse feat, you may make a single attack as a full-round action. Add your Charisma bonus as a circumstance bonus on the attack roll.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-font-of-life",
+      "name": "Font of Life",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You are a wellspring of life.",
+      "prerequisites_text": "Channel positive energy class feature, Healing domain",
+      "prerequisites": [
+        {
+          "type": "class_feature",
+          "feature": "channel positive energy"
+        },
+        {
+          "type": "other",
+          "text": "Healing domain"
+        }
+      ],
+      "benefit": "Whenever you channel positive energy to heal living creatures, add 2 hit points to each die of damage healed.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-fools-fortune",
+      "name": "Fool’s Fortune",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Background"
+      ],
+      "description": "Fortune is a fickle mistress. Sometimes she favors you and other times you get only her scorn.",
+      "prerequisites": [],
+      "benefit": "In combat, any time you make an attack roll, saving throw, ability check, or skill check, you may use this feat as an immediate action to add +1d6 to your roll. The next time you make an attack roll, saving throw, or check of any kind in combat, you must spend an immediate action to subtract 1d6 from your roll.",
+      "special": "You may only take this feat at 1st level.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-formation-fighting",
+      "name": "Formation Fighting",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You are adept at fighting in strict formation and can lend your expertise to your allies.",
+      "prerequisites_text": "Disciplined Warrior",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Disciplined Warrior"
+        }
+      ],
+      "benefit": "When fighting alongside two or more allies within 5 feet of you, you grant these allies a +1 dodge bonus to AC. If you successfully take an aid another action, you grant a +4 bonus to one adjacent ally’s attack roll against a target you both threaten, or a +4 bonus to his AC against attacks from an opponent you both threaten.",
+      "normal": "The aid another action normally grants a +2 bonus to an attack or AC.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-fortified-mind",
+      "name": "Fortified Mind",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your strong mind resists mental attacks.",
+      "prerequisites_text": "Int 15",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 15
+        }
+      ],
+      "benefit": "As an immediate action, you may add your Intelligence bonus as an insight bonus on your Will saves. The bonus lasts for 1 round.\n\nYou must wait 5 rounds between each use of this feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-francisco-bloodline",
+      "name": "Francisco Bloodline",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Background"
+      ],
+      "description": "You are a distant descendant of Captain Francisco, one of Freeport’s first Sea Lords. You have plenty of reason to hate members of the equally old Drac family, since the blood of your ancestors stains their hands.",
+      "prerequisites": [],
+      "benefit": "You gain a +1 competence bonus on all Acrobatics, Diplomacy, and Survival checks. Furthermore, if ever you fail on one of these checks, you may immediately make a second skill check using this skill to try again, but at a –5 penalty.",
+      "special": "You may only take this feat at 1st-level.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-frenzied-resilience",
+      "name": "Frenzied Resilience",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You may draw upon your brimming ire to resist the attacks of your enemies.",
+      "prerequisites_text": "Con 15, rage class ability, Instinctive Rage, base attack bonus +4",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "con",
+          "value": 15
+        },
+        {
+          "type": "other",
+          "text": "rage class ability"
+        },
+        {
+          "type": "feat",
+          "feat": "Instinctive Rage"
+        },
+        {
+          "type": "bab",
+          "value": 4
+        }
+      ],
+      "benefit": "As an immediate action, you may spend one round of your daily rage allotment to add a morale bonus to any saving throw equal to one-half your class level. If you succeed on the save, you regain the spent round of rage. The benefits of this feat last for 1 round.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-fueled-by-hate",
+      "name": "Fueled by Hate",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can channel your outrage to overcome your injuries.",
+      "prerequisites_text": "Con 17, rage class ability, Instinctive Rage, Frenzied Resilience, barbarian level 8th",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "con",
+          "value": 17
+        },
+        {
+          "type": "other",
+          "text": "rage class ability"
+        },
+        {
+          "type": "feat",
+          "feat": "Instinctive Rage"
+        },
+        {
+          "type": "feat",
+          "feat": "Frenzied Resilience"
+        },
+        {
+          "type": "class_level",
+          "class": "barbarian",
+          "value": 8
+        }
+      ],
+      "benefit": "As an immediate action, you may spend one round of you daily rage allotment to gain fast healing 5. This benefit lasts a number of rounds equal to your Constitution bonus.\n\nAlternatively, you may use this feat to immediately recover four points of ability damage or two points of ability drain.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-furious-strike",
+      "name": "Furious Strike",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can channel all of your hate and anger into a single devastating attack.",
+      "prerequisites_text": "Str 19, barbarian level 8th",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "str",
+          "value": 19
+        },
+        {
+          "type": "class_level",
+          "class": "barbarian",
+          "value": 8
+        }
+      ],
+      "benefit": "While raging, you may make a single attack as a full-round action and add one-half your class level as a competence bonus on your attack and damage rolls. If the attack hits and threatens a critical, this bonus also applies to the confirmation roll as well. Each use of this feat costs one round of your daily rage allotment.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-greater-bond",
+      "name": "Greater Bond",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "The bond you share with your animal companion grows stronger.",
+      "prerequisites_text": "Cha 15, animal companion",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 15
+        },
+        {
+          "type": "other",
+          "text": "animal companion"
+        }
+      ],
+      "benefit": "You count your class level as 2 levels higher than normal when determining the capabilities of your animal companion.\n\nAs well, your animal companion gains all the benefits of your favored enemy abilities (if any).\n\nFinally, you gain a +4 circumstance bonus to Survival checks made to follow tracks if your animal companion is within 5 feet of you.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-greater-combat-throw",
+      "name": "Greater Combat Throw",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can manhandle your opponents, flinging them away from you.",
+      "prerequisites_text": "Combat Throw",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Combat Throw"
+        }
+      ],
+      "benefit": "In addition to the normal effects of a successful trip, you may also move your opponent a number of squares equal to your Strength bonus (if any) and deal additional damage equal to 1d6 plus 1-1/2 times your Strength modifier. You can use this feat on creatures up to one size larger than you.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-gut-shot",
+      "name": "Gut Shot",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You can place ranged attacks in a target’s vitals.",
+      "prerequisites_text": "Dex 15, Precise Shot, base attack bonus +5",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 15
+        },
+        {
+          "type": "feat",
+          "feat": "Precise Shot"
+        },
+        {
+          "type": "bab",
+          "value": 5
+        }
+      ],
+      "benefit": "When making a ranged attacks, you may choose to take a –1 penalty on your attack rolls and combat maneuver checks to gain a +1 bonus on all ranged attacks against opponents within 30 feet. You deal additional damage equal to the amount by which you reduced your attack bonus. When your base attack bonus reaches +4, and every 4 points thereafter, the penalty increases by –1 and the bonus to damage increases by +1. You must choose to use this feat before making an attack roll, and its effects last until your next turn.\n\nThe bonus damage does not apply to ranged touch attacks or effects that do not deal hit point damage.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-hardy-stock",
+      "name": "Hardy Stock",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You are tough as nails.",
+      "prerequisites_text": "Toughness",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Toughness"
+        }
+      ],
+      "benefit": "You gain +1 hit points per Hit Die you possess. Henceforth, you gain +1 hit point each time you gain a level or advance a Hit Die. These hit points are in addition to those gained through the Toughness feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-harrowing-surge",
+      "name": "Harrowing Surge",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You are capable of incredible bursts of speed.",
+      "prerequisites_text": "Dex 13, Dodge, Mobility, Spring Attack, base attack bonus +4, sneak attack +3d6",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Dodge"
+        },
+        {
+          "type": "feat",
+          "feat": "Mobility"
+        },
+        {
+          "type": "feat",
+          "feat": "Spring Attack"
+        },
+        {
+          "type": "bab",
+          "value": 4
+        },
+        {
+          "type": "other",
+          "text": "sneak attack +3d6"
+        }
+      ],
+      "benefit": "As a swift action, you gain a +10 enhancement bonus to your speed. This bonus lasts for a number of rounds equal to your Constitution bonus (minimum 1 round). While under the benefits of this feat, but so long as you have at least one round of duration remaining, you may sacrifice this bonus as an immediate action to deal an extra 5 points of damage on a successful melee attack.\n\nYou may use this feat once per encounter.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-heroic-effort",
+      "name": "Heroic Effort",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can push yourself beyond your normal limits.",
+      "prerequisites_text": "Iron Will",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Iron Will"
+        }
+      ],
+      "benefit": "As an immediate action, you may temporarily raise any one of your ability scores by +2 for a number of rounds equal to one-half your level. At the end of this time, you are fatigued for 1 hour.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-horrific-summoning",
+      "name": "Horrific Summoning",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your summoned creatures are twisted and malformed.",
+      "prerequisites_text": "Augment Summoning, Spell Focus (conjuration), Spell Focus (necromancy)",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Augment Summoning"
+        },
+        {
+          "type": "feat",
+          "feat": "Spell Focus",
+          "detail": "conjuration"
+        },
+        {
+          "type": "feat",
+          "feat": "Spell Focus",
+          "detail": "necromancy"
+        }
+      ],
+      "benefit": "Whenever you cast a summoning spell, all creatures with 4 Hit Dice or less within 30 feet of the summoned creatures must succeed on a Will save (DC 10 + the spell’s level + your key ability modifier) or become shaken for 1 round. Creatures that successfully save are immune to further uses of Horrific Summoning for 24 hours.\n\nThis is a mind-affecting fear effect.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-improved-dodge",
+      "name": "Improved Dodge",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You have a knack at avoiding injury.",
+      "prerequisites_text": "Dex 13, Dodge",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Dodge"
+        }
+      ],
+      "benefit": "During your action, you designate an opponent and receive an additional +1 dodge bonus to Armor Class against attacks from that opponent. You can select a new opponent on any action. A condition that makes you lose your Dexterity bonus to Armor Class (if any) also makes you lose dodge bonuses.",
+      "special": "Since dodge bonuses stack, the benefits of this feat stack with the Dodge feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-improved-fleet",
+      "name": "Improved Fleet",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You are faster than most in heavier armor.",
+      "prerequisites_text": "Fleet",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Fleet"
+        }
+      ],
+      "benefit": "You retain the base speed increase of 5 feet granted by the Fleet feat when wearing medium armor or carrying a medium load.\n\nNormal movement restrictions for the armor type still apply.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-improved-spell-mastery",
+      "name": "Improved Spell Mastery",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You have mastered a handful of spells and can enhance their power in a number of ways.",
+      "prerequisites_text": "Spell Mastery",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Spell Mastery"
+        }
+      ],
+      "benefit": "Whenever you cast a spell that you selected for the Spell Mastery feat, you cast that spell at +1 caster level.\n\nAlso, when applying metamagic feats to your mastered spells, you also gain one free spell level to offset the usual penalties. For example, you can add Silent Spell without changing the effective level of the spell.\n\nIf the metamagic feat does not alter a spell’s effective level, Improved Spell Mastery has no effect, and only one metamagic feat per spell may have its cost reduced in this manner.",
+      "special": "The secondary benefits of Improved Spell Mastery do not apply to the Heighten Spell metamagic feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-insane-casting",
+      "name": "Insane Casting",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can tax your mental stability to bolster your spells.",
+      "prerequisites_text": "Insanity Points 1",
+      "prerequisites": [
+        {
+          "type": "other",
+          "text": "Insanity Points 1"
+        }
+      ],
+      "benefit": "Gain 1 Insanity Point to increase the save DC of any spell you cast by +1.\n\nIn addition, you may apply the effects of any metamagic feat you know to a spell you are casting as a free action. You must still be able to cast that spell normally, such that the effective spell level must be one that you can cast. However, casting the spell in this way does not require a higher slot or prepared spell. Upon successfully casting the spell, you gain a number of Insanity Points equal to the spell’s original level.\n\nYou must wait 5 rounds between each use of this feat.\n\nFor example, say you are a 7th level wizard with the Still Spell feat.\n\nYou could apply the Still Spell feat to fireball by gaining 3 Insanity Points. You could not, however, apply the effects of the Quickened Spell to fireball since it would normally use up a 7th-level spell slot, which is beyond your casting ability.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-insightful-strike",
+      "name": "Insightful Strike",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can extend the applications of your keen insight and understanding of your own health as a powerful tool to defeat your enemies.",
+      "prerequisites_text": "Lay on hands or wholeness of body, base attack bonus +6",
+      "prerequisites": [
+        {
+          "type": "other",
+          "text": "Lay on hands or wholeness of body"
+        },
+        {
+          "type": "bab",
+          "value": 6
+        }
+      ],
+      "benefit": "As a swift action, you may spend uses of lay on hands or wholeness of body (2 ki points per use) to gain combat bonuses. For every use sacrificed, you gain a +1 insight bonus on your attack roll.\n\nAt the same time, you may also spend an additional use to deal an additional +1 point of damage on a successful hit. You must sacrifice these points separately, so to gain a +1 insight bonus on an attack roll and +1 damage, you would have to sacrifice 2 uses of lay on hands or wholeness of body.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-inspire-terror",
+      "name": "Inspire Terror",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your sudden appearance fills your foes with dread.",
+      "prerequisites_text": "Cha 15, Intimidate 9 ranks",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 15
+        },
+        {
+          "type": "skill",
+          "skill": "Intimidate",
+          "ranks": 9
+        }
+      ],
+      "benefit": "You receive a +4 bonus when using your Intimidate skill to demoralize opponents, and the duration your foes are shaken doubles.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-instinctive-rage",
+      "name": "Instinctive Rage",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You explode with violence at the slightest provocation.",
+      "prerequisites_text": "Con 15, rage class ability, base attack bonus +4",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "con",
+          "value": 15
+        },
+        {
+          "type": "other",
+          "text": "rage class ability"
+        },
+        {
+          "type": "bab",
+          "value": 4
+        }
+      ],
+      "benefit": "You may fly into a rage as an immediate action. You can rage for a number of rounds per day equal to 6 + your Constitution modifier. Finally, you only take a –1 penalty to AC from being in the rage.",
+      "normal": "Abarbarian may enter a rage only on his turn. Abarbarian’s starting daily rage allotment is equal to 4 + his Constitution modifier, and while in a rage, the barbarian takes a –2 penalty to AC.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-item-affinity",
+      "name": "Item Affinity",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your extensive knowledge about a particular school of magic allows you to coax more power out of certain types of related magic items.",
+      "prerequisites_text": "Arcane school specialist",
+      "prerequisites": [
+        {
+          "type": "other",
+          "text": "Arcane school specialist"
+        }
+      ],
+      "benefit": "When using scrolls, staffs, or wands that contain spells of your chosen school specialty, the spell’s save DC and effective caster level increase by +1. If the spell stored in the item is the same as one you selected for the Spell Mastery feat, the DC and caster level instead increase by 2.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-juggernaut-charge",
+      "name": "Juggernaut Charge",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You may power through occupied squares as part of your charge or overrun.",
+      "prerequisites_text": "Str 19, Improved Overrun, Power Attack, base attack bonus +1",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "str",
+          "value": 19
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Overrun"
+        },
+        {
+          "type": "feat",
+          "feat": "Power Attack"
+        },
+        {
+          "type": "bab",
+          "value": 1
+        }
+      ],
+      "benefit": "When overrunning opponents, you are treated as one size category larger for purposes of your Combat Maneuver Bonus, Combat Maneuver Defense, and the size of creatures you can overrun.\n\nConsequently, you receive a +1 bonus on checks made to overrun a foe, and a +1 bonus to your Combat Maneuver Defense whenever an opponent tries to overrun you. The bonuses stack with those granted by Improved Overrun, and you may attempt to overrun a creature two sizes larger than your actual size.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-knife-trick",
+      "name": "Knife Trick",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can do surprising things with a knife.",
+      "prerequisites_text": "Int 13, Combat Expertise, Improved Feint, Quick Draw, base attack bonus +1",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Combat Expertise"
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Feint"
+        },
+        {
+          "type": "feat",
+          "feat": "Quick Draw"
+        },
+        {
+          "type": "bab",
+          "value": 1
+        }
+      ],
+      "benefit": "Whenever you draw a light weapon, you may feint your opponent as a swift action. You must wait 5 rounds between each use of this feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-last-ditch-effort",
+      "name": "Last Ditch Effort",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You can throw all caution to the wind and make a final desperate strike to defeat your enemy.",
+      "prerequisites": [],
+      "benefit": "As a full-round action, you may make a single attack at your highest attack bonus with a melee weapon with which you are currently armed. You gain a +4 circumstance bonus to the attack roll and if you threaten a critical, you automatically confirm it. Until the end of your next turn, you take a –4 circumstance penalty to your AC and you may only take a standard or move action on your next turn.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-life-fueled-casting",
+      "name": "Life-Fueled Casting",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "By drawing upon your inner reserves, you bolster your spells, making them harder to resist.",
+      "prerequisites_text": "Con 13, Spell Focus (necromancy)",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "con",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Spell Focus",
+          "detail": "necromancy"
+        }
+      ],
+      "benefit": "Whenever you cast a necromancy spell, as an immediate action, you may sacrifice your health to cast these spells at a greater effect. For every 2 points of Constitution damage you inflict upon yourself, you increase the spell’s DC by +1 and your effective caster level by +2.",
+      "special": "Every 2 points of Constitution damage you take reduces your hit point total by 1 per class level or Hit Die. This feat cannot be used in conjunction with spells or abilities that make you immune to Constitution damage.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-lightning-parry",
+      "name": "Lightning Parry",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You can deflect incoming attacks with your off-hand weapon.",
+      "prerequisites_text": "Two-Weapon Defense",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Two-Weapon Defense"
+        }
+      ],
+      "benefit": "As an immediate action, you may sacrifice the +1 shield bonus gained from the Two-Weapon Defense feat to gain a +2 shield bonus to your AC against attacks made by a single target for 1 round.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-lingering-enchantment",
+      "name": "Lingering Enchantment",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Subjects once affected by your enchantment spells find themselves craving the touch of your spells.",
+      "prerequisites_text": "Cha 15, Greater Spell Focus (enchantment), Spell Focus (enchantment)",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 15
+        },
+        {
+          "type": "feat",
+          "feat": "Greater Spell Focus",
+          "detail": "enchantment"
+        },
+        {
+          "type": "feat",
+          "feat": "Spell Focus",
+          "detail": "enchantment"
+        }
+      ],
+      "benefit": "Any target that fails a saving throw against an enchantment spell you cast must immediately succeed on a second Will save against the spell’s DC or take a penalty equal to one-half your caster level to all future Will saves against enchantment spells you cast.\n\nRegardless of the success or failure of the save, the target cannot again be affected by this feat for 24 hours.\n\nThis is a supernatural ability.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-merchants-blood",
+      "name": "Merchant’s Blood",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Background"
+      ],
+      "description": "You descend from a powerful merchant’s family.",
+      "prerequisites": [],
+      "benefit": "You gain a +2 competence bonus on Diplomacy checks and a +1 bonus to your Leadership score. Furthermore, you begin play with the maximum starting gold for your class.",
+      "special": "You may only select this feat at first level and it cannot be taken with any other Bloodline feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-necromantic-resonance",
+      "name": "Necromantic Resonance",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Necromancy spells you successfully cast leave a lasting mark on your targets.",
+      "prerequisites_text": "Int 17, Greater Spell Focus (necromancy), Spell Focus (necromancy), evil alignment",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 17
+        },
+        {
+          "type": "feat",
+          "feat": "Greater Spell Focus",
+          "detail": "necromancy"
+        },
+        {
+          "type": "feat",
+          "feat": "Spell Focus",
+          "detail": "necromancy"
+        },
+        {
+          "type": "other",
+          "text": "evil alignment"
+        }
+      ],
+      "benefit": "Whenever a target fails its save against a necromancy spell you cast, it is overcome with feelings of shame and horror. The target must succeed on a Will save against the spell’s DC or become shaken for a number of rounds equal to the spell’s level. This is a mind-affecting fear effect. Subjects who succeed on the save cannot again be affected by Necromantic Resonance for 24 hours.\n\nThis feat is a supernatural ability.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-overpowering-attack",
+      "name": "Overpowering Attack",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You can batter down your opponents’ defenses.",
+      "prerequisites_text": "Str 15, Power Attack",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "str",
+          "value": 15
+        },
+        {
+          "type": "feat",
+          "feat": "Power Attack"
+        }
+      ],
+      "benefit": "Whenever you attack an opponent who used the Combat Expertise or Superior Expertise feats, who is fighting defensively, or who took the total defense action, you gain a +4 circumstance bonus on your attack roll.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-pearl-diver",
+      "name": "Pearl Diver",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You are a practiced skin diver and are comfortable in underwater environments.",
+      "prerequisites_text": "Swim 5 ranks",
+      "prerequisites": [
+        {
+          "type": "skill",
+          "skill": "Swim",
+          "ranks": 5
+        }
+      ],
+      "benefit": "You gain a +2 competence bonus on Swim checks and a +4 competence bonus on Constitution checks made to hold your breath.\n\nIn addition, while underwater, you take no penalty on attack rolls and you deal normal damage when using slashing weapons. Finally, you retain your Dexterity bonus to Armor Class when off balance underwater. For details on underwater combat, see Aquatic Terrain in the Pathfinder Core Rulebook.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-persistent-threat",
+      "name": "Persistent Threat",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You keep the pressure on your opponents to ensure they try no trickery and slip free from your grasp.",
+      "prerequisites_text": "Step Up, base attack bonus +1",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Step Up"
+        },
+        {
+          "type": "bab",
+          "value": 1
+        }
+      ],
+      "benefit": "When you use the Step Up feat, you retain the ability to take a 5-foot step during your next turn, and do not subtract 5 feet from your total movement. You may use this feat only once per round.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-press-ganger",
+      "name": "Press Ganger",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You are adept at “helping” people volunteer for service on a ship.",
+      "prerequisites_text": "Profession (sailor) 1 rank, Weapon Focus (sap), base attack bonus +1",
+      "prerequisites": [
+        {
+          "type": "skill",
+          "skill": "Profession (sailor)",
+          "ranks": 1
+        },
+        {
+          "type": "feat",
+          "feat": "Weapon Focus",
+          "detail": "sap"
+        },
+        {
+          "type": "bab",
+          "value": 1
+        }
+      ],
+      "benefit": "You gain a +2 competence bonus on Intimidate checks.\n\nWhen making a nonlethal attack against a flat-footed opponent, your attack deals +2 points of damage.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-preternatural-instincts",
+      "name": "Preternatural Instincts",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You have amazing instincts, enabling you to react more quickly than most other foes.",
+      "prerequisites_text": "Wis 13, Improved Initiative",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "wis",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Improved Initiative"
+        }
+      ],
+      "benefit": "If your initiative check is the highest of all combatants engaged in the encounter, you gain a +1 dodge bonus to AC and a +1 insight bonus on Reflex saves on the first non-surprise round of combat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-quick-study",
+      "name": "Quick Study (Freeport)",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can exchange prepared spells with a short period of intense study.",
+      "prerequisites_text": "Int 19, Spell Mastery",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 19
+        },
+        {
+          "type": "feat",
+          "feat": "Spell Mastery"
+        }
+      ],
+      "benefit": "If you spend one hour studying your spellbook, you may swap a number of prepared spells equal to your Intelligence bonus for spells of the same level contained within your spellbook or known through Spell Mastery. Even if you intend to swap in spells known through Spell Mastery, you must still have access to your spellbook in order to make use of this feat. Using this feat requires intense concentration. You can ignore minor distractions—unexpected noises, for example—with a successful DC 15 concentration check. Physical injury or extended disruptions foil the attempt and you must start your study again.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-rallying-cry",
+      "name": "Rallying Cry",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "With an inspiring cry, you replenish your allies’ inner resolve to keep fighting.",
+      "prerequisites_text": "Cha 17, Leadership, character level 7th",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 17
+        },
+        {
+          "type": "feat",
+          "feat": "Leadership"
+        },
+        {
+          "type": "character_level",
+          "value": 7
+        }
+      ],
+      "benefit": "Gain a +1 bonus to your leadership score.\n\nAs an immediate action, you can loose a rallying cry to instill courage in your allies. All living allies within 30 feet gain a morale bonus on all saving throws equal to your Charisma bonus for 1 round. Once you use this feat, you must wait 5 rounds before using it again.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-razor-tongue",
+      "name": "Razor Tongue",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You have a sharp tongue and scathing wit capable of bewildering your opponents.",
+      "prerequisites_text": "Cha 13, Intimidate 2 ranks",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 13
+        },
+        {
+          "type": "skill",
+          "skill": "Intimidate",
+          "ranks": 2
+        }
+      ],
+      "benefit": "You can use Intimidate to bewilder a target as a standard action. Make an Intimidate check with a DC equal to 10 + the target’s Hit Dice + the target’s Wisdom modifier. If you win, your target may only take a single move action or standard action on its next turn.\n\nRegardless of the result of your Intimidate check, your target cannot be affected by this feat again for 24 hours.\n\nThis is a mind-affecting fear effect.",
+      "special": "If you have the Improved Feint feat, you may use Razor Tongue as a move action.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-read-soul",
+      "name": "Read Soul",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can apply your mastery of divination spells to derive uncanny insights into the nature of those you meet.",
+      "prerequisites_text": "Spell Focus (divination)",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Spell Focus",
+          "detail": "divination"
+        }
+      ],
+      "benefit": "As a swift action, you can sacrifice a prepared divination spell or a spell slot for which you can cast a known divination spell to gain an insight bonus to a Sense Motive check equal to the spell’s level ´ 2. Thus, a sacrificed 2nd-level spell would grant a +4 insight bonus. You can use this ability before or after the Sense Motive check is made.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-reckless-attack",
+      "name": "Reckless Attack",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You may leave yourself open to deliver a dreadful attack.",
+      "prerequisites_text": "Str 13, Power Attack, base attack bonus +1",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "str",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Power Attack"
+        },
+        {
+          "type": "bab",
+          "value": 1
+        }
+      ],
+      "benefit": "As a full-round action, you can choose to take a -2 penalty to your Armor Class and make a single melee attack using your highest attack bonus. If this attack hits, it automatically threatens a critical hit. Roll again to confirm the critical hit as normal. This feat cannot be used in conjunction with spells, abilities or feats that allow you to automatically confirm critical hits. The penalty to AC lasts until your next turn.",
+      "special": "Using this feat provokes attacks of opportunity.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-resounding-strike",
+      "name": "Resounding Strike",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You may focus your ki to deliver a tremendous attack.",
+      "prerequisites_text": "Str 13, Power Attack, ki strike (or similar) ability, base attack bonus +6",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "str",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Power Attack"
+        },
+        {
+          "type": "other",
+          "text": "ki strike (or similar) ability"
+        },
+        {
+          "type": "bab",
+          "value": 6
+        }
+      ],
+      "benefit": "If you are unarmed or using a monk weapon, you may make a single attack as a full-round action. You gain a +2 circumstance bonus on your attack roll, but take a –4 penalty to AC until the start of your next turn. If the attack hits, your target must succeed on a Fortitude save (DC 10 + the damage dealt) or fly straight back a number of squares equal to your base attack bonus. If a barrier or some other obstacle interrupts the target’s path, the target and the obstacle each take 1d6 points of damage per 10 feet your target traveled.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-restless-mind",
+      "name": "Restless Mind",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can prepare spells and recover spell slots without needing rest.",
+      "prerequisites_text": "Con 13",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "con",
+          "value": 13
+        }
+      ],
+      "benefit": "You do not require rest to prepare arcane spells or recover arcane spell slots. You may still only prepare spells once in a 24-hour period, and you still need to spend an hour studying or meditating to prepare the spells. This does not prevent the physical need for sleep, but it does allow you to ignore the effects of nightmare and other events that disrupt rest.",
+      "normal": "Aspellcaster must get 8 hours of rest (or meditation) to prepare new spells.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-rope-monkey",
+      "name": "Rope Monkey",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "As an experienced seaman, you can climb rigging and ropes with the speed and agility of a monkey.",
+      "prerequisites_text": "Climb 1 rank",
+      "prerequisites": [
+        {
+          "type": "skill",
+          "skill": "Climb",
+          "ranks": 1
+        }
+      ],
+      "benefit": "You always retain your Dexterity bonus (if any) to Armor Class when climbing. Opponents gain no special benefit for attacking you while you are climbing, even if they have higher ground. Finally, if you take damage from an attacker while climbing and your Climb check exceeds the DC by 5, you gain a +1 circumstance bonus on your attack rolls against the target that attacked you until the end of your next turn.",
+      "normal": "While climbing, a character loses his Dexterity bonus (if any) to Armor Class. Opponents gain a +1 circumstance bonus on attack rolls against characters against whom they have the higher ground.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-run-im-through",
+      "name": "Run ’im Through",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You can slip through your enemy’s defenses to impale him on your weapon.",
+      "prerequisites_text": "Weapon Finesse, base attack bonus +6",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Weapon Finesse"
+        },
+        {
+          "type": "bab",
+          "value": 6
+        }
+      ],
+      "benefit": "You deal +1d6 points of damage on a confirmed critical hit made with rapiers and light piercing or slashing weapons.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-scoundrels-luck",
+      "name": "Scoundrel’s Luck",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your good fortune is exceeded only by your roguish charm.",
+      "prerequisites_text": "Cha 13",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 13
+        }
+      ],
+      "benefit": "As an immediate action, you may add your Charisma bonus as an insight bonus on all Reflex saves. The bonus lasts for 1 round.\n\nYou must wait 5 rounds between each use of this feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-sea-legs",
+      "name": "Sea Legs (Freeport)",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your time at sea has taught you how to keep your feet in foul weather and dangerous seas.",
+      "prerequisites_text": "Acrobatics 1 rank",
+      "prerequisites": [
+        {
+          "type": "skill",
+          "skill": "Acrobatics",
+          "ranks": 1
+        }
+      ],
+      "benefit": "You are never considered flat-footed when using Acrobatics to move across narrow surfaces or uneven ground. In addition, whenever you succeed on an Acrobatics check to move across a precarious surface, you may move at full speed. Finally, if you take damage from an attacker during such movement and your Acrobatics check exceeds the DC by 5, you gain a +1 circumstance bonus on your attack rolls against the target that attacked you until the end of your next turn.",
+      "normal": "You are considered flat-footed while using Acrobatics to move on marrow surfaces and uneven ground without falling. Asuccessful Acrobatics check lets you move half-speed over a precarious surface.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-second-wind",
+      "name": "Second Wind (Freeport)",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can draw upon hidden reserves to throw off the effects of fatigue.",
+      "prerequisites_text": "Great Fortitude",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Great Fortitude"
+        }
+      ],
+      "benefit": "As a full-round action you may attempt a DC 15 Fortitude save to remove the effects of fatigue. You may use this feat just once per encounter and this feat does not affect the exhausted condition.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-shadowcaster",
+      "name": "Shadowcaster",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Shadow spells you cast are especially intense.",
+      "prerequisites_text": "Illusion School Specialization, Spell Focus (illusion)",
+      "prerequisites": [
+        {
+          "type": "other",
+          "text": "Illusion School Specialization"
+        },
+        {
+          "type": "feat",
+          "feat": "Spell Focus",
+          "detail": "illusion"
+        }
+      ],
+      "benefit": "Whenever you successfully cast an illusion spell with the shadow descriptor, the damage percentage increases by +5% per point of your Intelligence bonus (minimum +5%) to a maximum of 90%. For example, an illusionist with an 18 Intelligence (+4 bonus) who casts greater shadow evocation deals 80% real damage instead of the normal 60%.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-shanghai",
+      "name": "Shanghai",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You are an expert at subduing landlubbers.",
+      "prerequisites_text": "Press Ganger",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Press Ganger"
+        }
+      ],
+      "benefit": "You may use a melee weapon that deals lethal damage to deal nonlethal damage at no penalty.",
+      "normal": "When using a melee weapon that deals lethal damage to deal nonlethal damage, a character takes a –4 circumstance penalty on the attack roll.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-shrug-it-off",
+      "name": "Shrug it Off",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can shrug off injuries as if they did not happen.",
+      "prerequisites_text": "Damage reduction 2/— or better",
+      "prerequisites": [
+        {
+          "type": "other",
+          "text": "Damage reduction 2/— or better"
+        }
+      ],
+      "benefit": "As an immediate action, you may temporarily lower your damage reduction by 1 to gain a +2 deflection bonus to Armor Class for 1 hour.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-skill-expertise",
+      "name": "Skill Expertise",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You have a special understanding with a particular skill that allows you to teach its use to others.",
+      "prerequisites_text": "Skill Focus (any skill)",
+      "prerequisites": [
+        {
+          "type": "feat",
+          "feat": "Skill Focus",
+          "detail": "any skill"
+        }
+      ],
+      "benefit": "Choose one skill for which you have selected the Skill Focus feat. As a swift action, you may add one-half your class level as a competence bonus to a check using this skill.\n\nAlternatively, as a full-round action, you may bestow a +4 insight bonus on any other character’s skill check with this skill that is within 30 feet and who can both clearly see and hear you speak. If the target is untrained in this skill, you do not grant the +4 bonus, but you do allow the target to attempt the skill check at a –5 competence penalty.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-spontaneous-transmutation",
+      "name": "Spontaneous Transmutation",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can modify your prepared spells on the fly.",
+      "prerequisites_text": "Spellcraft 9 ranks, Greater Spell Focus (transmutation), Spell Focus (transmutation)",
+      "prerequisites": [
+        {
+          "type": "skill",
+          "skill": "Spellcraft",
+          "ranks": 9
+        },
+        {
+          "type": "feat",
+          "feat": "Greater Spell Focus",
+          "detail": "transmutation"
+        },
+        {
+          "type": "feat",
+          "feat": "Spell Focus",
+          "detail": "transmutation"
+        }
+      ],
+      "benefit": "For each spell level you can cast, select one transmutation spell you know. Henceforth, you may exchange a prepared spell for a selected transmutation of the selected spell’s level or lower. As you gain new spell levels, you may select additional transmutation spells for those spell levels.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-superior-expertise",
+      "name": "Superior Expertise",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You are master of using your combat training for defense.",
+      "prerequisites_text": "Int 13,Combat Expertise, base attack bonus +6",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Combat Expertise"
+        },
+        {
+          "type": "bab",
+          "value": 6
+        }
+      ],
+      "benefit": "When you use the Combat Expertise feat to improve your Armor Class, the number you subtract from your attack and add to your AC increases by 1. The penalty and bonus stack with the Combat Expertise feat and the increases that occur when your base attack bonus reaches +4, and every +4 thereafter.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-swashbuckling",
+      "name": "Swashbuckling",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "Your ingenuity and flair for combat makes you especially effective at disarming and tripping your foes. As well, you can make a special charge attack.",
+      "prerequisites_text": "Cha 13, Dex 13, Flamboyant Display, Weapon Finesse, base attack bonus +6",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 13
+        },
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "feat",
+          "feat": "Flamboyant Display"
+        },
+        {
+          "type": "feat",
+          "feat": "Weapon Finesse"
+        },
+        {
+          "type": "bab",
+          "value": 6
+        }
+      ],
+      "benefit": "Gain a +2 competence bonus to your CMB for all disarm and trip attacks. Additionally, you may use a rope, tapestry, or similar object to make a swinging charge to gain an additional +2 bonus on your attack roll.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-the-dark-ladys-kiss",
+      "name": "The Dark Lady’s Kiss",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You gain a special resilience to negative energy attacks and can convert these attacks into useful energy.",
+      "prerequisites_text": "Caster level 5th, Death domain, Magic domain",
+      "prerequisites": [
+        {
+          "type": "caster_level",
+          "value": 5
+        },
+        {
+          "type": "other",
+          "text": "Death domain"
+        },
+        {
+          "type": "other",
+          "text": "Magic domain"
+        }
+      ],
+      "benefit": "You gain a +4 insight bonus on Fortitude saves to resist gaining negative levels from spells and special attacks. If the effect doesn’t normally grant a saving throw, you are entitled to a Fortitude save (without the insight bonus) to resist the effect as if it did have a saving throw (use the normal method for determining a spell’s DC or, if a supernatural effect, the DC is 10 + 1/2 the creature’s HD + its Charisma modifier). If you succeed on the save, you instead convert this energy to improve your bleeding touch granted power from the Death domain. Each negative level you successfully convert can be spent to increase your bleeding touch dice by +1d6. Unspent converted negative energy levels vanish at dawn.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-troll-blood",
+      "name": "Troll Blood",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Background"
+      ],
+      "description": "You have troll blood in your veins and may even be a descendant of the infamous pirate Sigurd Trolldottir.",
+      "prerequisites": [],
+      "benefit": "Once per day, you can spend a full-round action to heal an amount of damage equal to one-half your character level (minimum 1 point).",
+      "special": "You may only select this feat at 1st level, and it cannot be taken with any other Bloodline feat.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-uncanny-instincts",
+      "name": "Uncanny Instincts",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You can expend magical energy to improve your reflexes.",
+      "prerequisites_text": "Int 15, Spell Focus (divination)",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "int",
+          "value": 15
+        },
+        {
+          "type": "feat",
+          "feat": "Spell Focus",
+          "detail": "divination"
+        }
+      ],
+      "benefit": "As a free action, you may sacrifice a prepared spell or use a spell slot to gain an insight bonus to your initiative check equal to twice the spell’s level. Thus, a sacrificed 2nd-level spell would grant a +4 insight bonus to your initiative check.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-unhinged",
+      "name": "Unhinged",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You are a little off in the head, making you less susceptible to encounters with the awful.",
+      "prerequisites_text": "Wis 13",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "wis",
+          "value": 13
+        }
+      ],
+      "benefit": "Whenever you would gain Insanity Points, you reduce the number of points you would gain by an amount equal to your Wisdom bonus.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-weapon-display",
+      "name": "Weapon Display",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "Combat"
+      ],
+      "description": "You can perform an impressive set of maneuvers to force your opponents to think twice about attacking you.",
+      "prerequisites_text": "Dex 13, Cha 13, Intimidate 2 ranks, Weapon Focus (any melee weapon), base attack bonus +1",
+      "prerequisites": [
+        {
+          "type": "ability",
+          "ability": "dex",
+          "value": 13
+        },
+        {
+          "type": "ability",
+          "ability": "cha",
+          "value": 13
+        },
+        {
+          "type": "skill",
+          "skill": "Intimidate",
+          "ranks": 2
+        },
+        {
+          "type": "feat",
+          "feat": "Weapon Focus",
+          "detail": "any melee weapon"
+        },
+        {
+          "type": "bab",
+          "value": 1
+        }
+      ],
+      "benefit": "As a full-round action, you can execute a bewildering display of flashing steel with a weapon for which you selected the Weapon Focus feat. All living creatures within 30 feet who also have Intelligence scores of 3 or higher must succeed on a Will save (DC 10 + 1/2 your level + your Charisma modifier) or take a –2 morale penalty on attack rolls made against you. An affected creature retains this penalty until the end of the encounter or until it successfully hits you.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
+    },
+    {
+      "id": "fp-words-of-power",
+      "name": "Words of Power",
+      "source": "Freeport Companion: Pathfinder Roleplaying Game Edition",
+      "types": [
+        "General"
+      ],
+      "description": "You know fragments of a magical language and can incorporate them into your spells.",
+      "prerequisites_text": "Knowledge (arcana) 6 ranks, Linguistics 6 ranks, Magical Aptitude, any one metamagic feat",
+      "prerequisites": [
+        {
+          "type": "skill",
+          "skill": "Knowledge (arcana)",
+          "ranks": 6
+        },
+        {
+          "type": "skill",
+          "skill": "Linguistics",
+          "ranks": 6
+        },
+        {
+          "type": "feat",
+          "feat": "Magical Aptitude"
+        },
+        {
+          "type": "other",
+          "text": "any one metamagic feat"
+        }
+      ],
+      "benefit": "When casting a spell with a verbal component, you may apply the effects of any one metamagic feat you know as an immediate action without increasing the spell’s effective level. To do so, you must succeed on a caster level check (DC 15 + the spell’s level). If the check fails, the spell is wasted and you are stunned for 1 round.\n\nFor Words of Power to work, you must be able to cast the spell with the application of the metamagic feat normally. So, if the highest level spell you can cast is 3rd, you could not use Words of Power to apply the Still Spell feat to fireball since doing so would make the spell the equivalent of 4th level and therefore beyond your current capabilities.\n\nYou must wait 5 rounds between each use of this feat.",
+      "special": "You may not use this feat with the Quicken Spell or Silent Spell feats.\n\nSpontaneous spellcasters (i.e. sorcerers) may use this feat to employ metamagic feats without increasing the spell’s casting time.",
+      "origin": "Green Ronin Publishing",
+      "third_party": "freeport-companion"
     }
   ]
 }

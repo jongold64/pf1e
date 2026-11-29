@@ -212,7 +212,8 @@ export function casterLevel(cls, level) {
 // rage powers, talents, hexes...), featureWords (featureIndex: every feature name in the data, to tell a feature the
 // character lacks from one the app doesn't know).
 export function featContext({ race, cls, level, counts = null, casting = null, scores, bab, haveFeats, skillRanks = null,
-                              archetypes = {}, choices = [], talentNames = [], featureWords = null, classNames = null, companion = 0 }) {
+                              archetypes = {}, choices = [], talentNames = [], featureWords = null, classNames = null, companion = 0,
+                              channels = null }) {
   const classes = counts || [{ cls, level }];
   const casters = casting || classes.map(e => ({ cls: e.cls, effectiveLevel: e.level }));
   let maxSpellLevel = -1;
@@ -231,6 +232,9 @@ export function featContext({ race, cls, level, counts = null, casting = null, s
     skillRanks,
     haveFeats: new Set(haveFeats.map(lower)),
     archetypes, choices, talentNames, featureWords,
+    // The energies the character channels (rules.js channelEnergy: "positive", "negative", a cleric's "positive or
+    // negative"), or null when not worked out.
+    channels,
     // The animal companion's effective druid level (0 for none): any class feature that gives one counts as "animal
     // companion" (a ranger's hunter's bond, a cavalier's mount...).
     companion,
@@ -296,7 +300,8 @@ const QUALIFIER_ALIASES = { 'any plane': 'planes' };
 const hasWords = (want, text) => { const have = words(text).map(singular); return want.every(w => have.includes(w)); };
 // Abilities that count as another class feature for prerequisites, by name: an oracle's Channel revelation and a
 // shaman's Life spirit Channel (channel positive energy like a cleric), a bloodrager's bloodrage (counts as rage).
-const COUNTS_AS = { channel: ['channel energy'], bloodrage: ['rage'] };
+// (Both channel positive energy, so they meet "channel positive energy" too: Font of Life, Freeport Companion.)
+const COUNTS_AS = { channel: ['channel energy', 'channel positive energy'], bloodrage: ['rage'] };
 const withCountsAs = names => names.flatMap(n => [n, ...(COUNTS_AS[lower(n)] || [])]);
 
 // Whether one class (at its level in the context) has a feature: its level table (when the table names it, the level
@@ -325,6 +330,10 @@ function oneFeatureStatus(text, ctx) {
   if (/^animal companion( class feature)?$/i.test(text.trim()) && ctx.companion > 0) return 'met';
   const q = text.match(/^(.*?)\s*\((.+)\)$/);
   const want = words(q ? q[1] : text).map(singular).filter(w => !FILLER.has(w));
+  // "Channel positive energy" (Font of Life): met by channeling that energy, whatever gives it (a good cleric's channel
+  // energy, a paladin's, an oracle's Channel revelation).
+  const energy = want.includes('channel') && ['positive', 'negative'].find(w => want.includes(w));
+  if (energy && ctx.channels) return ctx.channels.some(c => c.includes(energy)) ? 'met' : 'unmet';
   let has = ctx.counts.some(e => classHas(e, want, ctx)) || withCountsAs(ctx.talentNames || []).some(n => hasWords(want, n))
     || ctx.counts.some(e => withCountsAs((e.cls.progression || []).slice(0, e.level).flatMap(r => r.special || [])).some(n => hasWords(want, n)));
   if (!has) {

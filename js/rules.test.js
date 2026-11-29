@@ -1629,6 +1629,9 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
   const ctx = (id, talentNames = []) => ({ counts: [{ cls: classes.find(c => c.id === id), level: 1 }], haveFeats: new Set(), featureWords: null, talentNames });
   check('oracle without the Channel revelation: channel energy not met', classFeatureStatus('channel energy', ctx('oracle')), 'unmet');
   check('oracle with the Channel revelation: channel energy met', classFeatureStatus('channel energy', ctx('oracle', ['Channel'])), 'met');
+  check('oracle with the Channel revelation: channel positive energy met too', classFeatureStatus('channel positive energy', ctx('oracle', ['Channel'])), 'met');
+  check('channel positive energy: met by a good cleric or a Channel oracle, not by an antipaladin',
+    [['positive or negative'], ['positive'], ['negative']].map(channels => classFeatureStatus('channel positive energy', { ...ctx('cleric'), channels })).join(), 'met,met,unmet');
   check('bloodrager: rage met (bloodrage)', classFeatureStatus('rage', ctx('bloodrager')), 'met');
 }
 

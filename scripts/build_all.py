@@ -88,6 +88,9 @@ for script, out in [('build_races.py', 'data/races.json'),
                     # Third-party books (the talented monk), from the user's PDFs in ../../3rd Party (kept when that's missing).
                     *([('build_rgg_talented_monk.py', 'data/third-party.json')]
                       if os.path.isdir(os.path.join(here, '..', '..', '3rd Party')) else []),
+                    # The Freeport Companion (Green Ronin), from the user's PDF in ../../3rd Party (kept when that's missing).
+                    *([('build_gr_freeport.py', 'data/third-party.json')]
+                      if os.path.exists(os.path.join(here, '..', '..', '3rd Party', 'Freeport Companion Pathfinder RPG Edition.pdf')) else []),
                     # Path of War (Dreamscarred Press), from d20pfsrd pages cached by fetch_d20pfsrd_path_of_war.py.
                     *([('build_dsp_path_of_war.py', 'data/third-party.json')]
                       if os.path.isdir(os.path.join(here, '..', '..', 'd20pfsrd-path-of-war')) else []),

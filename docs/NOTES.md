@@ -401,7 +401,10 @@ lists pass/fail. There is no command-line test runner (Node is not installed).
 - Third-party books (`data/third-party.json`; each book's builder replaces only its own records through
   `common.save_third_party`: `scripts/build_rgg_talented_monk.py` from the PDFs in `../3rd Party`, needing pypdf and
   cryptography; `scripts/build_dsp_path_of_war.py` from the d20pfsrd pages `fetch_d20pfsrd_path_of_war.py` saves in
-  `../d20pfsrd-path-of-war`): `{ books: [{ id, name, publisher, author, sources, notices, note }], classes, talents,
+  `../d20pfsrd-path-of-war`; `scripts/build_gr_freeport.py` from the Freeport Companion PDF in `../3rd Party`, feats only so
+  far: it reads each page column by column from text positions, keeping 9 pt body text and 12 pt+ headings so the 8 pt
+  summary tables drop out, and a heading that isn't a feat ends the entry before; feat ids `fp-...`, " (Freeport)" added
+  to names a Paizo feat already has): `{ books: [{ id, name, publisher, author, sources, notices, note }], classes, talents,
   disciplines, maneuvers, feats }`, merged into data.classes / data.talents / data.feats at startup (data.maneuvers,
   data.disciplines kept as they are). Third-party feats (and skills with `book`, Knowledge (martial)) show only with
   their book on (feat picker, skill rows, search). Records carry `third_party` (the book id) and origin. `state.books` { id: true } with

@@ -2771,7 +2771,7 @@ function computeView() {
   const companionFor = cs => companionLevel(cs, { natureBond: state.natureBond, animalDomain: cid => (state.domains[cid] || [])
     .some(id => { const d = data.domainsById.get(id); return d && domainGrants(d, data.domainsById).powers.some(p => p.name === 'Animal Companion'); }) });
   const ctx = featContext({ race, counts, casting: casting.casting, scores: plainScores, bab: stats.bab[0], haveFeats, skillRanks, ...cfArgs,
-                           companion: companionFor(counts).level });
+                           companion: companionFor(counts).level, channels: channelEnergy(stats).map(c => c.energy) });
 
   // The character as it was at an earlier level, for feats taken then and for prestige class requirements:
   // BAB, saves, spellcasting and ability increases from those levels, feats from slots reached by then (and free
