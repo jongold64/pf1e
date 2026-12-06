@@ -57,6 +57,7 @@ import { dailyUses, powerUses, usesLeft } from './daily.js';
 import { popWeaponPart, showAttackDetails, showCombatSwitch, popKiWeapons, popBond } from './tab-weapons.js';
 import { popSpell, preparers, slotCount, spellsLeftToChoose, spellDetails } from './tab-spells.js';
 import { tabsToDo, nextToDo } from './tab-todo.js';
+import { featShort, traitShort, firstSentence, shortThenFull } from './short-rules.js';
 import { popBuff, popOnNow } from './tab-effects.js';
 import { popSource, itemRowChange, itemRowClick, ownedSources } from './item-rows.js';
 import { ownedItemUses } from './item-uses.js';
@@ -1136,6 +1137,8 @@ function buildParts() {
       .filter(x => x.slots.some(y => y.id)).sort((a, b) => a.lv - b.lv)),
     classAttacks: allClassAttacks(view.stats), powerAttacks: powerAttackRows(), burn: burnNow(),
     choices: (cid, lv) => choiceItems(cid, lv),
+    // A class feature's rules text (for its short line on the Character tab).
+    featureText: (cid, name) => featureDescription(view.classes.find(c => c.id === cid), name) || '',
   };
 }
 
@@ -1766,7 +1769,7 @@ function buildDetail(kind, arg) {
   } else if (kind === 'classfeat') {
     // Channel energy, lay on hands, smite...: the class feature's rules text.
     const text = classFeatureText(arg);
-    openDetail(arg, text ? paragraphs(text) : '<p class="hint">The class data has no description for this.</p>');
+    openDetail(arg, text ? shortThenFull(firstSentence(text), paragraphs(text)) : '<p class="hint">The class data has no description for this.</p>');
   }
   else if (kind === 'choice') {
     const [cid, i] = arg.split('|');
@@ -1780,26 +1783,26 @@ function buildDetail(kind, arg) {
     const text = d.text || (cls && d.feature ? featureDescription(cls, d.feature) : '');
     openDetail(d.name, `<p><b>${usesLeft(d, state.daily)}</b> of ${d.max} ${esc(d.unit)} left today${d.note ? ` · ${esc(d.note)}` : ''}</p>
       ${d.how ? `<p class="hint">${esc(d.max)} ${esc(d.unit)} a day: ${esc(d.how)}.</p>` : ''}
-      ${text ? paragraphs(text) : '<p class="hint">The class data has no description for this.</p>'}`,
-      [{ label: 'Tick off uses', run: () => popDailyUses(app, view, buildParts(), d.key) }]);
+      ${text ? shortThenFull(firstSentence(text), paragraphs(text)) : '<p class="hint">The class data has no description for this.</p>'}`,
+      [{ label: 'Check off uses', run: () => popDailyUses(app, view, buildParts(), d.key) }]);
   } else if (kind === 'classgear') { const g = classGearNotes()[Number(arg)]; if (g) openDetail(g.name, `<p class="hint">${esc(g.note)}</p>${paragraphs(g.text || '')}`); }
   else if (kind === 'feat') popGrantedFeat(arg);
   else if (kind === 'chosenfeat') {
     const f = data.featsById.get(arg);
-    if (f) openDetail(f.name, `${featDetails(f, checkFeat(f, view.ctx))}<h4>In the app</h4><p>${esc(featApplied(f.name, { level: view.level, skillFeats: SKILL_FEATS }) || 'Not counted in the numbers automatically: apply it in play.')}</p>`);
+    if (f) openDetail(f.name, `${shortThenFull(featShort(f), featDetails(f, checkFeat(f, view.ctx)))}<h4>In the app</h4><p>${esc(featApplied(f.name, { level: view.level, skillFeats: SKILL_FEATS }) || 'Not counted in the numbers automatically: apply it in play.')}</p>`);
   } else if (kind === 'trait') {
     const t = data.traitsById?.get(arg);
-    if (t) openDetail(t.name, `<p class="hint">${esc([t.category ? `${t.category} trait` : '', t.source].filter(Boolean).join(' · '))}</p>${paragraphs(t.text)}`);
+    if (t) openDetail(t.name, `<p class="hint">${esc([t.category ? `${t.category} trait` : '', t.source].filter(Boolean).join(' · '))}</p>${shortThenFull(traitShort(t), paragraphs(t.text))}`);
   } else if (kind === 'racial') {
     const t = (view.race?.traits || data.races.find(r => r.id === state.race)?.traits || []).find(x => x.name === arg);
-    if (t) openDetail(t.name, paragraphs(t.text || ''));
+    if (t) openDetail(t.name, shortThenFull(firstSentence(t.text), paragraphs(t.text || '')));
   }
   else if (kind === 'feature') {
     const [cid, ...rest] = arg.split('|');
     const name = rest.join('|');
     const cls = view.classes.find(c => c.id === cid);
     const how = featureHandling(cid, name);
-    openDetail(name, `<p class="hint">${esc(cls?.name || '')} · how the builder uses it: ${esc(HANDLING[how])}</p>${paragraphs(featureDescription(cls, name) || 'The class data has no description for this entry.')}`);
+    openDetail(name, `<p class="hint">${esc(cls?.name || '')} · how the builder uses it: ${esc(HANDLING[how])}</p>${(text => (text ? shortThenFull(firstSentence(text), paragraphs(text)) : '<p class="hint">The class data has no description for this entry.</p>'))(featureDescription(cls, name))}`);
   }
 }
 
@@ -5811,7 +5814,7 @@ function popGrantedFeat(id) {
   if (!f) return;
   const applied = featApplied(f.name, { level: view.level, skillFeats: SKILL_FEATS });
   openDetail(f.name, `<p class="hint">Free from your class: you have it without using a feat slot (its prerequisites don't
-    need to be met).</p>${featDetails(f, checkFeat(f, view.ctx))}
+    need to be met).</p>${shortThenFull(featShort(f), featDetails(f, checkFeat(f, view.ctx)))}
     <h4>In the app</h4><p>${esc(applied || 'Not counted in the numbers automatically: apply it in play.')}</p>`);
 }
 

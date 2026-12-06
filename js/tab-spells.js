@@ -1,5 +1,6 @@
 // Spells tab: the character's chosen spells, and their class spell list (grouped by spell level) with a side
 // panel for the spell being looked at.
+import { spellShort, shortThenFull } from './short-rules.js';
 import { $, esc, signed, paragraphs, facts, sourceText } from './dom.js';
 import { activeBonuses } from './effects.js';
 import { spellsPerDay, EXTRA_SLOTS } from './rules.js';
@@ -77,8 +78,8 @@ export function spellDetails(app, spell, cls, withButton = true) {
       ['Saving throw', spell.saving_throw],
       ['Spell resistance', spell.spell_resistance],
     ])}
-    ${paragraphs(spell.description, line => linkSpells(line, app.data.spells || [], spell.id,
-      (id, shown) => `<button type="button" class="link spell-ref" data-spell-ref="${esc(id)}" title="Open this spell">${esc(shown)}</button>`, esc))}`;
+    ${shortThenFull(spellShort(spell), paragraphs(spell.description, line => linkSpells(line, app.data.spells || [], spell.id,
+      (id, shown) => `<button type="button" class="link spell-ref" data-spell-ref="${esc(id)}" title="Open this spell">${esc(shown)}</button>`, esc)))}`;
 }
 
 // One row of the Add a spell list: the name, and under it ✓ in my spells, the school, prohibited, not yet (a level you

@@ -28,6 +28,7 @@ import { featureHandling, HANDLING } from './feature-coverage.js';
 import { offTableFeatures } from './archetypes.js';
 import { buffById, missChance, effectDr, effectResist, speedWithEffects, QUICK_CONDITIONS } from './effects.js';
 import { buffRounds } from './rounds.js';
+import { featShort, traitShort, firstSentence } from './short-rules.js';
 import { raceResistances, raceFlySpeed } from './race-options.js';
 import { sizeBonusText } from './burn.js';
 
@@ -328,7 +329,8 @@ export function renderBuild(app, view, parts) {
     const latest = new Map(all.map(n => [featureStepKey(n), n]));
     const tagged = [...latest.values()].map(n => {
       const how = featureHandling(e.cls.id, n);
-      return `<div class="b-feat"><span>${esc(n[0].toUpperCase() + n.slice(1))}${how !== 'text' ? ` <span class="how how-${how}" title="${esc(HANDLING[how])}"></span>` : ''}</span>${plus('feature', `${e.cls.id}|${n}`, n)}</div>`;
+      const short = firstSentence(parts.featureText?.(e.cls.id, n));
+      return `<div class="b-feat"><span>${esc(n[0].toUpperCase() + n.slice(1))}${how !== 'text' ? ` <span class="how how-${how}" title="${esc(HANDLING[how])}"></span>` : ''}${short ? `<small class="muted b-short">${esc(short)}</small>` : ''}</span>${plus('feature', `${e.cls.id}|${n}`, n)}</div>`;
     }).join('');
     // First, the features the level table doesn't name (weapon and armor proficiency, bonus languages...).
     const also = offTableFeatures(e.cls).map(f => `<div class="b-feat"><span>${esc(f.name)}</span>${plus('feature', `${e.cls.id}|${f.name}`, f.name)}</div>`).join('');
@@ -346,12 +348,13 @@ export function renderBuild(app, view, parts) {
     ...view.granted.map(n => row(n, 'from your class', 'feat', data.feats.find(f => f.name === n)?.id))];
   const racial = (race.traits || []).filter(t => !t.kind);
   // The Feats and traits card under Skills, in the same look: a line each (with what it is, small) and a ? for its text.
-  const skillLike = (name, tag, kind, arg) => `<div class="b-has"><span>${esc(name)}${tag ? ` <small class="muted">${esc(tag)}</small>` : ''}</span>${arg ? plus(kind, arg, name) : '<span></span>'}</div>`;
+  // Under each name, its rules in short (short-rules.js); the ? has the full text.
+  const skillLike = (name, tag, kind, arg, short = '') => `<div class="b-has"><span>${esc(name)}${tag ? ` <small class="muted">${esc(tag)}</small>` : ''}${short ? `<small class="muted b-short">${esc(short)}</small>` : ''}</span>${arg ? plus(kind, arg, name) : '<span></span>'}</div>`;
   const featList = [
-    ['Feats', [...view.chosen.map(f => skillLike(f.name, '', 'chosenfeat', f.id)),
-      ...view.granted.map(n => skillLike(n, 'from your class', 'feat', data.feats.find(f => f.name === n)?.id))]],
-    ['Traits', view.traits.map(t => skillLike(t.name, t.category ? `${t.category}` : '', 'trait', t.id))],
-    ['Racial traits', racial.map(t => skillLike(t.name, '', 'racial', t.name))],
+    ['Feats', [...view.chosen.map(f => skillLike(f.name, '', 'chosenfeat', f.id, featShort(data.featsById.get(f.id)))),
+      ...view.granted.map(n => { const f = data.feats.find(x => x.name === n); return skillLike(n, 'from your class', 'feat', f?.id, featShort(f)); })]],
+    ['Traits', view.traits.map(t => skillLike(t.name, t.category ? `${t.category}` : '', 'trait', t.id, traitShort(t)))],
+    ['Racial traits', racial.map(t => skillLike(t.name, '', 'racial', t.name, firstSentence(t.text)))],
   ].filter(([, rows]) => rows.length).map(([h, rows]) => `<h4 class="b-sub">${h}</h4><div class="b-skills b-featlist">${rows.join('')}</div>`).join('')
     || '<p class="muted">None yet.</p>';
   const feats = `<h4 class="b-sub">Feats</h4><div class="b-feats">${featRows.join('') || '<span class="muted">None</span>'}</div>

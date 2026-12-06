@@ -2674,6 +2674,18 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { firstSentence, featShort, traitShort, spellShort, shortThenFull } = await import('./short-rules.js');
+    check('first sentence: "10 ft." doesn’t end it', firstSentence('You can move 10 ft. as a swift action. Then more.'), 'You can move 10 ft. as a swift action.');
+    check('first sentence: (Ex) left off', firstSentence('(Ex) A monk gains evasion. More text.'), 'A monk gains evasion.');
+    check('first sentence: a long one is cut with …', firstSentence('word '.repeat(60)).endsWith('…'), true);
+    check('feat: its table description', featShort({ description: 'Your magic flows through your ally.', benefit: 'Long text. More.' }), 'Your magic flows through your ally.');
+    check('feat: no description (None) uses the benefit', featShort({ description: 'None', benefit: 'You get +2 on Climb checks. Also more.' }), 'You get +2 on Climb checks.');
+    check('trait: the benefit, not the flavor', traitShort({ text: 'You hate demons.\n\nBenefit(s) You deal 1 more damage to demons. More.' }), 'You deal 1 more damage to demons.');
+    check('spell: its summary', spellShort({ summary: 'Force the target to speak the truth.', description: 'x' }), 'Force the target to speak the truth.');
+    check('short then full: full text folded', shortThenFull('Short.', '<p>Full.</p>').includes('<details class="full-rule"><summary>Full rules text</summary><p>Full.</p></details>'), true);
+    check('no short line: the full text as it is', shortThenFull('', '<p>Full.</p>'), '<p>Full.</p>');
+  }
+  {
     const { itemDailyUses, ownedItemUses } = await import('./item-uses.js');
     const uses = d => itemDailyUses({ description: d }, ['dimension door', 'haste', 'heroism', 'geas']).map(u => `${u.max} ${u.unit}${u.label ? ` ${u.label}` : ''}`).join('; ');
     check('cape: dimension door once per day', uses('On command, this cape allows the wearer to use the magic of the dimension door spell once per day.'), '1 uses Dimension Door');
