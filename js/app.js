@@ -14,7 +14,8 @@ import { castingClasses, casterLevelOf, ARCANE } from './multiclass.js';
 import { checkRequirements, castingByTradition } from './prestige.js';
 import { proficiencyTest, weaponWeight, WEAPON_SIZES, setAmmoData, AMMO_MATERIALS, ammoPiecePrice } from './weapons.js';
 import { tickUsed, boxGroups, MAX_BOXES } from './consumables.js';
-import { nextRound, buffRounds } from './rounds.js';
+import { nextRound, buffRounds, buffSpell } from './rounds.js';
+import { rest, durationHours } from './rest.js';
 import { setUntrainedOk,
   SKILLS, SKILL_FEATS, CRAFTS, skillBreakdown, splitSkill, skillInfo, classSkillTest, skillRanksAvailable, skillRanksByLevel, racialSkillBonuses, skillTotal, setCustomSkills } from './skills.js';
 import { armorEffects, speedInArmor, withRacialMaxDex, armorAttackPenalty } from './armor.js';
@@ -297,6 +298,7 @@ const app = {
     .map(({ rule, path }) => ({ label: `${path.name} ${rule.kind}`, spells: path.spells })),
   showAcDetails: column => showAcDetails(column),
   dailyUses: () => dailyUsesFor(),
+  popRest: () => popRest(),
   // The effects that ran out on the last Next round (named on the round bar).
   roundEnded: () => roundEnded,
   popWealth: () => popWealth(),
@@ -1211,7 +1213,7 @@ function initBuild() {
     if (ud) { spendDaily(ud.dataset.bUseDaily); return; }
     const u = e.target.closest('[data-b-uses]');
     if (u) { dailyPop(u.dataset.bUses); return; }
-    if (e.target.closest('[data-b-newday]')) update({ daily: {}, prepared: newDayPrepared(state.prepared), burn: 0, defenseBurn: 0 });
+    if (e.target.closest('[data-b-newday]')) { popRest(); return; }
     const burn = e.target.closest('[data-b-burn]');
     if (burn) changeBurn(burn.dataset.bBurn);
     const buf = e.target.closest('[data-b-buffer]');
@@ -1702,6 +1704,40 @@ async function nextRoundNow() {
   roundEnded = r.ended.map(id => buffById.get(id)?.name || id);
   update({ round: (state.round || 0) + 1, buffs: r.buffs });
 }
+// New day: a night's rest (rest.js: heals hit points equal to your level, twice that for a full day of bed rest, ends the
+// effects shorter than the rest and eases fatigue, ends the fight), or only the daily uses. Either way daily uses, the
+// cast boxes of prepared spells and burn start over. Then a window says what changed (Undo takes it all back).
+const newDayChanges = () => ({ daily: {}, prepared: newDayPrepared(state.prepared), burn: 0, defenseBurn: 0 });
+function popRest() {
+  openDetail('New day', `<p>A night's rest heals <b>${view.level}</b> hit point${view.level === 1 ? '' : 's'} (your character level), a full
+      day and night of bed rest <b>${2 * view.level}</b>. Effects that last less than the rest run out, fatigue goes away
+      (exhaustion eases to fatigue), and the fight ends.</p>
+    <p>Daily uses, prepared spells' cast boxes and burn start over either way.</p>`, [
+    { label: 'Rest 8 hours', primary: true, run: () => restNow(false) },
+    { label: 'Full day of bed rest', run: () => restNow(true) },
+    { label: 'Only reset daily uses', run: () => { undoName = 'new day'; update(newDayChanges()); } },
+  ]);
+}
+async function restNow(bedRest) {
+  if (!data.spells) await loadSpells();
+  const r = rest({ hpCurrent: state.hpCurrent, maxHp: view.stats.hp, level: view.level, buffs: state.buffs, bedRest,
+    hoursOf: b => { const s = buffSpell(buffById.get(b.id), data.spells); return s ? durationHours(s.duration, b.cl) : null; } });
+  roundEnded = [];
+  undoName = 'the rest';
+  update({ ...newDayChanges(), hpCurrent: r.hpCurrent, buffs: r.buffs, round: 0 });
+  const names = ids => ids.map(id => buffById.get(id)?.name || id).join(', ');
+  const ended = r.ended.filter(id => id !== 'fatigued' && id !== 'exhausted');
+  openDetail(bedRest ? 'Rested a full day' : 'Rested 8 hours', `<ul class="plain-list">
+      <li>${r.healed ? `Healed <b>${r.healed}</b> hit point${r.healed === 1 ? '' : 's'}` : 'No hit points to heal'}: ${state.hpCurrent ?? view.stats.hp} of ${view.stats.hp}.</li>
+      <li>Daily uses, prepared spells and burn start over.</li>
+      ${ended.length ? `<li>Ran out: ${esc(names(ended))}.</li>` : ''}
+      ${r.fatigue ? `<li>${esc(r.fatigue[0].toUpperCase() + r.fatigue.slice(1))}.</li>` : ''}
+      ${r.kept.length ? `<li>Still on, as they can last longer than the rest: ${esc(names(r.kept))}. Switch off any that have run out.</li>` : ''}
+    </ul>
+    <p class="hint">Ability damage isn't tracked here: it heals 1 point a night (2 after bed rest), so raise a damaged score
+      yourself. Undo takes the whole rest back.</p>`);
+}
+
 // Timers: every effect that's on with its rounds left, − and + to change them (an effect with no countdown can be given
 // one), and Clear to stop counting it.
 async function popTimers() {
@@ -2737,13 +2773,16 @@ function update(changes) {
 // Undo: a copy of the character before each change (up to UNDO_MAX), and the Undo button (bottom left, every tab)
 // that puts the last one back; Ctrl+Z (Cmd+Z) on a laptop, when not typing. Typing a name or notes is one change.
 const undoStack = [];  // [{ state, keys, what, at }]
+let undoName = '';  // what the next change is called on the Undo button, when it's one action (the rest), not its parts
 function keepForUndo(changes) {
+  const name = undoName;
+  undoName = '';
   const keys = changedKeys(state, changes);
   if (!keys.length) return;
   const now = Date.now();
   const last = undoStack[undoStack.length - 1];
   if (joinsLast(last, keys, now)) { last.at = now; return; }
-  undoStack.push({ state: structuredClone(state), keys, what: undoWords(keys), at: now });
+  undoStack.push({ state: structuredClone(state), keys, what: name || undoWords(keys), at: now });
   if (undoStack.length > UNDO_MAX) undoStack.shift();
 }
 function undo() {

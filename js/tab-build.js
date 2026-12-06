@@ -660,8 +660,8 @@ export function popDailyUses(app, view, parts, focus = '') {
   }).join('');
   app.openDetail('Daily uses', `<div class="b-daily"><table class="skill-why"><tbody>${rows || '<tr><td>No limited abilities.</td></tr>'}</tbody></table>
     <p class="hint">Check a box for each use (rounds of rage or performance, points from a pool, spells cast). New day clears them all,
-      and the cast boxes of prepared spells.</p></div>`,
-    [{ label: 'New day', run: () => app.update({ daily: {}, prepared: newDayPrepared(state.prepared), burn: 0, defenseBurn: 0 }) }]);
+      and the cast boxes of prepared spells, after a rest that heals and ends effects that have run out.</p></div>`,
+    [{ label: 'New day…', run: () => app.popRest() }]);
 }
 
 // Prepared spells with every cast box cleared.

@@ -2674,6 +2674,24 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { rest, durationHours } = await import('./rest.js');
+    check('duration: 1 hour/level at 5 is 5 hours', durationHours('1 hour/level', 5), 5);
+    check('duration: 10 min./level at 6 is 1 hour', durationHours('10 min./level', 6), 1);
+    check('duration: 24 hours', durationHours('24 hours', 3), 24);
+    check('duration: permanent has none', durationHours('permanent', 5), null);
+    const hours = { bless: 0.5, 'mage-armor': 5, 'long-one': 10 };
+    const buffs = [{ id: 'bless', cl: 5 }, { id: 'mage-armor', cl: 5 }, { id: 'long-one', cl: 5 }, { id: 'ring', cl: 1 }, { id: 'rage', cl: 1, rounds: 3 }, { id: 'fatigued', cl: 1 }];
+    const r = rest({ hpCurrent: 20, maxHp: 48, level: 5, buffs, hoursOf: b => hours[b.id] ?? null });
+    check('rest: heals hit points equal to level', [r.healed, r.hpCurrent].join(), '5,25');
+    check('rest: effects shorter than 8 hours, rage and fatigue end', r.ended.join(), 'bless,mage-armor,rage,fatigued');
+    check('rest: a 10-hour effect stays on to check', r.kept.join(), 'long-one');
+    check('rest: an item effect stays on', r.buffs.find(b => b.id === 'ring').on, undefined);
+    check('rest: an ended effect is switched off, its count dropped', JSON.stringify(r.buffs.find(b => b.id === 'rage')), JSON.stringify({ id: 'rage', cl: 1, on: false }));
+    check('bed rest: twice the hit points, up to full (null)', rest({ hpCurrent: 40, maxHp: 48, level: 5, buffs: [], bedRest: true }).hpCurrent, null);
+    const ex = rest({ hpCurrent: null, maxHp: 10, level: 1, buffs: [{ id: 'exhausted', cl: 1 }] });
+    check('rest: exhausted eases to fatigued', [ex.fatigue, ex.buffs.filter(b => b.on !== false).map(b => b.id).join()].join('|'), 'exhausted eased to fatigued|fatigued');
+  }
+  {
     const { changedKeys, undoWords, joinsLast } = await import('./undo.js');
     check('undo: only fields that really change', JSON.stringify(changedKeys({ hpCurrent: 10, daily: {} }, { hpCurrent: 4, daily: {} })), '["hpCurrent"]');
     check('undo: plain words', undoWords(['hpCurrent']), 'hit points');

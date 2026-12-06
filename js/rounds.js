@@ -20,12 +20,15 @@ export function durationRounds(text, cl = 1) {
 // (buffDef: the effects.js entry, whose ref.spell names the spell; spells: the spell data, if loaded).
 export function buffRounds(buff, buffDef, spells) {
   if (Number.isInteger(buff.rounds)) return buff.rounds;
-  // (The common spells, haste, bless..., name no spell: they're found by their id or name. Conditions have none.)
-  const spell = !spells || !buffDef || buffDef.group === 'condition' ? null
-    : buffDef.ref?.spell ? spellByName(spells, buffDef.ref.spell)
-    : spells.find(s => s.id === buffDef.id) || spellByName(spells, buffDef.name);
+  const spell = buffSpell(buffDef, spells);
   return spell ? durationRounds(spell.duration, buff.cl) : null;
 }
+
+// The spell an active effect comes from, or null. (The common spells, haste, bless..., name no spell: they're found by
+// their id or name. Conditions have none.)
+export const buffSpell = (buffDef, spells) => (!spells || !buffDef || buffDef.group === 'condition' ? null
+  : buffDef.ref?.spell ? spellByName(spells, buffDef.ref.spell)
+  : spells.find(s => s.id === buffDef.id) || spellByName(spells, buffDef.name));
 
 // Next round: each effect that's on with rounds left counts down one; one that reaches 0 switches off (its count is
 // dropped). roundsOf(buff): its rounds left (buffRounds). Returns the new effects and the ids that ended.
