@@ -293,7 +293,7 @@ export function popSpell(app, id, fromList = false, from = null) {
 // Add a spell: the class's list in one column, by spell level (cantrips first) and A to Z within each, with a search
 // box; levels you can't cast yet say so. "Every spell" lists all spells A to Z instead (search to narrow it). A
 // character with several spellcasting classes picks whose list. Make a custom spell is at the bottom.
-const pick = { q: '', all: false, scroll: 0 };
+const pick = { q: '', all: false, scroll: 0, level: null };
 const ALL_LIMIT = 150;
 function spellPickHtml(app) {
   const { cls, maxLevel } = listClass(app, app.view);
@@ -308,8 +308,12 @@ function spellPickHtml(app) {
         ${onList.length ? '' : `${esc(cls.name)}${cls.id ? 's don\u2019t have a spell list' : ''}: only spells on your list can be added.`}</p>
       <div class="pick-column">${hits.slice(0, ALL_LIMIT).map(s => spellRow(app, s, levelText(app, s))).join('')}</div>`;
   }
-  let html = '';
+  // No search: a button for each spell level, with how many spells are still to choose there; one tapped shows that
+  // level's spells.
+  if (!q && pick.level === null) return levelButtonsHtml(app, onList);
+  let html = q ? '' : `<button type="button" class="pick-back" data-pick-level="">‹ All spell levels</button>`;
   for (let lv = 0; lv <= 9; lv++) {
+    if (!q && lv !== pick.level) continue;
     const list = onList.filter(s => s.levels[cls.id] === lv && has(s)).sort((a, b) => a.name.localeCompare(b.name));
     if (!list.length) continue;
     html += `<h3 class="pick-heading">${LEVEL_NAMES[lv]} <span class="count">${list.length}${lv > maxLevel ? ' · not yet' : ''}</span></h3>
@@ -317,10 +321,32 @@ function spellPickHtml(app) {
   }
   return html || '<p class="hint">No spells match.</p>';
 }
+// The spell level buttons: each says how many spells are left to choose (a spontaneous caster's spells known from the
+// class table) or how many are chosen (a caster who prepares from a spellbook or the whole list), and "not yet" for a
+// level the character can't cast.
+function levelButtonsHtml(app, onList) {
+  const { cls, table, maxLevel } = listClass(app, app.view);
+  const byId = new Map(app.data.spells.map(s => [s.id, s]));
+  const chosen = app.state.spells.map(id => byId.get(id)?.levels[cls.id]).filter(lv => lv !== undefined);
+  const buttons = [];
+  for (let lv = 0; lv <= 9; lv++) {
+    const total = onList.filter(s => s.levels[cls.id] === lv).length;
+    if (!total) continue;
+    const have = chosen.filter(x => x === lv).length;
+    const known = (table?.rows || []).find(r => r.spellLevel === lv)?.known ?? null;
+    const left = known !== null && lv <= maxLevel ? known - have : null;
+    const need = left === null ? `${have} chosen` : left > 0 ? `${left} to choose` : left < 0 ? `${-left} too many` : 'all chosen';
+    buttons.push(`<button type="button" data-pick-level="${lv}" class="${left > 0 ? 'need' : ''}${lv > maxLevel ? ' later' : ''}">
+      <b>${lv ? LEVEL_NAMES[lv] : 'Level 0'}</b><span class="pick-need${left < 0 ? ' over' : ''}">${lv > maxLevel ? 'not yet' : need}</span><small>${total} spells</small></button>`);
+  }
+  return `<div class="pick-levels">${buttons.join('')}</div>`;
+}
 export async function popSpellPicker(app, keepPlace = false) {
   if (!app.data.spells) await app.loadSpells();
   const { withList, cls } = listClass(app, app.view);
   const onList = app.data.spells.some(s => s.levels[cls.id] !== undefined);
+  // Opened fresh: the level buttons (back from a spell: the level you were in).
+  if (!keepPlace) pick.level = null;
   app.openDetail(onList ? `Add a ${cls.name.toLowerCase()} spell` : 'Spells', `
     ${withList.length > 1 ? `<label class="row">Spell list for <select class="spell-pick-class">${withList.map(c => `<option value="${esc(c.id)}"${c.id === cls.id ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>` : ''}
     <input type="search" class="pick-search" placeholder="Search spells by name" autocomplete="off" aria-label="Search spells" value="${esc(pick.q)}">
@@ -337,6 +363,13 @@ export async function popSpellPicker(app, keepPlace = false) {
   // Back from a spell: the list where you left it.
   dlg.scrollTop = keepPlace ? pick.scroll : 0;
   body.querySelector('.spell-pick-list').addEventListener('click', e => {
+    const lv = e.target.closest('[data-pick-level]');
+    if (lv) {
+      pick.level = lv.dataset.pickLevel === '' ? null : Number(lv.dataset.pickLevel);
+      draw();
+      dlg.scrollTop = 0;
+      return;
+    }
     const b = e.target.closest('[data-spell-pick]');
     if (!b) return;
     pick.scroll = dlg.scrollTop;
