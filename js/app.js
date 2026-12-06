@@ -811,6 +811,24 @@ function initCharacterBar() {
     $('char-folder').title = `Export saves to the folder ${name}. Tap to choose another folder.`;
   };
   if (folderSaveSupported()) savedFolder().then(dir => showFolder(dir && (dir.name || 'your folder')));
+  // Send: the open character's file in the device's share sheet (AirDrop, Messages, Mail; Windows: Nearby sharing,
+  // Mail, Phone Link), to Import on the other device. Without a share sheet it says so and offers Export.
+  $('char-send').addEventListener('click', async () => {
+    const name = exportFileName(characterLabel(state));
+    const file = new File([JSON.stringify(exportData(state), null, 2)], name, { type: 'application/json' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        // Just the file (a message with it would arrive as a separate clip by AirDrop).
+        await navigator.share({ files: [file], title: characterLabel(state) });
+      } catch (err) {
+        if (err?.name !== 'AbortError') alert(`Couldn't send it: ${err?.message || err}`);
+      }
+      return;
+    }
+    openDetail('Send', `<p>This browser has no share sheet. Use <b>Export</b> to save the character's file, then move it
+        to the other device by email, a USB stick or a shared folder (OneDrive, iCloud Drive), and <b>Import</b> it there.</p>`,
+      [{ label: 'Export', primary: true, run: () => $('char-export').click() }]);
+  });
   $('char-export').addEventListener('click', async () => {
     const text = JSON.stringify(exportData(state), null, 2);
     const name = exportFileName(characterLabel(state));

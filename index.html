@@ -29,6 +29,7 @@
       <button type="button" id="char-export">Export</button>
       <button type="button" id="char-folder" class="char-folder" hidden></button>
       <button type="button" id="char-import">Import</button>
+      <button type="button" id="char-send" title="Send this character to another device (AirDrop, Messages, Mail, Nearby Share...)">Send</button>
       <button type="button" id="char-print">Print</button>
       <button type="button" id="char-search">🔍 Search</button>
       <button type="button" id="char-guide">Guide</button>
@@ -489,6 +490,12 @@
               (as its name, .json), replacing the copy there, and says <b>Saved ✓</b>. The 📁 button beside Export shows which folder when you
               point at it, and chooses another. After the browser restarts it asks once to allow saving there again. On the iPad, Export offers
               Save to Files: choose the same folder.</li>
+            <li><b>Sending a character to your other device:</b> <button type="button" data-guide-click="char-send">Send</button>
+              opens the device's share sheet with the open character's file: on the iPad, AirDrop (to an iPhone or a Mac), Messages,
+              Mail or Save to Files; on Windows, Nearby sharing, Mail or Phone Link. On the other device, save the file, open this app
+              and tap <b>Import</b> to choose it (on the iPad you can also drag it from the Files app onto the page). Between an iPad and
+              a Windows laptop, Mail or a shared OneDrive folder works best. Where a browser has no share sheet, Send says so and
+              offers Export instead.</li>
             <li><b>Seeing or clearing the saved data</b> (a browser won't open these from a link: copy one and paste it into the
               address bar):
               Edge <code>edge://settings/content/all</code> <button type="button" data-copy="edge://settings/content/all">Copy</button> ·
