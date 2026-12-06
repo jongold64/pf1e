@@ -26,6 +26,7 @@ import { eidolonStats } from './eidolon.js';
 import { featureHandling, HANDLING } from './feature-coverage.js';
 import { offTableFeatures } from './archetypes.js';
 import { buffById, missChance, effectDr, effectResist, speedWithEffects, QUICK_CONDITIONS } from './effects.js';
+import { buffRounds } from './rounds.js';
 import { raceResistances, raceFlySpeed } from './race-options.js';
 import { sizeBonusText } from './burn.js';
 
@@ -133,7 +134,9 @@ export function renderBuild(app, view, parts) {
   // On now: effects counting, each with a switch-off.
   // (Conditions have their own row, so they aren't listed here too.)
   const isCondition = id => buffById.get(id)?.group === 'condition' && !buffById.get(id)?.levels;
-  const onNow = [...state.buffs.filter(x => x.on !== false && !isCondition(x.id)).map(x => ({ name: buffById.get(x.id)?.name, off: `buff:${x.id}` })).filter(x => x.name),
+  // (An effect counting down shows its rounds left: "Haste · 4 rounds".)
+  const roundsText = x => { const r = buffRounds(x, buffById.get(x.id), data.spells); return Number.isInteger(r) ? ` · ${r} round${r === 1 ? '' : 's'}` : ''; };
+  const onNow = [...state.buffs.filter(x => x.on !== false && !isCondition(x.id)).map(x => ({ name: buffById.get(x.id)?.name && buffById.get(x.id).name + roundsText(x), off: `buff:${x.id}` })).filter(x => x.name),
     ...(view.fromItems || []).map(x => ({ name: x.label })),
     ...(view.gearMagic || []).map(name => ({ name })),
     ...state.customEffects.map((c, i) => ({ name: c.name || 'Custom effect', off: `custom:${i}`, on: c.on && c.value })).filter(x => x.on),
@@ -152,6 +155,14 @@ export function renderBuild(app, view, parts) {
   const condIds = [...QUICK_CONDITIONS, ...[...condOn].filter(id => !QUICK_CONDITIONS.includes(id))];
   const bannerCond = `<div class="b-conds"><span class="b-fx-title">Conditions</span>${condIds.map(id => `<button type="button" class="b-cond${condOn.has(id) ? ' on' : ''}" data-b-cond="${esc(id)}" aria-pressed="${condOn.has(id)}">${esc(buffById.get(id).name)}</button>`).join('')}
     <button type="button" class="b-cond-more" data-b-cond-more>More…</button></div>`;
+  // The fight's round: Next round counts every timed effect down (one that runs out switches off and is named here),
+  // End fight, and Timers to change how many rounds each has left.
+  const ended = app.roundEnded?.() || [];
+  const bannerRound = `<div class="b-round"><b>${state.round ? `Round ${state.round}` : 'Fight'}</b>
+    <button type="button" class="primary" data-b-next-round>${state.round ? 'Next round' : 'Start round 1'}</button>
+    ${state.round ? '<button type="button" data-b-end-fight>End fight</button>' : ''}
+    <button type="button" data-b-timers>Timers</button>
+    ${ended.length && state.round ? `<span class="b-ended">Ended: ${esc(ended.join(', '))}</span>` : ''}</div>`;
 
   // Daily uses: a running total beside each; tapping opens the popup to tick them off.
   const daily = dailyUses(view, { spellTables: parts.spontaneous, bladebound: parts.bladebound, powers: parts.powers });
@@ -466,7 +477,7 @@ export function renderBuild(app, view, parts) {
     : `<button type="button" class="b-portrait" data-b-portrait aria-label="Add a character portrait" title="Add a portrait">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="23" r="12"/><path d="M10 60c2-14 11-21 22-21s20 7 22 21z"/></svg>
       <span>${esc(initials)}</span></button>`;
-  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab">${abilityRows}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerRes}${bannerFx}${bannerCond}</div></div></div>
+  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab">${abilityRows}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerRes}${bannerFx}${bannerCond}${bannerRound}</div></div></div>
     <div class="b-main">
       <div>${left[1]}${left[2]}
         ${features ? card('Class features and choices', featureSummary, tap('features')) : ''}${comps}

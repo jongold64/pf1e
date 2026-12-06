@@ -2632,6 +2632,26 @@ It does a thing. More.` });
     check('something found (cost 0) used up: gold unchanged', usedUpGold(12.5, 0), 12.5);
   }
   {
+    const { durationRounds, nextRound } = await import('./rounds.js');
+    check('haste at CL 5: 5 rounds', durationRounds('1 round/level', 5), 5);
+    check('bless at CL 3: 30 rounds', durationRounds('1 min./level', 3), 30);
+    check('divine favor: 1 minute = 10 rounds', durationRounds('1 minute', 7), 10);
+    check('rage: concentration + 1 round/level', durationRounds('concentration + 1 round/level (D)', 4), 4);
+    check('mage armor (hours): no countdown', durationRounds('1 hour/level (D)', 5), null);
+    check('1d4 rounds: no countdown', durationRounds('1d4 rounds', 5), null);
+    check('permanent: no countdown', durationRounds('permanent', 5), null);
+    const r = nextRound([{ id: 'haste', cl: 5, rounds: 2 }, { id: 'bless', cl: 3, rounds: 1 }, { id: 'mage-armor', cl: 5 }], b => b.rounds ?? null);
+    check('next round: haste 2 -> 1', r.buffs[0].rounds, 1);
+    check('next round: bless runs out and switches off', JSON.stringify(r.buffs[1]), JSON.stringify({ id: 'bless', cl: 3, on: false }));
+    check('next round: no countdown, stays on', JSON.stringify(r.buffs[2]), JSON.stringify({ id: 'mage-armor', cl: 5 }));
+    check('next round: says what ended', JSON.stringify(r.ended), '["bless"]');
+    const { buffRounds } = await import('./rounds.js');
+    const spells = [{ id: 'haste', name: 'Haste', duration: '1 round/level' }];
+    check('haste found by its id: CL 4, 4 rounds', buffRounds({ id: 'haste', cl: 4 }, { id: 'haste', name: 'Haste' }, spells), 4);
+    check('a count already going wins', buffRounds({ id: 'haste', cl: 4, rounds: 2 }, { id: 'haste', name: 'Haste' }, spells), 2);
+    check('a condition has no countdown', buffRounds({ id: 'haste', cl: 4 }, { id: 'haste', name: 'Haste', group: 'condition' }, spells), null);
+  }
+  {
     const { toggleCondition, QUICK_CONDITIONS, ALL_CONDITIONS, buffById: byId } = await import('./effects.js');
     check('shaken on', JSON.stringify(toggleCondition([], 'shaken')), JSON.stringify([{ id: 'shaken', cl: 1 }]));
     check('shaken off again', JSON.stringify(toggleCondition([{ id: 'shaken', cl: 1 }], 'shaken')), '[]');

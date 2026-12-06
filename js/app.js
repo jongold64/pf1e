@@ -14,6 +14,7 @@ import { castingClasses, casterLevelOf, ARCANE } from './multiclass.js';
 import { checkRequirements, castingByTradition } from './prestige.js';
 import { proficiencyTest, weaponWeight, WEAPON_SIZES, setAmmoData, AMMO_MATERIALS, ammoPiecePrice } from './weapons.js';
 import { tickUsed, boxGroups, MAX_BOXES } from './consumables.js';
+import { nextRound, buffRounds } from './rounds.js';
 import { setUntrainedOk,
   SKILLS, SKILL_FEATS, CRAFTS, skillBreakdown, splitSkill, skillInfo, classSkillTest, skillRanksAvailable, skillRanksByLevel, racialSkillBonuses, skillTotal, setCustomSkills } from './skills.js';
 import { armorEffects, speedInArmor, withRacialMaxDex, armorAttackPenalty } from './armor.js';
@@ -218,7 +219,8 @@ const state = {
   portrait: '',      // Character tab: the character's picture, a small square JPEG (data URL); '' for the silhouette
   deity: '',         // data/deities.json id, 'none' for an ideal or philosophy, '' not chosen (any class; a cleric, warpriest or inquisitor needs one)
   alignment: '',     // 'LG', 'NG'... 'CE' (alignment.js), '' not chosen
-  buffs: [],          // active common buffs: [{ id (effects.js BUFFS), cl (caster level) }]
+  buffs: [],          // active common buffs: [{ id (effects.js BUFFS), cl (caster level), rounds? (left, once counting) }]
+  round: 0,           // the fight's round (Character tab's Next round); 0 out of a fight
   customEffects: [],  // typed-in effects: [{ name, target, type, value, on }]
   traitOn: [],        // trait combat bonuses switched on (traits.js traitCombat): ['giant-slayer:0', ...]
   raceFeats: {},      // what a racial bonus feat is for (race-options.js RACE_FEATS): { Adaptability: 'Perception', 'Ancestral Arms': 'longbow' }
@@ -292,6 +294,8 @@ const app = {
     .map(({ rule, path }) => ({ label: `${path.name} ${rule.kind}`, spells: path.spells })),
   showAcDetails: column => showAcDetails(column),
   dailyUses: () => dailyUsesFor(),
+  // The effects that ran out on the last Next round (named on the round bar).
+  roundEnded: () => roundEnded,
   popWealth: () => popWealth(),
   blastPlanFor: name => blastPlanFor(name),
   changeBurn: (how, times) => changeBurn(how, times),
@@ -500,7 +504,10 @@ function load(saved) {
   // Active effects: known buffs once each, caster level 1-20; custom effects with a known target and type.
   const seenBuffs = new Set();
   state.buffs = (Array.isArray(state.buffs) ? state.buffs : []).filter(x => x && buffById.has(x.id) && !seenBuffs.has(x.id) && seenBuffs.add(x.id))
-    .map(x => ({ id: x.id, cl: Math.min(20, Math.max(1, Math.floor(Number(x.cl)) || 1)), ...(x.on === false ? { on: false } : {}) }));
+    .map(x => ({ id: x.id, cl: Math.min(20, Math.max(1, Math.floor(Number(x.cl)) || 1)), ...(x.on === false ? { on: false } : {}),
+                 // Rounds left (Next round counts them down).
+                 ...(Number.isInteger(x.rounds) && x.rounds > 0 && x.rounds < 10000 ? { rounds: x.rounds } : {}) }));
+  state.round = Number.isInteger(state.round) && state.round > 0 ? Math.min(9999, state.round) : 0;
   state.traitOn = (Array.isArray(state.traitOn) ? state.traitOn : []).filter(k => typeof k === 'string');
   state.traitPicks = Object.fromEntries(Object.entries(state.traitPicks && typeof state.traitPicks === 'object' ? state.traitPicks : {})
     .filter(([, v]) => v && typeof v === 'object')
@@ -1156,6 +1163,10 @@ function initBuild() {
     // An item's name (a spell, a potion, armor, a weapon, a feat...) opens its details, as its ? does.
     const nd = nameDetail(e.target);
     if (nd) { nd.click(); return; }
+    // Next round: each timed effect counts down (one that runs out switches off); End fight; Timers to change them.
+    if (e.target.closest('[data-b-next-round]')) { nextRoundNow(); return; }
+    if (e.target.closest('[data-b-end-fight]')) { roundEnded = []; update({ round: 0 }); return; }
+    if (e.target.closest('[data-b-timers]')) { popTimers(); return; }
     // A condition switched on or off with one tap; More… lists them all.
     const cond = e.target.closest('[data-b-cond]');
     if (cond) { update({ buffs: toggleCondition(state.buffs, cond.dataset.bCond) }); return; }
@@ -1650,6 +1661,42 @@ function setCast(cid, lv, i, on) {
   const prep = structuredClone(state.prepared);
   if (prep[cid]?.[lv]?.[i]) prep[cid][lv][i].cast = on;
   update({ prepared: prep });
+}
+
+// Next round: the round goes up one and every effect with rounds left counts down; the ones that run out switch off and
+// are named on the round bar (roundEnded) until the next round. The spell data gives each effect's duration.
+let roundEnded = [];
+async function nextRoundNow() {
+  if (!data.spells) await loadSpells();
+  const r = nextRound(state.buffs, b => buffRounds(b, buffById.get(b.id), data.spells));
+  roundEnded = r.ended.map(id => buffById.get(id)?.name || id);
+  update({ round: (state.round || 0) + 1, buffs: r.buffs });
+}
+// Timers: every effect that's on with its rounds left, − and + to change them (an effect with no countdown can be given
+// one), and Clear to stop counting it.
+async function popTimers() {
+  if (!data.spells) await loadSpells();
+  const on = state.buffs.filter(x => x.on !== false && buffById.has(x.id));
+  const set = (id, rounds) => {
+    update({ buffs: state.buffs.map(x => (x.id !== id ? x : rounds === null ? (({ rounds: _, ...rest }) => rest)(x) : { ...x, rounds })) });
+    popTimers();
+  };
+  openDetail('Effect timers', `<p class="hint">Rounds left on each effect. <b>Next round</b> counts them down; at 0 the effect switches off.
+      A minute is 10 rounds; effects lasting an hour or more don't count down unless you give them rounds here.</p>
+    ${on.length ? `<table class="skill-why timers"><tbody>${on.map(x => {
+      const r = buffRounds(x, buffById.get(x.id), data.spells);
+      return `<tr><td>${esc(buffById.get(x.id).name)}</td><td class="num"><button type="button" data-timer="${esc(x.id)}" data-d="-1" aria-label="One round fewer">−</button>
+        <b>${Number.isInteger(r) ? `${r} round${r === 1 ? '' : 's'}` : 'no countdown'}</b>
+        <button type="button" data-timer="${esc(x.id)}" data-d="1" aria-label="One round more">+</button>
+        ${Number.isInteger(r) ? ` <button type="button" data-timer="${esc(x.id)}" data-d="clear">No countdown</button>` : ''}</td></tr>`;
+    }).join('')}</tbody></table>` : '<p class="muted">No effects are on.</p>'}`);
+  $('detail-body').querySelectorAll('[data-timer]').forEach(b => b.addEventListener('click', () => {
+    const x = state.buffs.find(y => y.id === b.dataset.timer);
+    if (!x) return;
+    if (b.dataset.d === 'clear') { set(x.id, null); return; }
+    const r = buffRounds(x, buffById.get(x.id), data.spells);
+    set(x.id, Math.max(1, (Number.isInteger(r) ? r : 0) + Number(b.dataset.d)));
+  }));
 }
 
 // Every condition in a popup, each a one-tap switch with what it does (its penalties count at once).
@@ -2532,6 +2579,11 @@ function update(changes) {
     const spend = Object.entries(KI_COST).filter(([k]) => changes.combat[k] && !state.combat[k]).reduce((n, [, c]) => n + c, 0);
     const pool = spend && (dailyUsesFor().find(d => d.key === 'ki-pool') || dailyUsesFor().find(d => d.key === 'ki-pool-ninja'));
     if (pool) changes = { ...changes, daily: { ...state.daily, [pool.key]: Math.min(pool.max, (state.daily[pool.key] || 0) + spend) } };
+  }
+  // An effect switched back on (or added again) starts its full duration: any old count is dropped.
+  if (changes.buffs) {
+    const wasOn = new Set(state.buffs.filter(x => x.on !== false).map(x => x.id));
+    changes = { ...changes, buffs: changes.buffs.map(x => (x.on !== false && !wasOn.has(x.id) && x.rounds !== undefined ? (({ rounds, ...rest }) => rest)(x) : x)) };
   }
   // Smite, judgment, challenge, rage, bardic performance... just switched on in Active effects: a use (or round) is taken.
   if (changes.buffs && !changes.daily) {
