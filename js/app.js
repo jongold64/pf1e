@@ -89,6 +89,7 @@ import { initRolls, rollButton, setRollOptions } from './roll-ui.js';
 import { spellContext } from './spell-math.js';
 import { HERO_POINT_USES, heroPointMax, heroPointsAfter, clampHeroPoints, spendHeroPoint } from './hero-points.js';
 import { randomDie, rollDamage } from './dice.js';
+import { HP_LOG_MAX, hpDiff, logHp, takeBackHp, hpLogWords } from './hp-log.js';
 import { weaponSummaries } from './tab-weapons.js';
 import { ALIGNMENTS, ALIGNMENT_NAMES, alignmentProblems } from './alignment.js';
 import { tidyChoices, initiatorClasses, initiatorLevel, maxManeuverLevel, maneuverSlots, disciplinesFor, initiationModifier,
@@ -166,6 +167,7 @@ const state = {
   languages: [],             // languages chosen beyond the race's starting ones (languages.js)
   bladeStrike: false,        // a black blade's black blade strike on (bladebound magus; tab-weapons.js)
   defenseBurn: 0,            // of that burn, the points accepted to raise her elemental defense (burn.js elementalDefense)
+  hpLog: [],                 // recent damage and healing, newest first (hp-log.js): [{ id, kind, amount, note, hp, temps }]
   tempHp: [],                // temporary hit points: [{ id (rules.js TEMP_HP_SOURCES or 'spirit-boost'), name, amount }]
   spiritBoost: 0,            // Spirit Boost (oracle Life revelation): the oracle's level when switched on, 0 when off
   heroPoints: null,          // Action Points house rule: hero points now; null until first counted (then starts at 1)
@@ -357,6 +359,12 @@ function load(saved) {
   state.tempHp = (Array.isArray(state.tempHp) ? state.tempHp : [])
     .filter(t => t && typeof t.id === 'string' && Number.isInteger(t.amount) && t.amount > 0)
     .map(t => ({ id: t.id, name: String(t.name || t.id).slice(0, 60), amount: t.amount })).slice(0, 20);
+  state.hpLog = (Array.isArray(state.hpLog) ? state.hpLog : [])
+    .filter(e => e && typeof e.id === 'string' && Number.isInteger(e.hp) && Array.isArray(e.temps))
+    .map(e => ({ id: e.id, kind: e.kind === 'heal' ? 'heal' : 'damage', amount: Number.isInteger(e.amount) ? e.amount : Math.abs(e.hp),
+      note: String(e.note || '').slice(0, 80), hp: e.hp,
+      temps: e.temps.filter(t => t && typeof t.id === 'string' && Number.isInteger(t.amount)).map(t => ({ id: t.id, name: String(t.name || t.id).slice(0, 60), amount: t.amount })) }))
+    .slice(0, HP_LOG_MAX);
   state.spiritBoost = Number.isInteger(state.spiritBoost) && state.spiritBoost > 0 ? Math.min(20, state.spiritBoost) : 0;
   if (!Number.isInteger(state.heroPoints) || state.heroPoints < 0) state.heroPoints = null;
   state.antihero = state.antihero === true;
@@ -1069,12 +1077,42 @@ function burnNow() {
 }
 // Damage or healing (Character tab banner, Build tab): asks for the amount, then takes it off (temporary hit points
 // first) or adds it (with Spirit Boost, healing past the maximum becomes temporary hit points).
+// Each one goes in the hit point log with what it was (typed in, or left empty).
 async function hpAsk(how) {
   const damage = how === 'damage';
-  const n = await askAmount({ title: damage ? 'Damage' : 'Heal', label: damage ? 'Damage taken' : 'Hit points healed', ok: damage ? 'Take damage' : 'Heal' });
-  if (!n) return;
+  const got = await askAmount({ title: damage ? 'Damage' : 'Heal', label: damage ? 'Damage taken' : 'Hit points healed', ok: damage ? 'Take damage' : 'Heal',
+    note: 'What was it (if you like)' });
+  if (!got?.amount) return;
+  const n = got.amount;
   const r = applyHp({ current: state.hpCurrent, max: view.stats.hp, temps: state.tempHp, amount: damage ? -n : n, spiritBoost: state.spiritBoost });
-  update({ hpCurrent: r.current, tempHp: r.temps });
+  hpChange(r, damage ? 'damage' : 'heal', n, got.note);
+}
+// Sets hit points and temporary hit points to r ({ current, temps }) and logs what moved.
+function hpChange(r, kind, amount, note) {
+  const diff = hpDiff({ current: state.hpCurrent, temps: state.tempHp }, r, view.stats.hp);
+  const entry = { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, kind, amount, note: note || '', ...diff };
+  update({ hpCurrent: r.current, tempHp: r.temps, hpLog: logHp(state.hpLog, entry) });
+}
+// The hit point log: the recent damage and healing, newest first, each with Take back (only that one, leaving the
+// ones after it).
+function popHpLog() {
+  const log = state.hpLog;
+  openDetail('Hit point log', `<p class="hint">Recent damage and healing, newest first. <b>Take back</b> undoes just that one
+      (a hit that missed after all, a heal counted twice) and leaves the others.</p>
+    ${log.length ? `<table class="skill-why hp-log"><tbody>${log.map(e => `<tr><td><b class="${e.hp < 0 || (!e.hp && e.kind === 'damage') ? 'hp-log-dmg' : 'hp-log-heal'}">${esc(hpLogWords(e))}</b>
+      <span class="muted">${e.kind === 'damage' ? `${e.amount} damage` : `healed ${e.amount}`}${e.note ? ` · ${esc(e.note)}` : ''}</span></td>
+      <td class="num"><button type="button" data-hp-back="${esc(e.id)}">Take back</button></td></tr>`).join('')}</tbody></table>
+      <div class="line-controls"><button type="button" data-hp-clear>Clear the log</button></div>`
+      : '<p class="muted">No damage or healing yet.</p>'}`);
+  $('detail-body').querySelectorAll('[data-hp-back]').forEach(b => b.addEventListener('click', () => {
+    const e = state.hpLog.find(x => x.id === b.dataset.hpBack);
+    if (!e) return;
+    const r = takeBackHp({ current: state.hpCurrent, max: view.stats.hp, temps: state.tempHp }, e);
+    undoName = 'taking back ' + hpLogWords(e);
+    update({ hpCurrent: r.current, tempHp: r.temps, hpLog: state.hpLog.filter(x => x !== e) });
+    popHpLog();
+  }));
+  $('detail-body').querySelector('[data-hp-clear]')?.addEventListener('click', () => { update({ hpLog: [] }); popHpLog(); });
 }
 
 // The burn accepted for the elemental defense that still counts (burn removed takes it with it).
@@ -1157,7 +1195,8 @@ function initBuild() {
     if (d) { buildDetail(d.dataset.bDetail, d.dataset.arg); return; }
     const hp = e.target.closest('[data-b-hp]');
     if (hp) {
-      if (hp.dataset.bHp === 'full') { update({ hpCurrent: null }); return; }
+      if (hp.dataset.bHp === 'full') { hpChange({ current: null, temps: state.tempHp }, 'heal', view.stats.hp - (state.hpCurrent ?? view.stats.hp), 'Full'); return; }
+      if (hp.dataset.bHp === 'log') { popHpLog(); return; }
       // Damage and Heal ask for the amount.
       hpAsk(hp.dataset.bHp);
       return;
@@ -1724,7 +1763,9 @@ async function restNow(bedRest) {
     hoursOf: b => { const s = buffSpell(buffById.get(b.id), data.spells); return s ? durationHours(s.duration, b.cl) : null; } });
   roundEnded = [];
   undoName = 'the rest';
-  update({ ...newDayChanges(), hpCurrent: r.hpCurrent, buffs: r.buffs, round: 0 });
+  const entry = { id: `${Date.now().toString(36)}rest`, kind: 'heal', amount: r.healed || 0, note: bedRest ? 'Full day of bed rest' : 'Rest 8 hours',
+    ...hpDiff({ current: state.hpCurrent, temps: state.tempHp }, { current: r.hpCurrent, temps: state.tempHp }, view.stats.hp) };
+  update({ ...newDayChanges(), hpCurrent: r.hpCurrent, buffs: r.buffs, round: 0, hpLog: logHp(state.hpLog, entry) });
   const names = ids => ids.map(id => buffById.get(id)?.name || id).join(', ');
   const ended = r.ended.filter(id => id !== 'fatigued' && id !== 'exhausted');
   openDetail(bedRest ? 'Rested a full day' : 'Rested 8 hours', `<ul class="plain-list">

@@ -8,6 +8,7 @@ import { ABILITIES, formatBab, combatManeuvers, initiative, currentHp, channelEn
 import { moneyNow } from './tab-equipment.js';
 import { formatGp, maxCharges } from './equipment.js';
 import { MAX_BOXES } from './consumables.js';
+import { hpLogWords } from './hp-log.js';
 import { powerByKind } from './custom-items.js';
 const customPowerText = p => powerByKind.get(p.kind)?.text(p) || '';
 import { weaponSummaries } from './tab-weapons.js';
@@ -101,9 +102,12 @@ export function renderBuild(app, view, parts) {
   // shown under the number, staggered when it equals the hit points left and unconscious when it's more.
   const nl = parts.burn?.nonlethal || 0;
   const nlNote = nl ? `<span class="muted b-hp-nl">${nl} nonlethal (burn)${nl > hp ? ' · unconscious' : nl === hp ? ' · staggered' : ''}</span>` : '';
+  // The last damage or healing (the hit point log), under the number: tap Log for the rest and to take one back.
+  const last = state.hpLog?.[0];
+  const lastHp = last ? `<span class="muted b-hp-last">Last: ${esc(hpLogWords(last))}${last.note ? ` (${esc(last.note)})` : ''}</span>` : '';
   const hpBox = `<div class="b-hp b-hp-big${hpState}"><span>HP</span><b>${hp}</b><span class="muted">/ ${stats.hp}${temp ? ` +${temp} temp` : ''}</span>${nlNote}
           <button type="button" class="b-hp-damage" data-b-hp="damage">Damage</button><button type="button" class="b-hp-heal" data-b-hp="heal">Heal</button>
-          <button type="button" data-b-hp="full">Full</button>${plus('result', 'hp', 'hit points')}</div>`;
+          <button type="button" data-b-hp="full">Full</button>${state.hpLog?.length ? '<button type="button" data-b-hp="log">Log</button>' : ''}${plus('result', 'hp', 'hit points')}${lastHp}</div>`;
   // Languages under the numbers: tap to choose them (app.js popLanguages); how many are still to choose, or too many.
   const L = view.languages;
   const toChoose = L ? L.slots - L.picks.length : 0;

@@ -2674,6 +2674,22 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { hpDiff, logHp, takeBackHp, hpLogWords, HP_LOG_MAX } = await import('./hp-log.js');
+    const { applyHp: ah } = await import('./rules.js');
+    const before = { current: 20, temps: [{ id: 'aid', name: 'Aid', amount: 5 }] };
+    const after = ah({ current: 20, max: 30, temps: before.temps, amount: -8 });
+    const hit = { id: 'a', kind: 'damage', amount: 8, note: 'orc', ...hpDiff(before, after, 30) };
+    check('HP log: 8 damage through 5 Aid is −3 hit points, −5 temporary', hpLogWords(hit), '−3 hit points, −5 temporary');
+    check('HP log: taking back the hit gives back 3 and the Aid', JSON.stringify(takeBackHp({ ...after, max: 30 }, hit)), JSON.stringify(before));
+    const heal = { id: 'b', kind: 'heal', amount: 40, note: '', ...hpDiff({ current: 17, temps: [] }, { current: null, temps: [] }, 30) };
+    check('HP log: healing 40 from 17 of 30 is +13', heal.hp, 13);
+    check('HP log: taking the heal back leaves 17', takeBackHp({ current: null, max: 30, temps: [] }, heal).current, 17);
+    check('HP log: taking back damage never goes past the maximum', takeBackHp({ current: null, max: 30, temps: [] }, { hp: -8, temps: [] }).current, null);
+    check('HP log: a change that moved nothing is not kept', logHp([], { hp: 0, temps: [] }).length, 0);
+    const full = logHp(Array.from({ length: HP_LOG_MAX }, (_, i) => ({ id: i })), { id: 'new', hp: 1, temps: [] });
+    check('HP log: keeps the newest ' + HP_LOG_MAX, `${full.slice(0, 2).map(e => e.id)} ${full.length}`, `new,0 ${HP_LOG_MAX}`);
+  }
+  {
     const { rest, durationHours } = await import('./rest.js');
     check('duration: 1 hour/level at 5 is 5 hours', durationHours('1 hour/level', 5), 5);
     check('duration: 10 min./level at 6 is 1 hour', durationHours('10 min./level', 6), 1);

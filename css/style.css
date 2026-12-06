@@ -1095,6 +1095,10 @@ button.skill-details.q-details.on, button.skill-details.q-details[aria-expanded=
 .b-banner .b-hp-low > b { color: #b06a00; }
 .b-banner .b-hp-down > b { color: #b3261e; }
 .b-banner .b-hp-big > .b-hp-nl { order: 10; flex-basis: 100%; font-size: .95rem; color: #b06a00; }
+.b-banner .b-hp-big > .b-hp-last { order: 11; flex-basis: 100%; font-size: .9rem; }
+.hp-log td span { display: block; }
+.hp-log-dmg { color: var(--bad, #b3261e); }
+.hp-log-heal { color: var(--good, #2e7d32); }
 /* HP and initiative side by side in matching boxes (a little smaller so both fit on one line). */
 .b-banner .b-vitals { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; flex-basis: 100%; }
 .b-banner .b-hp-big { gap: 6px; padding: 4px 8px; }

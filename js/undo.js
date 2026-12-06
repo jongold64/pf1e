@@ -6,7 +6,7 @@
 export const UNDO_MAX = 30;
 
 const WORDS = {
-  hpCurrent: 'hit points', tempHp: 'temporary hit points', daily: 'daily uses', buffs: 'effects', round: 'round',
+  hpCurrent: 'hit points', hpLog: 'hit points', tempHp: 'temporary hit points', daily: 'daily uses', buffs: 'effects', round: 'round',
   prepared: 'prepared spells', craftedItems: 'potions, scrolls and wands', inventory: 'equipment', magicItems: 'magic items',
   weapons: 'weapons', combat: 'combat switches', heroPoints: 'hero points', gold: 'gold', xp: 'XP', notes: 'notes',
   name: 'name', spells: 'spells', feats: 'feats', skills: 'skill ranks', traits: 'traits', classLevels: 'classes',
