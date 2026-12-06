@@ -2667,6 +2667,24 @@ It does a thing. More.` });
     check('45 arrows in quivers of 20', JSON.stringify(boxGroups(45, 20)), '[20,20,5]');
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
+  {
+    const { itemDailyUses, ownedItemUses } = await import('./item-uses.js');
+    const uses = d => itemDailyUses({ description: d }, ['dimension door', 'haste', 'heroism', 'geas']).map(u => `${u.max} ${u.unit}${u.label ? ` ${u.label}` : ''}`).join('; ');
+    check('cape: dimension door once per day', uses('On command, this cape allows the wearer to use the magic of the dimension door spell once per day.'), '1 uses Dimension Door');
+    check('three times per day / 3/day', uses('Three times per day, the wearer can do it. It works 3/day.'), '3 uses; 3 uses');
+    check('boots of speed: up to 10 rounds each day, as haste', uses('The wearer can act as though affected by a haste spell for up to 10 rounds each day.'), '10 rounds Haste');
+    check('charges renewed each day', uses('The ring has 5 charges, renewed each day.'), '5 charges');
+    check('charges that don’t come back are not daily', uses('The ring has 50 charges. It can’t be recharged.'), '');
+    check('two powers, two spells', uses('Once per day, the wearer can impose a geas. Three times per day, it grants the benefits of heroism to all.'), '1 uses Geas; 3 uses Heroism');
+    check('a shield is not the shield spell', itemDailyUses({ description: 'Three times per day, the wearer of a shield with this ability can do it.' }, ['shield'])[0].label, '');
+    check('1d4 times per day is not a number to tick', uses('It works 1d4 times per day.'), '');
+    check('one sentence giving the limit twice counts once', uses('Once per day (no more than once per day), it glows.'), '1 uses');
+    const owned = ownedItemUses([{ id: 'praenomen', name: 'Praenomen', item: { description: 'Once per day, impose a geas. Three times per day, the benefits of heroism.' }, qty: 1 },
+      { id: 'deflecting', name: 'Deflecting', item: { description: 'Three times per day, plates orbit.' }, where: 'shield' }], ['geas', 'heroism']);
+    check('owned items: named for their spells, keys from the item', owned.map(u => `${u.key}|${u.name}|${u.max}|${u.item}`).join('; '),
+      'item-praenomen-0|Praenomen: Geas|1|true; item-praenomen-1|Praenomen: Heroism|3|true; item-deflecting-shield-0|Deflecting (on your shield)|3|false');
+    check('two of an item: twice the uses', ownedItemUses([{ id: 'x', name: 'X', item: { description: 'Once per day, it glows.' }, qty: 2 }])[0].max, 2);
+  }
 }
 // Custom weapons.
 {

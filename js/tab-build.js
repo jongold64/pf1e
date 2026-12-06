@@ -6,7 +6,8 @@ import { $, esc, signed, paragraphs } from './dom.js';
 import { rollButton } from './roll-ui.js';
 import { ABILITIES, formatBab, combatManeuvers, initiative, currentHp, channelEnergy, layOnHands, smite, SIZE_AC, xpProgress, spellsPerDay } from './rules.js';
 import { moneyNow } from './tab-equipment.js';
-import { formatGp } from './equipment.js';
+import { formatGp, maxCharges } from './equipment.js';
+import { MAX_BOXES } from './consumables.js';
 import { powerByKind } from './custom-items.js';
 const customPowerText = p => powerByKind.get(p.kind)?.text(p) || '';
 import { weaponSummaries } from './tab-weapons.js';
@@ -165,7 +166,7 @@ export function renderBuild(app, view, parts) {
     ${ended.length && state.round ? `<span class="b-ended">Ended: ${esc(ended.join(', '))}</span>` : ''}</div>`;
 
   // Daily uses: a running total beside each; tapping opens the popup to tick them off.
-  const daily = dailyUses(view, { spellTables: parts.spontaneous, bladebound: parts.bladebound, powers: parts.powers });
+  const daily = dailyUses(view, { spellTables: parts.spontaneous, bladebound: parts.bladebound, powers: parts.powers, items: parts.itemUses });
   // An ability's uses: a box to tick for each one (up to 12), or for a bigger pool its uses left and a Use button (one
   // use, round or point spent). The count opens Daily uses to change it.
   const useDaily = name => {
@@ -233,7 +234,7 @@ export function renderBuild(app, view, parts) {
   // Every other ability with daily uses (rage, bardic performance, ki, domain and school powers...): uses left and Use.
   const shown = new Set([...channelEnergy(stats, view.haveFeats).map(channelName), ...layOnHands(stats).map(l => l.name), ...smite(stats).map(s => s.name),
     ...(parts.powerAttacks || []).map(p => p.name)]);
-  const abilities = daily.filter(d => d.unit !== 'spells' && !shown.has(d.name))
+  const abilities = daily.filter(d => d.unit !== 'spells' && !d.item && !shown.has(d.name))
     .map(d => `<div class="b-feat b-action"><span>${esc(d.name)}${d.note ? ` <small class="muted">${esc(d.note)}</small>` : ''}</span>${useDaily(d.name)}${plus('daily', d.key, d.name)}</div>`).join('')
     // Class numbers to know in play (slow fall, wholeness of body...), with the feature's text in its ?.
     + (view.classNumbers || []).map(c => `<div class="b-feat b-action"><span>${esc(c.name)} <small class="muted">${esc(c.text)}</small></span>${plus('feature', `monk|${c.name}`, c.name)}</div>`).join('');
@@ -375,7 +376,25 @@ export function renderBuild(app, view, parts) {
   const list = (title, rows) => (rows.length ? `<h4 class="b-sub">${title}</h4><div class="b-feats">${rows.join('')}</div>` : '');
   const fromClass = parts.classGear.map((g, i) => gearRow(g.name, g.note, 'classgear', String(i)));
   // Magic items: worn or not (tick), what each gives, its sometimes-bonuses and Details, as in Active effects.
-  const magic = [...ownedSources(state, data).filter(src => src.ref.startsWith('m:')).map(src => itemRowHtml(src)),
+  // Under each: a box for each of its uses a day (item-uses.js; New day clears them) and for each charge it has that
+  // doesn't come back (a staff's, a ring of the ram's: ticked as they're spent, unticked to put one back).
+  const itemUsesHtml = src => {
+    const e = src.entry;
+    const pre = `item-${e.id}${e.option ? `-${e.option}` : ''}-`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const uses = daily.filter(d => d.item && d.key.startsWith(pre) && /^\d+$/.test(d.key.slice(pre.length)));
+    const unit = d => (d.unit === 'uses' ? '/day' : ` ${d.unit} a day`);
+    const lines = uses.map(d => `<div class="item-use"><small class="muted">${d.max}${unit(d)}${d.power ? ` · ${esc(d.power)}` : ''}</small>${useDaily(d.name)}</div>`);
+    const max = maxCharges(src.item);
+    if (max) {
+      const left = Math.min(max, e.charges ?? max);
+      const i = src.ref.slice(2);
+      lines.push(`<div class="item-use"><small class="muted">Charges</small>${max <= MAX_BOXES
+        ? `<span class="b-use-left b-ticks-line">${Array.from({ length: max }, (_, n) => `<input type="checkbox" data-b-item-charge="${i}" data-n="${n + 1}"${n < max - left ? ' checked' : ''} aria-label="Charge ${n + 1}">`).join('')}<span class="item-left"><b>${left}</b>/${max} left</span></span>`
+        : `<span class="b-use-left"><b>${left}</b>/${max} left</span>`}</div>`);
+    }
+    return lines.join('');
+  };
+  const magic = [...ownedSources(state, data).filter(src => src.ref.startsWith('m:')).map(src => itemRowHtml(src, { extra: itemUsesHtml(src) })),
     // Custom magic items (Magic Items tab, Custom): name, what they do, worn or not.
     ...(state.customItems || []).map(it => `<li><span>${esc(it.name)}${it.qty > 1 ? ` ×${it.qty}` : ''} <small class="muted">${esc(it.slot)} · custom${it.off ? ' · not worn' : ''}
       · ${esc((it.powers || []).map(p => customPowerText(p)).filter(Boolean).join('; '))}</small></span></li>`)];
@@ -625,7 +644,7 @@ function renderCompanions(app, view) {
 // The daily uses popup: each ability with a box per use (or −/+ for long lists), and New day.
 export function popDailyUses(app, view, parts, focus = '') {
   const { state } = app;
-  const list = dailyUses(view, { spellTables: parts.spontaneous, bladebound: parts.bladebound, powers: parts.powers });
+  const list = dailyUses(view, { spellTables: parts.spontaneous, bladebound: parts.bladebound, powers: parts.powers, items: parts.itemUses });
   const rows = list.map(d => {
     const used = Math.min(d.max, state.daily[d.key] || 0);
     const control = d.max <= 12

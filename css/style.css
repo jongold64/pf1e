@@ -1487,3 +1487,7 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 .b-feat:has(> .b-plus, > .b-use .b-plus) > span:first-child, .b-item-list li:has(.b-plus) > span:first-child,
 .b-table tr:has(.b-plus) > td:first-child { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--muted); }
 .feat-chosen-line .feat-name { font-weight: 700; }
+/* A magic item's uses a day and charges (Character tab, Gear): a line each under the item. */
+.item-use { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 4px 0 0 30px; }
+.item-use .b-use-left { margin-left: 0; white-space: normal; }
+.item-left { white-space: nowrap; }

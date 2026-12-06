@@ -28,8 +28,9 @@ export const EXTRA_POOL_FEATS = {
 // how: how the total is worked out; cls + feature: the class feature whose rules text explains it (or text, for a chosen
 // power). view: computeView's result (counts, stats, haveFeats, casting); extra: { spellTables: [{ cls, table }] for
 // spontaneous casters, bladebound: bool }.
+// items: magic items' uses a day ({ key, name, max, unit, note, text, item }: item-uses.js ownedItemUses).
 // powers: chosen powers with a daily limit (school, domain, bloodline, order... powers: see powerUses), { name, max, unit, text }.
-export function dailyUses(view, { spellTables = [], bladebound = false, powers = [] } = {}) {
+export function dailyUses(view, { spellTables = [], bladebound = false, powers = [], items = [] } = {}) {
   const { counts, stats } = view;
   const mod = stats.mod;
   const out = [];
@@ -159,6 +160,9 @@ export function dailyUses(view, { spellTables = [], bladebound = false, powers =
   }
   // Chosen powers (school, domain, bloodline...).
   for (const p of powers) if (!out.some(x => x.key === key(p.name))) add(p.name, p.max, p.unit || 'uses', p.note || '', { how: p.how || '', text: p.text || '' });
+  // Magic items' uses a day (item-uses.js ownedItemUses): item marks one shown on its own row in Gear (an ability on
+  // armor or a weapon shows with the other abilities).
+  for (const it of items) add(it.name, it.max, it.unit, it.note, { key: it.key, item: it.item, power: it.power, how: 'from the item’s description', text: it.text });
   // Feats that add to a pool ("Your ki pool increases by 2"), each time taken.
   for (const [feat, [test, n]] of Object.entries(EXTRA_POOL_FEATS)) {
     const times = (view.haveFeats || []).filter(f => f === feat).length;

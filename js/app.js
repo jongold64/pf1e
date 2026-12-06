@@ -25,7 +25,7 @@ import { initSpellList, renderSpellList, showSpell } from './tab-spells.js';
 import { initItemsTab, renderItemsTab, renderMyItems, showItem } from './tab-items.js';
 import { renderCrafting } from './tab-crafting.js';
 import { initEquipmentTab, renderEquipmentTab, renderEquipment, showGear, gearDetails, moneyNow, goldNow } from './tab-equipment.js';
-import { equipmentTotals, magicItemTotals, sizeWeightFactor, formatGp, WEALTH_BY_LEVEL, startingGold, tidyNoCharge, tidyAdjustments, usedUpGold, gearPaid } from './equipment.js';
+import { equipmentTotals, magicItemTotals, sizeWeightFactor, formatGp, WEALTH_BY_LEVEL, startingGold, tidyNoCharge, tidyAdjustments, usedUpGold, gearPaid, maxCharges } from './equipment.js';
 import { initWeaponsTab, renderWeaponsTab, renderMyWeapons, showWeapon } from './tab-weapons.js';
 import { popBlast, initBlast } from './tab-blast.js';
 import { askAmount } from './amount-prompt.js';
@@ -58,7 +58,8 @@ import { popWeaponPart, showAttackDetails, showCombatSwitch, popKiWeapons, popBo
 import { popSpell, preparers, slotCount, spellsLeftToChoose, spellDetails } from './tab-spells.js';
 import { tabsToDo } from './tab-todo.js';
 import { popBuff, popOnNow } from './tab-effects.js';
-import { popSource, itemRowChange, itemRowClick } from './item-rows.js';
+import { popSource, itemRowChange, itemRowClick, ownedSources } from './item-rows.js';
+import { ownedItemUses } from './item-uses.js';
 import { DEITY_CLASSES, NO_DEITY, deityDomainWhy, favoredWeaponIds, blessingWhy, blessingUses } from './deities.js';
 import { archetypeChoices, archetypeChoiceEffects, kensaiEffects, diminishedSpellcasting, blackBlade, choiceSources } from './archetype-choices.js';
 import { buffById, BONUS_TYPES, TARGETS, SKILL_TARGET_NAMES, effectTotals, shiftSize, activeBonuses, countedBonuses, setEffectMods, missChance, effectSpends, speedWithEffects, toggleCondition, ALL_CONDITIONS } from './effects.js';
@@ -1126,7 +1127,7 @@ function buildParts() {
   // only the spells that still fit, as on the Spells tab.
   const slotsAt = (cid, lv) => { const p = preps.find(x => x.cls.id === cid); const r = p?.table.rows.find(x => x.spellLevel === lv); return r ? slotCount(p.cls, r) : 0; };
   return {
-    name: characterLabel(state), skills, spontaneous, powers: dailyPowers(), classGear: classGearNotes(),
+    name: characterLabel(state), skills, spontaneous, powers: dailyPowers(), itemUses: itemUsesNow(), classGear: classGearNotes(),
     bladebound: (state.archetypes.magus || []).includes('magus-bladebound'),
     castingAbility: cid => CASTING_ABILITY[cid],
     prepared: cid => (!prepIds.has(cid) ? null : Object.entries(state.prepared[cid] || {}).map(([lv, slots]) => ({ lv: Number(lv), slots: slots.slice(0, slotsAt(cid, Number(lv))) }))
@@ -1212,6 +1213,14 @@ function initBuild() {
     const t = e.target;
     // A daily use's tick box (Actions: channel energy, ki, a day's spells...): ticking the nth marks n used.
     if (t.dataset.bTickLine !== undefined) { tickDaily(t); return; }
+    // A charge box on a magic item (a staff, a ring of the ram): ticking the nth marks n spent; unticking puts it back.
+    if (t.dataset.bItemCharge !== undefined) {
+      const i = Number(t.dataset.bItemCharge);
+      const max = maxCharges(data.itemsById?.get(state.magicItems[i]?.id));
+      const n = Number(t.dataset.n);
+      if (max) update({ magicItems: state.magicItems.map((x, j) => (j === i ? { ...x, charges: Math.max(0, max - (t.checked ? n : n - 1)) } : x)) });
+      return;
+    }
     // (The shield's switch reads "in hand": ticked means not put away.)
     if (t.dataset.bCombat) update({ combat: setCombatSwitch(state.combat, t.dataset.bCombat, switchValue(t)) });
     // A magic item worn or not, or one of its sometimes-bonuses (item-rows.js).
@@ -1327,7 +1336,7 @@ function initBuild() {
     dailyPop(k);
   });
 }
-const dailyUsesFor = () => dailyUses(view, { spellTables: buildParts().spontaneous, bladebound: (state.archetypes.magus || []).includes('magus-bladebound'), powers: dailyPowers() });
+const dailyUsesFor = () => dailyUses(view, { spellTables: buildParts().spontaneous, bladebound: (state.archetypes.magus || []).includes('magus-bladebound'), powers: dailyPowers(), items: itemUsesNow() });
 
 // One use (round, point) of a daily ability spent, up to its total.
 // Burn: + accepts a point, − takes one off (a mistake), rest clears it all (a full night's rest).
@@ -1369,6 +1378,19 @@ function spendDaily(key) {
 
 // Chosen powers with a daily limit, for Daily uses: the powers of each class's school, bloodline, order, spirit... and
 // domains that its level has reached, their uses read from their text (daily.js powerUses); a wizard's bonded object.
+// The owned magic items' uses a day (and the abilities on the armor, shield and weapons), named for their spells once
+// the spell list has loaded (it's fetched the first time an item has one).
+let spellNamesLower = null;
+function itemUsesNow() {
+  if (!data.itemsById) return [];
+  if (data.spells && !spellNamesLower) spellNamesLower = data.spells.map(s => s.name.toLowerCase());
+  const owned = ownedSources(state, data).map(({ entry: e, item, where }) => ({ id: `${e.id}${e.option ? `-${e.option}` : ''}`,
+    name: e.option ? `${item.name} (${e.option})` : item.name, item, qty: where ? 1 : e.qty || 1, where: where || '' }));
+  const uses = ownedItemUses(owned, spellNamesLower || []);
+  if (uses.length && !data.spells) loadSpells().then(() => render());
+  return uses;
+}
+
 function dailyPowers() {
   const out = [];
   for (const { cls, level } of view.counts) {

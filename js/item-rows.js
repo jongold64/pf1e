@@ -47,8 +47,9 @@ const setOn = (key, on) => x => {
 };
 
 // One item's row: its worn box (magic items), name, what it gives, Details, a choice, and a box for each sometimes-bonus.
-// compact: without the name and worn box (the Magic Items tab's line already has them).
-export function itemRowHtml(src, { compact = false } = {}) {
+// compact: without the name and worn box (the Magic Items tab's line already has them). extra: more under it (the
+// Character tab's boxes for its uses a day and charges).
+export function itemRowHtml(src, { compact = false, extra = '' } = {}) {
   const { ref, entry: e, item } = src;
   const name = src.where ? `${entryName(item, e)} (on your ${src.where})` : entryName(item, e);
   const effects = itemEffects(item, e.option);
@@ -69,7 +70,7 @@ export function itemRowHtml(src, { compact = false } = {}) {
     ${pick ? `<label class="cl-input">which <select data-src-pick="${ref}">${pick.choices.map(id => `<option value="${esc(id)}"${id === rowBuff(pick, e) ? ' selected' : ''}>${esc(buffById.get(id).name)}</option>`).join('')}</select></label>` : ''}
     ${sometimes.map(r => { const buff = buffById.get(rowBuff(r, e)); return `<label class="check-row small mi-when"><input type="checkbox" data-src-on="${ref}" data-key="${esc(r.key)}"${rowOn(r, e) ? ' checked' : ''}${e.off ? ' disabled' : ''}>
       <span>${esc(buff.group === 'item' ? 'Its bonus' : buff.name)} <small class="muted">${esc(r.when)}: ${esc(buffSummary(buff, itemAmount(buff, item, e.option)))}</small></span></label>`; }).join('')}
-    ${!e.off && notes.length ? `<div class="hint">Not counted: ${esc(notes.join('; '))}</div>` : ''}</li>`;
+    ${!e.off && notes.length ? `<div class="hint">Not counted: ${esc(notes.join('; '))}</div>` : ''}${extra}</li>`;
 }
 
 // What an item gives, as a table: each effect, its bonuses, and (for one you own) whether it counts now. For an item you
