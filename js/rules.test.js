@@ -2632,6 +2632,14 @@ It does a thing. More.` });
     check('something found (cost 0) used up: gold unchanged', usedUpGold(12.5, 0), 12.5);
   }
   {
+    const { toggleCondition, QUICK_CONDITIONS, ALL_CONDITIONS, buffById: byId } = await import('./effects.js');
+    check('shaken on', JSON.stringify(toggleCondition([], 'shaken')), JSON.stringify([{ id: 'shaken', cl: 1 }]));
+    check('shaken off again', JSON.stringify(toggleCondition([{ id: 'shaken', cl: 1 }], 'shaken')), '[]');
+    check('a switched-off condition comes back on', JSON.stringify(toggleCondition([{ id: 'prone', cl: 1, on: false }], 'prone')), JSON.stringify([{ id: 'prone', cl: 1 }]));
+    check('every quick condition is a known effect', QUICK_CONDITIONS.every(id => byId.has(id)), true);
+    check('negative levels stay in Add effects', ALL_CONDITIONS.includes('energy-drained'), false);
+  }
+  {
     const { tickUsed, boxGroups } = await import('./consumables.js');
     check('4 potions, tick box 1: 3 left, 1 used', JSON.stringify(tickUsed(4, 0, 1, true)), JSON.stringify({ left: 3, used: 1, delta: 1 }));
     check('3 left 1 used, untick box 1: back to 4', JSON.stringify(tickUsed(3, 1, 1, false)), JSON.stringify({ left: 4, used: 0, delta: -1 }));

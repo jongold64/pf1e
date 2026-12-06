@@ -60,7 +60,7 @@ import { popBuff, popOnNow } from './tab-effects.js';
 import { popSource, itemRowChange, itemRowClick } from './item-rows.js';
 import { DEITY_CLASSES, NO_DEITY, deityDomainWhy, favoredWeaponIds, blessingWhy, blessingUses } from './deities.js';
 import { archetypeChoices, archetypeChoiceEffects, kensaiEffects, diminishedSpellcasting, blackBlade, choiceSources } from './archetype-choices.js';
-import { buffById, BONUS_TYPES, TARGETS, SKILL_TARGET_NAMES, effectTotals, shiftSize, activeBonuses, countedBonuses, setEffectMods, missChance, effectSpends, speedWithEffects } from './effects.js';
+import { buffById, BONUS_TYPES, TARGETS, SKILL_TARGET_NAMES, effectTotals, shiftSize, activeBonuses, countedBonuses, setEffectMods, missChance, effectSpends, speedWithEffects, toggleCondition, ALL_CONDITIONS } from './effects.js';
 import { FLAWS, flawById, flawEffects } from './flaws.js';
 import { talentSlots, talentOptions, ruleOf, pluralOf, archetypeEffects, featTalentSlots, withBasicTalent, invocationTalents } from './talents.js';
 import { initEffects } from './tab-effects.js';
@@ -1156,6 +1156,10 @@ function initBuild() {
     // An item's name (a spell, a potion, armor, a weapon, a feat...) opens its details, as its ? does.
     const nd = nameDetail(e.target);
     if (nd) { nd.click(); return; }
+    // A condition switched on or off with one tap; More… lists them all.
+    const cond = e.target.closest('[data-b-cond]');
+    if (cond) { update({ buffs: toggleCondition(state.buffs, cond.dataset.bCond) }); return; }
+    if (e.target.closest('[data-b-cond-more]')) { popConditions(); return; }
     // The portrait (a placeholder for now).
     if (e.target.closest('[data-b-portrait]')) { popPortrait(); return; }
     // A tap anywhere else in the On now card opens it larger (popOnNow).
@@ -1646,6 +1650,17 @@ function setCast(cid, lv, i, on) {
   const prep = structuredClone(state.prepared);
   if (prep[cid]?.[lv]?.[i]) prep[cid][lv][i].cast = on;
   update({ prepared: prep });
+}
+
+// Every condition in a popup, each a one-tap switch with what it does (its penalties count at once).
+function popConditions() {
+  const on = new Set(state.buffs.filter(x => x.on !== false).map(x => x.id));
+  const what = c => [...c.bonuses(1).map(x => `${x.value > 0 ? '+' : '−'}${Math.abs(x.value)} ${new Map(TARGETS).get(x.target) || x.target}`),
+    (c.flags || []).includes('noDexAc') ? 'no Dex bonus to AC' : '', (c.flags || []).includes('halfSpeed') ? 'half speed' : '', c.note || ''].filter(Boolean).join('; ');
+  openDetail('Conditions', `<p class="hint">Tap a condition to switch it on or off; its penalties count on every number at once.</p>
+    <div class="cond-pop">${ALL_CONDITIONS.map(id => buffById.get(id)).map(c => `<button type="button" class="cond-row${on.has(c.id) ? ' on' : ''}" data-cond-pop="${esc(c.id)}" aria-pressed="${on.has(c.id)}">
+      <b>${on.has(c.id) ? '✓ ' : ''}${esc(c.name)}</b><small>${esc(what(c))}</small></button>`).join('')}</div>`);
+  $('detail-body').querySelectorAll('[data-cond-pop]').forEach(b => b.addEventListener('click', () => { update({ buffs: toggleCondition(state.buffs, b.dataset.condPop) }); popConditions(); }));
 }
 
 function buildDetail(kind, arg) {

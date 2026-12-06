@@ -25,7 +25,7 @@ import { familiarStats } from './familiar.js';
 import { eidolonStats } from './eidolon.js';
 import { featureHandling, HANDLING } from './feature-coverage.js';
 import { offTableFeatures } from './archetypes.js';
-import { buffById, missChance, effectDr, effectResist, speedWithEffects } from './effects.js';
+import { buffById, missChance, effectDr, effectResist, speedWithEffects, QUICK_CONDITIONS } from './effects.js';
 import { raceResistances, raceFlySpeed } from './race-options.js';
 import { sizeBonusText } from './burn.js';
 
@@ -131,7 +131,9 @@ export function renderBuild(app, view, parts) {
   const bannerRes = resLine.length ? `<p class="b-res" data-big="abilities"><b>Resistances</b> ${esc(resLine.join(' · '))}</p>` : '';
 
   // On now: effects counting, each with a switch-off.
-  const onNow = [...state.buffs.filter(x => x.on !== false).map(x => ({ name: buffById.get(x.id)?.name, off: `buff:${x.id}` })).filter(x => x.name),
+  // (Conditions have their own row, so they aren't listed here too.)
+  const isCondition = id => buffById.get(id)?.group === 'condition' && !buffById.get(id)?.levels;
+  const onNow = [...state.buffs.filter(x => x.on !== false && !isCondition(x.id)).map(x => ({ name: buffById.get(x.id)?.name, off: `buff:${x.id}` })).filter(x => x.name),
     ...(view.fromItems || []).map(x => ({ name: x.label })),
     ...(view.gearMagic || []).map(name => ({ name })),
     ...state.customEffects.map((c, i) => ({ name: c.name || 'Custom effect', off: `custom:${i}`, on: c.on && c.value })).filter(x => x.on),
@@ -144,6 +146,12 @@ export function renderBuild(app, view, parts) {
   const bannerFx = `<div class="b-banner-fx b-onnow"><span class="b-fx-title">Active effects</span>${onNow.length
       ? `<ul class="b-chips">${onNow.map(x => `<li>${esc(x.name)}${x.off ? `<button type="button" class="link" data-b-off="${esc(x.off)}" aria-label="Switch off ${esc(x.name)}">×</button>` : ''}</li>`).join('')}</ul>`
       : '<span class="muted">nothing on</span>'}<button type="button" class="b-addfx">+ Add effects</button></div>`;
+  // Conditions: one tap switches each on or off (its penalties count at once); the common ones here, the rest (and any
+  // of them that's on) behind More.
+  const condOn = new Set(state.buffs.filter(x => x.on !== false && isCondition(x.id)).map(x => x.id));
+  const condIds = [...QUICK_CONDITIONS, ...[...condOn].filter(id => !QUICK_CONDITIONS.includes(id))];
+  const bannerCond = `<div class="b-conds"><span class="b-fx-title">Conditions</span>${condIds.map(id => `<button type="button" class="b-cond${condOn.has(id) ? ' on' : ''}" data-b-cond="${esc(id)}" aria-pressed="${condOn.has(id)}">${esc(buffById.get(id).name)}</button>`).join('')}
+    <button type="button" class="b-cond-more" data-b-cond-more>More…</button></div>`;
 
   // Daily uses: a running total beside each; tapping opens the popup to tick them off.
   const daily = dailyUses(view, { spellTables: parts.spontaneous, bladebound: parts.bladebound, powers: parts.powers });
@@ -458,7 +466,7 @@ export function renderBuild(app, view, parts) {
     : `<button type="button" class="b-portrait" data-b-portrait aria-label="Add a character portrait" title="Add a portrait">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="23" r="12"/><path d="M10 60c2-14 11-21 22-21s20 7 22 21z"/></svg>
       <span>${esc(initials)}</span></button>`;
-  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab">${abilityRows}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerRes}${bannerFx}</div></div></div>
+  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab">${abilityRows}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerRes}${bannerFx}${bannerCond}</div></div></div>
     <div class="b-main">
       <div>${left[1]}${left[2]}
         ${features ? card('Class features and choices', featureSummary, tap('features')) : ''}${comps}

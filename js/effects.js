@@ -212,6 +212,18 @@ for (const id of ['barbarian-rage', 'unchained-rage', 'inspired-rage', 'inspire-
 export const buffAmount = (buff, cl) => (buff.levels ? (buff.levels.includes(cl) ? cl : buff.levels[0]) : cl);
 export const buffById = new Map(BUFFS.map(x => [x.id, x]));
 
+// Conditions for the Character tab's one-tap row: the common ones first (shown on the banner), then the rest (behind
+// More), A to Z. Conditions with an amount (negative levels) are left to Add effects.
+export const QUICK_CONDITIONS = ['shaken', 'sickened', 'fatigued', 'frightened', 'dazzled', 'entangled', 'grappled', 'prone', 'staggered', 'flat-footed'];
+export const ALL_CONDITIONS = [...QUICK_CONDITIONS, ...BUFFS.filter(x => x.group === 'condition' && !x.levels && !QUICK_CONDITIONS.includes(x.id))
+  .sort((a, b) => a.name.localeCompare(b.name)).map(x => x.id)];
+// A condition switched on or off in the active effects ([{ id, cl, on? }]): on adds it (or switches it back on), off
+// takes it away.
+export function toggleCondition(buffs, id) {
+  const on = buffs.some(x => x.id === id && x.on !== false);
+  return on ? buffs.filter(x => x.id !== id) : [...buffs.filter(x => x.id !== id), { id, cl: 1 }];
+}
+
 // Damage reduction from active effects with `dr` (stoneskin 10/adamantine, oath of peace 10/evil...):
 // [{ value, against, from }]. DR of the same kind doesn't stack: the highest of each kind counts.
 export function effectDr(buffs = []) {
