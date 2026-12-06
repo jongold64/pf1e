@@ -1426,6 +1426,11 @@ dialog .pick-back { margin-bottom: 8px; }
 .cast-use input[type="checkbox"] { width: 26px; height: 26px; }
 .cast-pop .b-spell-nums { font-size: 1rem; padding: 0 0 6px; gap: 6px 14px; }
 .cast-use [data-cast-use] { min-width: 80px; }
+/* A consumable's boxes: one per item (a wand's charges, ammunition), in groups the size they're sold in. */
+.cons-boxes { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+.cons-group { display: flex; flex-wrap: wrap; gap: 5px; }
+.cons-group input[type="checkbox"] { width: 26px; height: 26px; margin: 0; }
+.cast-use [data-cons-use] { min-width: 80px; }
 .pop-numbers { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 8px; }
 .line-controls .item-version select { width: auto; min-height: 40px; }
 /* Upgrade for free: on the same line as Quality (or a magic item's Version). */

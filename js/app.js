@@ -12,7 +12,8 @@ import {
 } from './feats.js';
 import { castingClasses, casterLevelOf, ARCANE } from './multiclass.js';
 import { checkRequirements, castingByTradition } from './prestige.js';
-import { proficiencyTest, weaponWeight, WEAPON_SIZES, setAmmoData, AMMO_MATERIALS } from './weapons.js';
+import { proficiencyTest, weaponWeight, WEAPON_SIZES, setAmmoData, AMMO_MATERIALS, ammoPiecePrice } from './weapons.js';
+import { tickUsed, boxGroups, MAX_BOXES } from './consumables.js';
 import { setUntrainedOk,
   SKILLS, SKILL_FEATS, CRAFTS, skillBreakdown, splitSkill, skillInfo, classSkillTest, skillRanksAvailable, skillRanksByLevel, racialSkillBonuses, skillTotal, setCustomSkills } from './skills.js';
 import { armorEffects, speedInArmor, withRacialMaxDex, armorAttackPenalty } from './armor.js';
@@ -556,7 +557,9 @@ function load(saved) {
     .map(e => (MERGED[e.id] ? { id: MERGED[e.id], variant: 'Masterwork', qty: e.qty }
       : { id: e.id, ...(typeof e.variant === 'string' ? { variant: e.variant } : {}), qty: e.qty, ...(e.free === true ? { free: true } : {}),
           // Upgraded to another version for free: the gp that came off its price (each).
-          ...(Number.isFinite(e.off) && e.off > 0 ? { off: e.off } : {}) }));
+          ...(Number.isFinite(e.off) && e.off > 0 ? { off: e.off } : {}),
+          // How many have been used (ticked boxes on the Character tab).
+          ...(Number.isInteger(e.used) && e.used > 0 ? { used: Math.min(9999, e.used) } : {}) }));
   state.spells = [...new Set((Array.isArray(state.spells) ? state.spells : []).filter(id => typeof id === 'string'))];
   const prep = state.prepared && typeof state.prepared === 'object' && !Array.isArray(state.prepared) ? state.prepared : {};
   state.prepared = Object.fromEntries(Object.entries(prep).filter(([, lv]) => lv && typeof lv === 'object').map(([cid, lv]) =>
@@ -587,7 +590,8 @@ function load(saved) {
                  // A launcher's ammunition: data/ammo.json id, how many, material, enhancement (+0 to +5).
                  ...(e.ammo && typeof e.ammo.id === 'string' ? { ammo: { id: e.ammo.id, count: Math.min(9999, Math.max(0, Math.floor(Number(e.ammo.count)) || 0)),
                    ...(AMMO_MATERIALS[e.ammo.material] ? { material: e.ammo.material } : {}),
-                   enh: Number.isInteger(e.ammo.enh) && e.ammo.enh >= 0 && e.ammo.enh <= 5 ? e.ammo.enh : 0 } } : {}),
+                   enh: Number.isInteger(e.ammo.enh) && e.ammo.enh >= 0 && e.ammo.enh <= 5 ? e.ammo.enh : 0,
+                   ...(Number.isInteger(e.ammo.used) && e.ammo.used > 0 ? { used: Math.min(9999, e.ammo.used) } : {}) } } : {}),
                  // Upgraded for free: the gp the free upgrades added (taken off its price).
                  ...(Number.isFinite(e.off) && e.off > 0 ? { off: e.off } : {}),
                  // A composite bow's strength rating (0-10); none on older saves (counts as your Strength).
@@ -608,7 +612,9 @@ function load(saved) {
   state.craftedItems = (Array.isArray(state.craftedItems) ? state.craftedItems : [])
     .filter(e => e && ['potion', 'scroll', 'wand'].includes(e.kind) && typeof e.spellId === 'string' && typeof e.spellName === 'string'
       && Number.isInteger(e.spellLevel) && Number.isInteger(e.cl) && e.cl > 0 && Number.isInteger(e.qty) && e.qty > 0)
-    .map(({ kind, spellId, spellName, spellLevel, cl, qty, bought, free, charges, startCharges }) => ({ kind, spellId, spellName, spellLevel, cl, qty,
+    .map(({ kind, spellId, spellName, spellLevel, cl, qty, bought, free, charges, startCharges, used }) => ({ kind, spellId, spellName, spellLevel, cl, qty,
+                                                                          // Potions and scrolls used (ticked boxes on the Character tab).
+                                                                          ...(kind !== 'wand' && Number.isInteger(used) && used > 0 ? { used: Math.min(9999, used) } : {}),
                                                                           ...(kind === 'wand' && Number.isInteger(startCharges) && startCharges > 0 && startCharges < 50 ? { startCharges } : {}),
                                                                           ...(bought === true ? { bought: true } : {}),
                                                                           ...(free === true ? { free: true } : {}),
@@ -1499,13 +1505,14 @@ function tickDaily(t) {
 }
 // One potion or scroll used, or a wand's charge (its last charge uses the wand up). What a used-up one cost stays spent
 // (usedUpGold), unless magic items are set to cost nothing.
-function useCraftedItem(i) {
+// usedUp: a wand's charges all used at once (its last box ticked).
+function useCraftedItem(i, usedUp = false) {
   const e = state.craftedItems[i];
   if (!e) return;
-  const gone = e.kind !== 'wand' || (e.charges ?? 50) <= 1;
+  const gone = usedUp || e.kind !== 'wand' || (e.charges ?? 50) <= 1;
   const items = state.craftedItems.map((x, j) => {
     if (j !== i) return x;
-    if (x.kind === 'wand' && (x.charges ?? 50) > 1) return { ...x, charges: (x.charges ?? 50) - 1 };
+    if (!gone) return { ...x, charges: (x.charges ?? 50) - 1 };
     return x.qty > 1 ? { ...x, qty: x.qty - 1, ...(x.kind === 'wand' ? { charges: 50 } : {}) } : null;
   }).filter(Boolean);
   update({ craftedItems: items, ...(gone && !state.noCharge?.magic ? { gold: usedUpGold(goldNow(app), craftedItemCost(e)) } : {}) });
@@ -1519,38 +1526,79 @@ function useGearItem(i) {
   update({ inventory, ...(!state.noCharge?.gear ? { gold: usedUpGold(goldNow(app), gearPaid(item, e) || 0) } : {}) });
 }
 
-// A consumable on the Character tab, in a popup: how many are left (or a wand's charges) with Use, the spell's numbers
-// and rolls at the item's caster level, then the spell's (or the item's) text. arg: "c|index" (a potion, scroll or
-// wand) or "g|index" (an inventory item). from: the larger card it was opened from (Back to it).
-function popConsumable(arg, from = $('detail-dialog').open ? $('detail-body').querySelector('[data-big-pop]')?.dataset.bigPop : null) {
+// A consumable on the Character tab, in a popup: a box for each one (a wand: each charge; ammunition in groups the size
+// it's sold in), ticked as they're used, with Use; the spell's numbers and rolls at the item's caster level; then the
+// spell's (or the item's) text. arg: "c|index" (a potion, scroll or wand), "g|index" (an inventory item) or
+// "a|index" (a weapon's ammunition). from: the larger card it was opened from (Back to it).
+function consumableNow(arg) {
   const [k, n] = arg.split('|');
   const i = Number(n);
-  const actions = from ? [{ label: 'Back to the card', run: () => openBigCard(from) }] : [];
-  const useLine = (text, can) => `<p class="cast-use"><b>${text}</b>${can ? ' <button type="button" class="primary" data-cons-use>Use</button>' : ''}</p>`;
-  // After Use: the same popup again, or, with none left, the card (or nothing).
-  const after = still => { if (still) popConsumable(arg, from); else if (from) openBigCard(from); else $('detail-dialog').close(); };
   if (k === 'c') {
     const e = state.craftedItems[i];
-    const spell = e && data.spells?.find(x => x.id === e.spellId);
-    if (!e) return;
+    if (!e) return null;
     const name = `${e.kind[0].toUpperCase()}${e.kind.slice(1)} of ${e.spellName}`;
-    const left = e.kind === 'wand' ? `${e.charges ?? 50} charges left${e.qty > 1 ? ` (and ${e.qty - 1} more wand${e.qty > 2 ? 's' : ''})` : ''}` : `${e.qty} left`;
-    consUse = () => {
-      const last = e.qty <= 1 && (e.kind !== 'wand' || (e.charges ?? 50) <= 1);
-      useCraftedItem(i);
-      after(!last);
-    };
-    const cls = data.classes.find(c => spell?.levels?.[c.id] !== undefined);
-    openDetail(name, `<div class="cast-pop cons-pop">${useLine(`${left} · caster level ${e.cl}`, true)}${castSpellNumbers(`item|${i}`)}</div>`
-      + (spell ? spellDetails(app, spell, cls || { id: '', name: '' }, false) : ''), actions);
-    $('detail-body').querySelectorAll('[data-spell-ref]').forEach(b => b.addEventListener('click', () => popSpell(app, b.dataset.spellRef)));
-  } else {
+    if (e.kind === 'wand') {
+      const max = e.startCharges && e.qty <= 1 ? e.startCharges : 50;
+      const charges = Math.min(max, e.charges ?? max);
+      return { k, i, e, name, left: charges, used: max - charges, per: 10, wand: true,
+               note: `${charges} charges left${e.qty > 1 ? ` (and ${e.qty - 1} more wand${e.qty > 2 ? 's' : ''})` : ''} · caster level ${e.cl}` };
+    }
+    return { k, i, e, name, left: e.qty, used: e.used || 0, per: 10, note: `${e.qty} left · caster level ${e.cl}` };
+  }
+  if (k === 'g') {
     const e = state.inventory[i];
     const item = e && data.gearById?.get(e.id);
-    if (!item) return;
-    consUse = () => { const last = (e.qty || 1) <= 1; useGearItem(i); after(!last); };
-    openDetail(item.name, `<div class="cast-pop cons-pop">${useLine(`${e.qty || 1} left`, true)}</div>${gearDetails(item, false)}`, actions);
+    return item ? { k, i, e, item, name: item.name, left: e.qty || 1, used: e.used || 0, per: 10, note: `${e.qty || 1} left` } : null;
   }
+  const w = state.weapons[i];
+  const ammo = w?.ammo && data.ammo?.find(x => x.id === w.ammo.id);
+  return ammo ? { k, i, e: w, ammo, name: `${ammo.name}${w.ammo.enh ? ` +${w.ammo.enh}` : ''}`, left: w.ammo.count, used: w.ammo.used || 0, per: ammo.per || 10,
+                  note: `${w.ammo.count} left${(ammo.per || 1) > 1 ? ` (sold in ${ammo.per}s)` : ''}` } : null;
+}
+// Box n ticked or unticked (Use: the next box): the item's count and used count change, and what a used-up one cost
+// stays spent (usedUpGold: gold comes off as one is used, and back as a box is unticked), unless that kind of gear is set
+// to cost nothing. A wand's last charge uses the wand up. Returns false when there are none left (the popup closes).
+function consTick(arg, n, on) {
+  const c = consumableNow(arg);
+  if (!c) return false;
+  const r = tickUsed(c.left, c.used, n, on);
+  if (!r.delta) return true;
+  if (c.k === 'c' && c.wand) {
+    if (r.left > 0) { update({ craftedItems: state.craftedItems.map((x, j) => (j === c.i ? { ...x, charges: r.left } : x)) }); return true; }
+    useCraftedItem(c.i, true);
+    return c.e.qty > 1;
+  }
+  const gone = r.left <= 0;
+  const unit = c.k === 'c' ? (state.noCharge?.magic ? 0 : craftedItemCost(c.e))
+    : c.k === 'g' ? (state.noCharge?.gear ? 0 : gearPaid(c.item, c.e) || 0)
+    : (state.noCharge?.weapons || c.e.free ? 0 : ammoPiecePrice(c.ammo, c.e.ammo));
+  const gold = usedUpGold(goldNow(app), unit * r.delta);
+  if (c.k === 'c') update({ gold, craftedItems: state.craftedItems.map((x, j) => (j !== c.i ? x : gone ? null : { ...x, qty: r.left, used: r.used })).filter(Boolean) });
+  else if (c.k === 'g') update({ gold, inventory: state.inventory.map((x, j) => (j !== c.i ? x : gone ? null : { ...x, qty: r.left, used: r.used })).filter(Boolean) });
+  else update({ gold, weapons: state.weapons.map((x, j) => (j !== c.i ? x : { ...x, ammo: { ...x.ammo, count: r.left, used: gone ? 0 : r.used } })) });
+  return !gone;
+}
+function popConsumable(arg, from = $('detail-dialog').open ? $('detail-body').querySelector('[data-big-pop]')?.dataset.bigPop : null) {
+  const c = consumableNow(arg);
+  if (!c) { if (from) openBigCard(from); else $('detail-dialog').close(); return; }
+  const actions = from ? [{ label: 'Back to the card', run: () => openBigCard(from) }] : [];
+  const total = c.left + c.used;
+  let n = 0;
+  const boxes = total <= MAX_BOXES ? `<div class="cons-boxes">${boxGroups(total, c.per).map(size => `<span class="cons-group">${Array.from({ length: size }, () => {
+    n += 1;
+    return `<input type="checkbox" data-cons-n="${n}"${n <= c.used ? ' checked' : ''} aria-label="${esc(c.name)} ${n}">`;
+  }).join('')}</span>`).join('')}</div>` : '';
+  // After Use or a box: the same popup again, or, with none left, the card (or nothing).
+  consUse = n2 => { if (consTick(arg, n2 ?? c.used + 1, true)) popConsumable(arg, from); else if (from) openBigCard(from); else $('detail-dialog').close(); };
+  const head = `<div class="cast-pop cons-pop" data-cons-pop="${esc(arg)}" data-from="${esc(from || '')}"><p class="cast-use"><b>${esc(c.note)}</b>
+    ${c.left ? ' <button type="button" class="primary" data-cons-use>Use</button>' : ''}</p>${boxes}`;
+  if (c.k === 'c') {
+    const spell = data.spells?.find(x => x.id === c.e.spellId);
+    const cls = data.classes.find(x => spell?.levels?.[x.id] !== undefined);
+    openDetail(c.name, `${head}${castSpellNumbers(`item|${c.i}`)}</div>` + (spell ? spellDetails(app, spell, cls || { id: '', name: '' }, false) : ''), actions);
+    $('detail-body').querySelectorAll('[data-spell-ref]').forEach(b => b.addEventListener('click', () => popSpell(app, b.dataset.spellRef)));
+  } else if (c.k === 'g') openDetail(c.name, `${head}</div>${gearDetails(c.item, false)}`, actions);
+  else openDetail(c.name, `${head}</div>${paragraphs(c.ammo.description || '')}`, actions);
 }
 let consUse = null;
 
@@ -6089,6 +6137,15 @@ async function start() {
     if (e.target.closest('.b-big')) itemRowClick(app, e);
   });
   $('detail-body').addEventListener('change', e => {
+    // A consumable's popup: a box ticked uses one (unticked puts it back).
+    const cb = e.target.closest('[data-cons-pop] [data-cons-n]');
+    if (cb) {
+      const pop = cb.closest('[data-cons-pop]');
+      const still = consTick(pop.dataset.consPop, Number(cb.dataset.consN), cb.checked);
+      if (still) popConsumable(pop.dataset.consPop, pop.dataset.from || null);
+      else if (pop.dataset.from) openBigCard(pop.dataset.from); else $('detail-dialog').close();
+      return;
+    }
     // A spell's popup (Character tab): its tick boxes, cast boxes and Intensified switch change at once.
     const cp = e.target.closest('[data-cast-pop]');
     if (cp) {

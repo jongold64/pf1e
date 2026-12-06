@@ -2631,6 +2631,14 @@ It does a thing. More.` });
     check('a 50 gp potion drunk: its cost stays spent', usedUpGold(1000, 50), 950);
     check('something found (cost 0) used up: gold unchanged', usedUpGold(12.5, 0), 12.5);
   }
+  {
+    const { tickUsed, boxGroups } = await import('./consumables.js');
+    check('4 potions, tick box 1: 3 left, 1 used', JSON.stringify(tickUsed(4, 0, 1, true)), JSON.stringify({ left: 3, used: 1, delta: 1 }));
+    check('3 left 1 used, untick box 1: back to 4', JSON.stringify(tickUsed(3, 1, 1, false)), JSON.stringify({ left: 4, used: 0, delta: -1 }));
+    check('2 left 0 used, tick box 4: only 2 can be used', JSON.stringify(tickUsed(2, 0, 4, true)), JSON.stringify({ left: 0, used: 2, delta: 2 }));
+    check('45 arrows in quivers of 20', JSON.stringify(boxGroups(45, 20)), '[20,20,5]');
+    check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
+  }
 }
 // Custom weapons.
 {

@@ -368,7 +368,7 @@ export function renderBuild(app, view, parts) {
   // popConsumable) with how many are left, Use, its numbers and rolls, and its text. arg: "c|index" for a potion, scroll
   // or wand, "g|index" for an inventory item.
   const consName = (label, arg, note) => `<div class="b-feat"><button type="button" class="link item-link b-spell-name" data-b-detail="consumable" data-arg="${esc(arg)}">${esc(label)}</button>${note ? ` <small class="muted">${esc(note)}</small>` : ''}</div>`;
-  const consCols = { potion: [], scroll: [], wand: [], alchemical: [] };
+  const consCols = { potion: [], scroll: [], wand: [], alchemical: [], ammo: [] };
   state.craftedItems.forEach((e, i) => {
     const spell = spellsById?.get(e.spellId);
     const nums = spell ? itemSpellNumbersHtml(view, data.classes, spell, e.cl) : '';
@@ -380,7 +380,12 @@ export function renderBuild(app, view, parts) {
     const item = data.gearById.get(e.id);
     if (item?.category === 'Alchemical Items') consCols.alchemical.push(consName(`${item.name}${e.qty > 1 ? ` ×${e.qty}` : ''}`, `g|${i}`, ''));
   });
-  const consTitles = { potion: 'Potions', scroll: 'Scrolls', wand: 'Wands', alchemical: 'Alchemical items' };
+  // A launcher's ammunition (arrows, bolts...), "a|weapon index".
+  if (data.ammo) state.weapons.forEach((w, i) => {
+    const a = w.ammo?.count && data.ammo.find(x => x.id === w.ammo.id);
+    if (a) consCols.ammo.push(consName(`${a.name}${w.ammo.enh ? ` +${w.ammo.enh}` : ''} ×${w.ammo.count}`, `a|${i}`, ''));
+  });
+  const consTitles = { potion: 'Potions', scroll: 'Scrolls', wand: 'Wands', alchemical: 'Alchemical items', ammo: 'Ammunition' };
   const consCount = Object.values(consCols).reduce((n, l) => n + l.length, 0);
   const consumables = consCount ? `<div class="spell-cols b-consumables">${Object.entries(consCols).filter(([, l]) => l.length)
     .map(([k, l]) => `<div class="b-spell-level"><h4 class="b-sub">${consTitles[k]}</h4><div class="b-spell-list">${l.join('')}</div></div>`).join('')}</div>` : '';
