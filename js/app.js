@@ -94,6 +94,7 @@ import { yourTurn, TURN_RULES } from './turn-help.js';
 import { PLACE_KEY, tidyPlaces, placeToOpen } from './place.js';
 import { TEXT_KEY, TEXT_SIZES, tidyTextSize, stepTextSize } from './text-size.js';
 import { numberChanges } from './preview.js';
+import { partyHp, partySaves, partyOrder } from './party.js';
 import { HP_LOG_MAX, hpDiff, logHp, takeBackHp, hpLogWords } from './hp-log.js';
 import { weaponSummaries } from './tab-weapons.js';
 import { ALIGNMENTS, ALIGNMENT_NAMES, alignmentProblems } from './alignment.js';
@@ -810,6 +811,7 @@ function renderCharacterBar() {
   // One saved character: nothing to switch to, so its name is plain text rather than a list.
   const several = roster.characters.length > 1;
   $('char-pick').hidden = !several;
+  $('char-party').hidden = roster.characters.filter(c => !c.archived).length < 2;
   $('char-only').hidden = several;
   $('char-current').textContent = characterLabel(state);
   if (document.activeElement !== $('char-name')) $('char-name').value = state.name;
@@ -988,6 +990,7 @@ function initCharacterBar() {
     if (file) await importText(await file.text());
   });
   $('char-print').addEventListener('click', printSheet);
+  $('char-party').addEventListener('click', popParty);
   $('char-guide').addEventListener('click', () => showTab('guide'));
   // Printing from the browser menu (Ctrl+P) gets the sheet too, with whatever data is loaded.
   window.addEventListener('beforeprint', fillSheet);
@@ -1916,6 +1919,59 @@ function previewHtml(changes, instead = '', verb = 'choose', which = '') {
   const head = `If you ${verb} it${which ? ` (${esc(which)})` : ''}${instead ? ` (instead of ${esc(instead)})` : ''}`;
   return c.length ? `<div class="preview"><b>${head}:</b><ul class="plain-list">${c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`
     : `<p class="preview hint"><b>${head}:</b> no change to the numbers the app works out (it's used in play, or needs a choice made first).</p>`;
+}
+
+// Party view (party.js): each character on this device that isn't archived, worked out one at a time (the open one as it
+// is; the others opened just to read their numbers, then the open one put back exactly as it was, Undo and all).
+function partyRow(id) {
+  const s = view.stats;
+  const temp = (state.tempHp || []).reduce((n, t) => n + t.amount, 0);
+  return { id, name: characterLabel(state), level: view.level,
+    who: `${view.race?.name || ''} ${view.counts.map(e => `${e.cls.name} ${e.level}`).join(' / ')}`.trim(),
+    hp: partyHp(state.hpCurrent, s.hp, temp), ac: s.ac, touch: s.touch, flat: s.flatFooted, saves: partySaves(s),
+    init: initiative(s, view.haveFeats, view.traitFx.initiative), perception: skillTotalFor('Perception').total,
+    cmd: combatManeuvers(s, view.size, view.haveFeats).cmd, speed: view.speed,
+    conditions: state.buffs.filter(x => x.on !== false && ALL_CONDITIONS.includes(x.id)).map(x => buffById.get(x.id).name) };
+}
+function partyRows() {
+  const ids = roster.characters.filter(c => !c.archived).map(c => c.id);
+  // The open character first, as it is (before any other is opened).
+  const rows = [partyRow(currentId)];
+  const keepState = structuredClone(state), keepUndo = undoStack.slice(), keepView = view;
+  try {
+    for (const id of ids) {
+      if (id === currentId) continue;
+      const saved = loadCharacter(id);
+      if (!saved) continue;
+      try { load(saved); view = computeView(); rows.push(partyRow(id)); } catch { /* a character that can't be read is left out */ }
+    }
+  } finally {
+    for (const k of Object.keys(state)) delete state[k];
+    Object.assign(state, keepState);
+    undoStack.length = 0;
+    undoStack.push(...keepUndo);
+    view = keepView;
+    computeView();
+  }
+  return partyOrder(rows, currentId);
+}
+function popParty() {
+  const sgn = n => signed(n).replace('-', '−');
+  const rows = partyRows();
+  openDetail('Party', `<p class="hint">Every character on this device (archived ones aside), the open one first. Tap a name to open
+      that character.</p>
+    <div class="party-wrap"><table class="party"><thead><tr><th>Character</th><th>HP</th><th>AC</th><th>Saves</th><th>Init</th><th>Perc.</th><th>CMD</th><th>Speed</th></tr></thead>
+    <tbody>${rows.map(r => `<tr${r.id === currentId ? ' class="party-open"' : ''}>
+      <td><button type="button" class="link" data-party-open="${esc(r.id)}"><b>${esc(r.name || 'No name')}</b></button>${r.who && r.who !== r.name ? `<small class="muted">${esc(r.who)}</small>` : ''}
+        ${r.conditions.length ? `<small class="party-cond">${esc(r.conditions.join(', '))}</small>` : ''}</td>
+      <td class="num party-hp${r.hp.state ? ` party-hp-${r.hp.state}` : ''}">${esc(r.hp.text)}</td>
+      <td class="num"><b>${r.ac}</b><small class="muted">t ${r.touch} · ff ${r.flat}</small></td>
+      <td class="num">${esc(r.saves)}</td><td class="num">${sgn(r.init)}</td><td class="num">${sgn(r.perception)}</td>
+      <td class="num">${r.cmd}</td><td class="num">${r.speed ? `${r.speed} ft.` : '—'}</td></tr>`).join('')}</tbody></table></div>`);
+  $('detail-body').querySelectorAll('[data-party-open]').forEach(b => b.addEventListener('click', () => {
+    $('detail-dialog').close();
+    if (b.dataset.partyOpen !== currentId) { save(); switchCharacter(b.dataset.partyOpen); }
+  }));
 }
 
 // The roll history (roll-ui.js): the last 20 rolls on this device, newest first, each with who rolled it and when, its

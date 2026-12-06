@@ -2674,6 +2674,15 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { partyHp, partySaves, partyOrder } = await import('./party.js');
+    check('party: full HP', JSON.stringify(partyHp(null, 48)), JSON.stringify({ text: '48 / 48', state: '' }));
+    check('party: half or less is low, with temp', JSON.stringify(partyHp(20, 48, 5)), JSON.stringify({ text: '20 / 48 +5 temp', state: 'low' }));
+    check('party: 0 or below is down', partyHp(-3, 48).state, 'down');
+    check('party: no class yet, no hit points: a dash', JSON.stringify(partyHp(null, 0)), JSON.stringify({ text: '—', state: '' }));
+    check('party: saves in one cell', partySaves({ fort: 5, ref: -1, will: 0 }), 'F +5 · R −1 · W +0');
+    check('party: the open one first, then by name, no name last', partyOrder([{ id: 'a', name: 'Zed' }, { id: 'b', name: '' }, { id: 'c', name: 'Amy' }, { id: 'd', name: 'Bo' }], 'd').map(r => r.id).join(), 'd,c,a,b');
+  }
+  {
     const { numberChanges } = await import('./preview.js');
     const before = [{ label: 'Initiative', value: 2, signed: true }, { label: 'AC', value: 19 }, { label: 'Speed', value: 30, unit: ' ft.' }, { label: 'Sword attack', value: '+5' }, { label: 'Fly', value: 3 }];
     const after = [{ label: 'Initiative', value: 6, signed: true }, { label: 'AC', value: 19 }, { label: 'Speed', value: 20, unit: ' ft.' }, { label: 'Sword attack', value: '+6' }];

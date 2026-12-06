@@ -48,6 +48,8 @@
       <label class="char-pick" id="char-pick">Character <select id="char-select"></select></label>
       <div class="char-pick" id="char-only" hidden>Character <span class="char-current" id="char-current"></span></div>
       <label class="char-pick">Name <input id="char-name" type="text" maxlength="60" autocomplete="off"></label>
+      <!-- Party view: every character on this device on one screen, for the GM (shown once there are two or more). -->
+      <button type="button" id="char-party" class="char-party" hidden>👥 Party</button>
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button type="button" role="tab" data-tab="character">Build</button>
@@ -504,6 +506,11 @@
               (as its name, .json), replacing the copy there, and says <b>Saved ✓</b>. The 📁 button beside Export shows which folder when you
               point at it, and chooses another. After the browser restarts it asks once to allow saving there again. On the iPad, Export offers
               Save to Files: choose the same folder.</li>
+            <li><b>Party view</b> (for the GM): with two or more characters on this device, <b>👥 Party</b> beside the Name box
+              shows them all on one screen, the open one first: hit points (orange at half or less, red at 0 or below), AC with
+              touch and flat-footed, saves, initiative, Perception, CMD, speed, and any conditions in red. Tap a name to open that
+              character. Archived characters are left out. Only characters saved on this device are shown, so to see the
+              players' characters, have them Send theirs to you and Import them.</li>
             <li><b>Sending a character to your other device:</b> <button type="button" data-guide-click="char-send">Send</button>
               opens the device's share sheet with the open character's file: on the iPad, AirDrop (to an iPhone or a Mac), Messages,
               Mail or Save to Files; on Windows, Nearby sharing, Mail or Phone Link. On the other device, save the file, open this app

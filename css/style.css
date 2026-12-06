@@ -1570,3 +1570,17 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 /* Preview before choosing: what a feat, trait or item would change, at the top of its details. */
 .preview { border-left: 4px solid var(--good); background: color-mix(in srgb, var(--good) 8%, var(--card)); padding: 6px 10px; border-radius: 6px; margin: 6px 0 10px; }
 .preview .plain-list { margin: 4px 0 0; }
+/* Party view: one row per character; the open one tinted; HP colored when low or down; scrolls sideways if it must. */
+.char-bar .char-party { margin-left: auto; min-height: 40px; padding: 0 14px; font-weight: 600; }
+.char-bar .char-party[hidden] { display: none; }
+.party-wrap { overflow-x: auto; }
+.party { width: 100%; border-collapse: collapse; }
+.party th, .party td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; text-align: left; }
+.party th { font-size: .9rem; color: var(--muted); }
+.party td.num { text-align: center; white-space: nowrap; }
+.party td small { display: block; }
+.party .party-open { background: color-mix(in srgb, var(--accent) 7%, var(--card)); }
+.party .party-cond { color: var(--bad); font-weight: 600; }
+.party .party-hp { font-weight: 700; }
+.party .party-hp-low { color: var(--warn); }
+.party .party-hp-down { color: var(--bad); }
