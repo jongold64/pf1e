@@ -1147,6 +1147,9 @@ function initBuild() {
       else update({ customEffects: state.customEffects.map((c, i) => (i === Number(id) ? { ...c, on: false } : c)) });
       return;
     }
+    // An item's name (a spell, a potion, armor, a weapon, a feat...) opens its details, as its ? does.
+    const nd = nameDetail(e.target);
+    if (nd) { nd.click(); return; }
     // The portrait (a placeholder for now).
     if (e.target.closest('[data-b-portrait]')) { popPortrait(); return; }
     // A tap anywhere else in the On now card opens it larger (popOnNow).
@@ -1483,6 +1486,13 @@ function squarePicture(file, size) {
 
 // Using a potion or scroll (one fewer; gone at none) or a wand (a charge: a wand has 50; a used-up wand is gone).
 // A daily use's tick box (data-b-tick-line, data-n): ticking box n marks n used, unticking it n - 1.
+// The ? of the row whose name was tapped (Character tab: a spell, potion, piece of gear, weapon, feat or ability), so a
+// tap on the name opens the same details; null when the tap wasn't on a name.
+function nameDetail(target) {
+  if (target.closest('button, input, select, a, label, textarea, [data-roll]')) return null;
+  const name = target.closest('.b-feat > span:first-child, .b-item-list li > span:first-child, .b-table td:first-child');
+  return name?.closest('.b-feat, li, tr')?.querySelector('[data-b-detail]') || null;
+}
 function tickDaily(t) {
   const n = Number(t.dataset.n);
   update({ daily: { ...state.daily, [t.dataset.bTickLine]: t.checked ? n : n - 1 } });
@@ -5546,7 +5556,7 @@ function renderFeats(slots, granted, ctx) {
     const choice = view.featChoices.find(c => c.slotId === slot.id);
     // Each chosen feat on one line with its slot, Details, Change and Remove; under it the weapon (skill, school) it's
     // for and any warning. (Its slot isn't listed again below.)
-    return `<li><div class="feat-chosen-line">${STATUS_ICON[check.status]} <b>${esc(f.name)}</b>${choice?.value ? ` (${esc(choiceLabel(choice))})` : ''}
+    return `<li><div class="feat-chosen-line">${STATUS_ICON[check.status]} <button type="button" class="link item-link feat-name" data-feat-details="${slot.id}">${esc(f.name)}</button>${choice?.value ? ` (${esc(choiceLabel(choice))})` : ''}
       <small class="muted">${esc(slot.label)}</small>
       <button type="button" class="skill-details q-details" data-feat-details="${slot.id}" aria-label="${esc(f.name)}: about this feat" title="Details">?</button>
       <span class="feat-chosen-buttons"><button type="button" data-choose="${slot.id}">Change</button>
@@ -5963,6 +5973,8 @@ async function start() {
   // Inside a Character tab card opened larger: a ? opens its Details; a switch (Power Attack...) changes at once and
   // the card is drawn again with the new numbers.
   $('detail-body').addEventListener('click', e => {
+    // A name tapped in the larger card: its details, as its ? opens them.
+    if (e.target.closest('.b-big')) { const nd = nameDetail(e.target); if (nd) { nd.click(); return; } }
     const d = e.target.closest('.b-big [data-b-detail]');
     if (d) { buildDetail(d.dataset.bDetail, d.dataset.arg); return; }
     const ud = e.target.closest('.b-big [data-b-use-daily]');

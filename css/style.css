@@ -1427,3 +1427,7 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 .b-big .b-spell-nums { order: 1; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; padding: 0 0 0 10px; font-size: 0.9rem; }
 .b-big .b-spell-nums .b-spell-num ~ .b-spell-num { display: none; }
 .b-big .b-feat > :not(.b-spell-nums):not(:first-child) { order: 2; }
+/* Character tab: a name with details behind it (a ? on its row) reads as a link, and a tap on it opens them. */
+.b-feat:has(> .b-plus, > .b-use .b-plus) > span:first-child, .b-item-list li:has(.b-plus) > span:first-child,
+.b-table tr:has(.b-plus) > td:first-child { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+.feat-chosen-line .feat-name { font-weight: 700; }

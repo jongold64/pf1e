@@ -315,6 +315,10 @@ export function showDefenseWhy(app, key) {
 }
 
 export function initArmorTab(app) {
+  // The worn armor's or shield's name: its details.
+  for (const k of ['armor', 'shield']) {
+    $(`${k}-line`).addEventListener('click', e => { const b = e.target.closest('[data-show-armor]'); if (b) popArmor(app, b.dataset.showArmor); });
+  }
   // Defense options: the switches, and their Details.
   $('defense-switches').addEventListener('change', e => {
     const t = e.target;
@@ -495,7 +499,8 @@ export function renderArmorTab(app, view) {
     const enh = state[`${k}Enh`], mw = state[`${k}Mw`];
     const open = openLines.has(k) || !item;
     const penalty = item ? Math.min(0, item.check_penalty + ((enh > 0 || mw) && !item.mw_included ? 1 : 0)) : 0;
-    $(`${k}-line`).innerHTML = (item ? `<b class="line-name">${esc([magicPrefix(enh, mw, state[`${k}Abilities`]), item.name].filter(Boolean).join(' '))}</b>
+    // (Its name opens its details, like a weapon's on the Weapons tab.)
+    $(`${k}-line`).innerHTML = (item ? `<button type="button" class="link item-link line-name" data-show-armor="${esc(item.id)}">${esc([magicPrefix(enh, mw, state[`${k}Abilities`]), item.name].filter(Boolean).join(' '))}</button>
         <span class="wl-part"><span class="wl-k">${k === 'shield' ? 'Shield' : 'Armor'}</span> <b>${esc(signed(item.bonus + enh))}</b></span>
         <span class="wl-part"><span class="wl-k">Max Dex</span> <b>${esc(item.max_dex === null || item.max_dex === undefined ? '—' : signed(item.max_dex))}</b></span>
         <span class="wl-part"><span class="wl-k">Check</span> <b>${penalty}</b></span>
