@@ -2674,6 +2674,15 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { spellCards } = await import('./sheet.js');
+    const sp = { id: 'bless', name: 'Bless', school: 'enchantment', levels: { cleric: 1 }, casting_time: '1 standard action', range: '50 ft.',
+      effects: [['Area', 'allies in a 50-ft. burst']], duration: '1 min./level', description: 'Allies gain +1.\n\nMore text.' };
+    const html = spellCards([{ spell: sp }, { spell: sp, why: 'prepared' }], []);
+    check('spell cards: one card a spell, even when listed twice', (html.match(/class="sheet-card"/g) || []).length, 1);
+    check('spell cards: every detail and the whole text', ['Casting time', '50 ft.', 'Area', '1 min./level', 'Allies gain +1.', 'More text.'].every(t => html.includes(t)), true);
+    check('spell cards: none when there are no spells', spellCards([], []), '');
+  }
+  {
     const { firstSentence, featShort, traitShort, spellShort, shortThenFull } = await import('./short-rules.js');
     check('first sentence: "10 ft." doesn’t end it', firstSentence('You can move 10 ft. as a swift action. Then more.'), 'You can move 10 ft. as a swift action.');
     check('first sentence: (Ex) left off', firstSentence('(Ex) A monk gains evasion. More text.'), 'A monk gains evasion.');

@@ -1,6 +1,6 @@
 // The printable character sheet: everything on one page flow, black on white, built from the same numbers the
 // tabs show. app.js fills #print-sheet with buildSheet() just before printing.
-import { esc, signed } from './dom.js';
+import { esc, signed, paragraphs } from './dom.js';
 import { ABILITIES, formatBab, spellsPerDay, combatManeuvers, initiative, channelEnergy, layOnHands, smite } from './rules.js';
 import { spellContext, spellLines } from './spell-math.js';
 import { favoredOption, favoredOptionTotal } from './race-options.js';
@@ -20,7 +20,7 @@ const table = (head, rows) => (rows.length ? `<table class="sheet-table"><thead>
 // parts: { app, view, name, weapons (weaponSummaries), skills ([{ name, ranks, total }]), moneyRows ([[label, value]]),
 //          featLabel(slot) -> "Weapon Focus (longsword)" or null, extraSlotOn(clsId) }
 export function buildSheet({ app, view, name, weapons, skills, moneyRows, featLabel, extraSlotOn, domainLines = () => [], talentLines = () => [],
-                            knownChange = () => 0, diminished = () => false }) {
+                            knownChange = () => 0, diminished = () => false, cardSpells = [] }) {
   const { state, data } = app;
   const { race, stats } = view;
   const classes = view.counts.map(e => `${e.cls.name} ${e.level}`).join(' / ');
@@ -164,5 +164,33 @@ export function buildSheet({ app, view, name, weapons, skills, moneyRows, featLa
     + section('Spells', spellTables + byLevel)
     + section('Animal companion', companion)
     + section('Gear', gear)
+    + spellCards(cardSpells, contexts)
     + `<p class="sheet-footer">Pathfinder RPG rules content is Open Game Content under the Open Game License 1.0a. Printed ${esc(new Date().toLocaleDateString())}.</p>`;
+}
+
+// Spell cards, printed after the sheet on pages of their own: one for each spell the character can cast, with
+// everything needed at the table: its level for the class that casts it (and why it's known, when it came free), school,
+// casting time, components, range, area or target, duration, save and spell resistance, the numbers worked out for the
+// character (save DC, attack, damage, caster level checks), and its whole description.
+// entries: [{ spell, why }] (why: 'free: …', 'prepared'... or ''); contexts: spellContext for each casting class.
+export function spellCards(entries, contexts) {
+  const seen = new Set();
+  const cards = entries.filter(e => e.spell && !seen.has(e.spell.id) && seen.add(e.spell.id)).map(({ spell: s, why = '' }) => {
+    const ctx = contexts.filter(c => s.levels[c.cls.id] !== undefined).sort((a, b) => s.levels[a.cls.id] - s.levels[b.cls.id])[0];
+    const level = ctx ? s.levels[ctx.cls.id] : null;
+    return { s, why, ctx, level, sortLevel: level ?? 99 };
+  }).sort((a, b) => a.sortLevel - b.sortLevel || a.s.name.localeCompare(b.s.name));
+  if (!cards.length) return '';
+  const row = (k, v) => (v ? `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>` : '');
+  return `<section class="sheet-section sheet-cards"><h2>Spell cards</h2><div class="sheet-card-grid">${cards.map(({ s, why, ctx, level }) => {
+    const lines = ctx ? spellLines(s, ctx) : [];
+    const school = [s.school, s.subschool ? `(${s.subschool})` : '', s.descriptors ? `[${s.descriptors}]` : ''].filter(Boolean).join(' ');
+    return `<article class="sheet-card">
+      <h3>${esc(s.name)}<span>${ctx ? `${esc(ctx.cls.name)} ${level === 0 ? '0 (at will)' : ORDINAL[level]}` : 'not on your class list'}</span></h3>
+      <p class="sheet-card-school">${esc([school, why, s.source].filter(Boolean).join(' · '))}</p>
+      <dl>${row('Casting time', s.casting_time)}${row('Components', s.components)}${row('Range', s.range)}${(s.effects || []).map(([k, v]) => row(k, v)).join('')}${row('Duration', s.duration)}${row('Saving throw', s.saving_throw)}${row('Spell resistance', s.spell_resistance)}${ctx ? row('Caster level', String(ctx.cl)) : ''}</dl>
+      ${lines.length ? `<ul class="sheet-card-nums">${lines.map(l => `<li>${l.label ? `<b>${esc(l.label)}:</b> ` : ''}${esc(l.text)}</li>`).join('')}</ul>` : ''}
+      <div class="sheet-card-text">${paragraphs(s.description || s.summary || '')}</div>
+    </article>`;
+  }).join('')}</div></section>`;
 }

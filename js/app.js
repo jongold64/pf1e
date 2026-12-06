@@ -55,7 +55,7 @@ import { burnState, infusionCosts, elementalDefense, forceWardTemps, blastPlan, 
 import { archetypeBonusEffects } from './archetype-bonuses.js';
 import { dailyUses, powerUses, usesLeft } from './daily.js';
 import { popWeaponPart, showAttackDetails, showCombatSwitch, popKiWeapons, popBond } from './tab-weapons.js';
-import { popSpell, preparers, slotCount, spellsLeftToChoose, spellDetails } from './tab-spells.js';
+import { popSpell, preparers, slotCount, spellsLeftToChoose, spellDetails, freeSpellsFor } from './tab-spells.js';
 import { tabsToDo, nextToDo } from './tab-todo.js';
 import { featShort, traitShort, firstSentence, shortThenFull } from './short-rules.js';
 import { popBuff, popOnNow } from './tab-effects.js';
@@ -892,7 +892,7 @@ async function printSheet() {
   $('char-print').disabled = true;
   try {
     await Promise.all([loadGear(), state.weapons.length ? loadWeapons() : null, state.magicItems.length ? loadItems() : null,
-                       state.spells.length ? loadSpells() : null, state.featChoices && Object.keys(state.featChoices).length ? loadWeapons() : null]);
+                       state.spells.length || view.casting.casting.length ? loadSpells() : null, state.featChoices && Object.keys(state.featChoices).length ? loadWeapons() : null]);
     render();
     await renderEquipment(app, view);
     fillSheet();
@@ -1806,6 +1806,22 @@ function buildDetail(kind, arg) {
   }
 }
 
+// The spells the printed spell cards show: the ones chosen, the ones known for free (an oracle's mystery spells, a
+// bloodline's...), and the ones prepared today (a cleric or wizard's slots), each once.
+function printCardSpells() {
+  if (!data.spells) return [];
+  const byId = data.spellsById || new Map(data.spells.map(s => [s.id, s]));
+  const out = state.spells.map(id => ({ spell: byId.get(id), why: '' }));
+  for (const c of view.casting.casting) {
+    // (The highest spell level the class casts now: an oracle knows the cure spells only up to that.)
+    const table = spellsPerDay({ cls: c.cls, level: c.effectiveLevel, scores: view.stats.scores, extraSlot: extraSlotOn(c.cls.id), knownChange: knownChange(c.cls.id), diminished: diminished(c.cls.id) });
+    const max = Math.max(0, ...(table?.rows || []).filter(r => r.canCast).map(r => r.spellLevel));
+    for (const f of freeSpellsFor(app, view, c.cls, max).free) out.push({ spell: f.spell, why: f.why ? `free: ${f.why}` : 'free' });
+    for (const slots of Object.values(state.prepared[c.cls.id] || {})) for (const x of slots) if (x.id) out.push({ spell: byId.get(x.id), why: 'prepared' });
+  }
+  return out.filter(e => e.spell);
+}
+
 function fillSheet() {
   const skills = [...$('skill-rows').querySelectorAll('tr[data-row-skill]')].map(tr => ({
     name: tr.dataset.rowSkill,
@@ -1818,6 +1834,7 @@ function fillSheet() {
     [...(dt.nextElementSibling?.childNodes || [])].filter(n => n.nodeName !== 'BUTTON').map(n => n.textContent).join('').trim()]);
   $('print-sheet').innerHTML = buildSheet({
     app, view, name: characterLabel(state), weapons: weaponSummaries(app, view), skills, moneyRows, extraSlotOn, domainLines, knownChange, diminished,
+    cardSpells: printCardSpells(),
     // Class choices, one line per kind: "Rage powers: Animal Fury (2), Powerful Blow (4)".
     talentLines: (cid, lv) => [...pathLines(cid, lv), ...[...new Set(talentSlots(cid, lv).map(s => s.rule))].map(rule => {
       const picks = classChoiceSlots(cid, lv).slots.filter(s => s.rule === rule && !s.replacedBy && state.talents[s.id])
