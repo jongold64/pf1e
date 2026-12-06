@@ -107,7 +107,9 @@ function popItem(app, id, back = undefined) {
   }
   if (itemKind(item)) actions.push({ label: 'Craft this item', run: () => craftListedItem(app, item.id) });
   if (itemBack) actions.push({ label: 'Back to the list', run: itemBack });
-  app.openDetail(item.name, `${itemDetails(item, false)}${ownable(item) ? `${chargesBox(item)}${freeBuyBox()}` : ''}`, actions);
+  // What owning it would change (the first option's, for an item with several).
+  const preview = ownable(item) ? app.previewHtml({ magicItems: withItem(app, item.id, item.price_options?.[0]?.label) }, '', 'add', item.price_options?.length > 1 ? item.price_options[0].label : '') : '';
+  app.openDetail(item.name, `${preview}${itemDetails(item, false)}${ownable(item) ? `${chargesBox(item)}${freeBuyBox()}` : ''}`, actions);
 }
 // Add a magic item: every item A to Z (its kind, slot and price under the name), and Make a custom item. Potions,
 // scrolls and wands of any spell are made with the Potion, scroll or wand button instead.
@@ -287,6 +289,10 @@ export function renderMyItems(app) {
 }
 
 function addItem(app, id, option) {
+  app.update({ magicItems: withItem(app, id, option) });
+}
+// My magic items with one more of this item (and option).
+function withItem(app, id, option) {
   const owned = app.state.magicItems.map(e => ({ ...e }));
   const item = app.data.itemsById.get(id);
   const max = item && maxCharges(item);
@@ -296,7 +302,7 @@ function addItem(app, id, option) {
   if (existing) existing.qty += 1;
   else owned.push({ id, ...(option ? { option } : {}), qty: 1, ...(freeBuy ? { free: true } : {}),
     ...(max ? { charges: n, ...(n < max ? { startCharges: n } : {}) } : {}) });
-  app.update({ magicItems: owned });
+  return owned;
 }
 
 function showItemWhy(app, key) {

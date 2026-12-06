@@ -297,7 +297,13 @@ export function initTraits(app) {
       for (const [skill, n] of Object.entries(e2.skills || {})) vs(n, o => o.effects?.skills?.[skill], skill);
       if ((e2.class_skills || []).length) lines.push(`Class skill: ${e2.class_skills.join(', ')}`);
       const blocked = blockedBy(app, t);
-      app.openDetail(t.name, `<p class="hint">${esc(traitLabel(t))}</p>${paragraphs(t.text)}
+      // What it would change, in place of the trait in this slot now.
+      const traits = [...app.state.traits];
+      while (traits.length < pickerSlot) traits.push(null);
+      const was = app.data.traitsById.get(traits[pickerSlot]);
+      traits[pickerSlot] = t.id;
+      const preview = blocked || was?.id === t.id ? '' : app.previewHtml({ traits }, was?.name);
+      app.openDetail(t.name, `<p class="hint">${esc(traitLabel(t))}</p>${preview}${paragraphs(t.text)}
         <h3>In the app</h3>${lines.length ? `<ul class="plain-list">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`
           : '<p>Not counted in the numbers automatically: apply it in play (or add it as a custom effect on the Build tab).</p>'}
         ${blocked ? `<p class="warning">${esc(blocked)}</p>` : ''}`,

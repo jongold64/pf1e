@@ -93,6 +93,7 @@ import { randomDie, rollDamage } from './dice.js';
 import { yourTurn, TURN_RULES } from './turn-help.js';
 import { PLACE_KEY, tidyPlaces, placeToOpen } from './place.js';
 import { TEXT_KEY, TEXT_SIZES, tidyTextSize, stepTextSize } from './text-size.js';
+import { numberChanges } from './preview.js';
 import { HP_LOG_MAX, hpDiff, logHp, takeBackHp, hpLogWords } from './hp-log.js';
 import { weaponSummaries } from './tab-weapons.js';
 import { ALIGNMENTS, ALIGNMENT_NAMES, alignmentProblems } from './alignment.js';
@@ -348,6 +349,7 @@ function goToPlace(hashTab = '') {
 // Shared with the tab modules.
 const app = {
   state, data, update, loadSpells, loadItems, loadGear, loadWeapons, showTab, openDetail, openResult, skillTotalFor,
+  previewHtml: (changes, instead, verb, which) => previewHtml(changes, instead, verb, which),
   knownChange: cid => knownChange(cid),
   // A Thassilonian specialist's prohibited schools (their spells can't be prepared).
   prohibitedSchools: cid => (isThassilonian(cid) ? oppositionOf(cid) : []),
@@ -1872,6 +1874,50 @@ async function restNow(bedRest) {
       yourself. Undo takes the whole rest back.</p>`);
 }
 
+// Preview before choosing (preview.js): the numbers the sheet shows (ability scores, hit points, AC, saves, initiative,
+// CMB and CMD, speed, skills, each weapon's attack and damage), worked out now...
+function numbersNow() {
+  const s = view.stats;
+  const { cmb, cmd } = combatManeuvers(s, view.size, view.haveFeats);
+  const out = [
+    ...ABILITIES.map(a => ({ label: ABILITY_NAMES[a], value: s.scores[a] })),
+    { label: 'Hit points', value: s.hp }, { label: 'AC', value: s.ac }, { label: 'Touch AC', value: s.touch }, { label: 'Flat-footed AC', value: s.flatFooted },
+    { label: 'Fortitude', value: s.fort, signed: true }, { label: 'Reflex', value: s.ref, signed: true }, { label: 'Will', value: s.will, signed: true },
+    { label: 'Initiative', value: initiative(s, view.haveFeats, view.traitFx.initiative), signed: true },
+    { label: 'CMB', value: cmb, signed: true }, { label: 'CMD', value: cmd }, { label: 'Speed', value: view.speed, unit: ' ft.' },
+    ...skillRowNames().filter(n => skillInfo(n)).map(n => ({ label: n, value: skillTotalFor(n).total, signed: true })),
+  ];
+  for (const w of weaponSummaries(app, view)) if (w) out.push({ label: `${w.name} attack`, value: w.attack }, { label: `${w.name} damage`, value: w.damage });
+  return out;
+}
+// ...and with a choice made (changes: the fields it would set, such as { feats } or { traits }), then put back as it was.
+// Returns what would change, in words.
+function previewChoice(changes) {
+  const before = numbersNow();
+  const keepView = view;
+  const keep = Object.fromEntries(Object.keys(changes).map(k => [k, state[k]]));
+  try {
+    Object.assign(state, changes);
+    view = computeView();
+    return numberChanges(before, numbersNow());
+  } catch {
+    return null;
+  } finally {
+    Object.assign(state, keep);
+    view = keepView;
+    computeView();  // (custom races, skills and the like registered for the character as it is)
+  }
+}
+// The preview as a paragraph for a popup: what would change, or that nothing the app works out would.
+// verb: "choose" or "add"; which: the version previewed (an item's +2 of +2, +4 and +6).
+function previewHtml(changes, instead = '', verb = 'choose', which = '') {
+  const c = previewChoice(changes);
+  if (c === null) return '';
+  const head = `If you ${verb} it${which ? ` (${esc(which)})` : ''}${instead ? ` (instead of ${esc(instead)})` : ''}`;
+  return c.length ? `<div class="preview"><b>${head}:</b><ul class="plain-list">${c.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`
+    : `<p class="preview hint"><b>${head}:</b> no change to the numbers the app works out (it's used in play, or needs a choice made first).</p>`;
+}
+
 // The roll history (roll-ui.js): the last 20 rolls on this device, newest first, each with who rolled it and when, its
 // lines as the roll panel showed them, and Roll again.
 function popRolls() {
@@ -2663,7 +2709,9 @@ function buildControls() {
       if (!f || !slot) return;
       const check = checkFeat(f, featContextFor(slot), slot);
       const applied = featApplied(f.name, { level: view.level, skillFeats: SKILL_FEATS });
-      openDetail(f.name, `<p class="hint">For: ${esc(slot.label)}</p>${featDetails(f, check)}
+      const was = data.featsById.get(state.feats[slot.id]);
+      const preview = was?.id === f.id ? '' : previewHtml({ feats: { ...state.feats, [slot.id]: f.id } }, was?.name);
+      openDetail(f.name, `<p class="hint">For: ${esc(slot.label)}</p>${preview}${featDetails(f, check)}
         <h4>In the app</h4><p>${esc(applied || 'Not counted in the numbers automatically: apply it in play (or add it as a custom effect on the Build tab).')}</p>
         ${check.status === 'unmet' ? unmetWarning(check) : ''}
         ${takenElsewhere(slot.id).has(f.id) && !canRepeat(f) ? '<p class="hint">You already have this feat in another slot, and it can only be taken once.</p>' : ''}`,
@@ -2684,7 +2732,9 @@ function buildControls() {
     if (!item?.open) return;
     const f = data.featsById.get(item.dataset.feat);
     const slot = view.slots.find(s => s.id === pickerSlotId);
-    item.querySelector('.feat-body').innerHTML = featDetails(f, checkFeat(f, featContextFor(slot), slot)) +
+    const was = data.featsById.get(state.feats[slot.id]);
+    item.querySelector('.feat-body').innerHTML = (was?.id === f.id ? '' : previewHtml({ feats: { ...state.feats, [slot.id]: f.id } }, was?.name))
+      + featDetails(f, checkFeat(f, featContextFor(slot), slot)) +
       (takenElsewhere(slot.id).has(f.id) && !canRepeat(f)
         ? '<p class="hint">You already have this feat in another slot, and it can only be taken once.</p>'
         : `<button type="button" class="primary" data-pick="${esc(f.id)}">Choose ${esc(f.name)}</button>`);

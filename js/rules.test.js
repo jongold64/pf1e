@@ -2674,6 +2674,14 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { numberChanges } = await import('./preview.js');
+    const before = [{ label: 'Initiative', value: 2, signed: true }, { label: 'AC', value: 19 }, { label: 'Speed', value: 30, unit: ' ft.' }, { label: 'Sword attack', value: '+5' }, { label: 'Fly', value: 3 }];
+    const after = [{ label: 'Initiative', value: 6, signed: true }, { label: 'AC', value: 19 }, { label: 'Speed', value: 20, unit: ' ft.' }, { label: 'Sword attack', value: '+6' }];
+    check('preview: what moves, in words', numberChanges(before, after).join(' | '), 'Initiative +4 (now +6) | Speed −10 ft. (now 20 ft.) | Sword attack +5 → +6');
+    check('preview: nothing moves, nothing listed', numberChanges(before, before).length, 0);
+    check('preview: a signed number going below 0', numberChanges([{ label: 'Will', value: 1, signed: true }], [{ label: 'Will', value: -1, signed: true }])[0], 'Will −2 (now −1)');
+  }
+  {
     const { tidyBackups, needsBackup, agoWords } = await import('./backup.js');
     const D = 864e5, now = 100 * D;
     check('backup: never copied, made 20 days ago: note', needsBackup({ changed: now - D, made: now - 20 * D, backup: undefined, now }), true);

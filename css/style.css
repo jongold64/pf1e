@@ -1567,3 +1567,6 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 .backup-note[hidden] { display: none; }
 .backup-buttons { display: inline-flex; gap: 6px; margin-left: auto; }
 .backup-buttons button { min-height: 40px; padding: 0 14px; }
+/* Preview before choosing: what a feat, trait or item would change, at the top of its details. */
+.preview { border-left: 4px solid var(--good); background: color-mix(in srgb, var(--good) 8%, var(--card)); padding: 6px 10px; border-radius: 6px; margin: 6px 0 10px; }
+.preview .plain-list { margin: 4px 0 0; }
