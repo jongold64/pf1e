@@ -2674,6 +2674,12 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { tidyTextSize, stepTextSize } = await import('./text-size.js');
+    check('text size: A+ from normal is 115%, again 130%', `${stepTextSize(1, 1)} ${stepTextSize(1.15, 1)}`, '1.15 1.3');
+    check('text size: stops at the ends', `${stepTextSize(1.5, 1)} ${stepTextSize(0.85, -1)}`, '1.5 0.85');
+    check('text size: a saved size that isn’t a step is normal', `${tidyTextSize('2')} ${tidyTextSize(null)} ${tidyTextSize('1.3')}`, '1 1 1.3');
+  }
+  {
     const { tidyRolls, rollWhen, ROLLS_KEPT } = await import('./roll-ui.js');
     const at = new Date(2026, 11, 6, 14, 5).getTime();
     check('roll history: today shows the time', rollWhen(at, new Date(2026, 11, 6, 20, 0).getTime()), '2:05 pm');

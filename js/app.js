@@ -91,6 +91,7 @@ import { HERO_POINT_USES, heroPointMax, heroPointsAfter, clampHeroPoints, spendH
 import { randomDie, rollDamage } from './dice.js';
 import { yourTurn, TURN_RULES } from './turn-help.js';
 import { PLACE_KEY, tidyPlaces, placeToOpen } from './place.js';
+import { TEXT_KEY, TEXT_SIZES, tidyTextSize, stepTextSize } from './text-size.js';
 import { HP_LOG_MAX, hpDiff, logHp, takeBackHp, hpLogWords } from './hp-log.js';
 import { weaponSummaries } from './tab-weapons.js';
 import { ALIGNMENTS, ALIGNMENT_NAMES, alignmentProblems } from './alignment.js';
@@ -2053,6 +2054,27 @@ function markPlayTodo() {
 // Colors: Auto (the device's light or dark), Light or Dark, kept on this device (index.html sets it before drawing).
 const THEME_KEY = 'pf1e-builder-theme';
 const THEMES = { auto: '◐ Auto', light: '☀ Light', dark: '☾ Dark' };
+// Text size (text-size.js): A− and A+ step it; the page's base size sets every text size at once. The buttons say the
+// size now and gray out at the ends.
+function showTextSize(size) {
+  document.documentElement.style.fontSize = size === 1 ? '' : `${size * 100}%`;
+  if (size >= 1.3) document.documentElement.dataset.text = 'big'; else delete document.documentElement.dataset.text;
+  $('text-smaller').disabled = size === TEXT_SIZES[0];
+  $('text-bigger').disabled = size === TEXT_SIZES.at(-1);
+  for (const id of ['text-smaller', 'text-bigger']) $(id).title = `Text size ${Math.round(size * 100)}%`;
+  requestAnimationFrame(() => fitLines());
+}
+function textSizeNow() {
+  try { return tidyTextSize(localStorage.getItem(TEXT_KEY)); } catch { return 1; }
+}
+function stepText(dir) {
+  const size = stepTextSize(textSizeNow(), dir);
+  try { if (size === 1) localStorage.removeItem(TEXT_KEY); else localStorage.setItem(TEXT_KEY, String(size)); } catch { /* blocked */ }
+  showTextSize(size);
+  // The Character tab fits its cards to the room they have: fit them again at the new size.
+  if (tab === 'build' && view) drawBuild();
+}
+
 function showTheme() {
   let t = 'auto';
   try { t = localStorage.getItem(THEME_KEY) || 'auto'; } catch { /* blocked */ }
@@ -2136,6 +2158,9 @@ function buildControls() {
     }
   });
   $('theme-toggle').addEventListener('click', nextTheme);
+  $('text-smaller').addEventListener('click', () => stepText(-1));
+  $('text-bigger').addEventListener('click', () => stepText(1));
+  showTextSize(textSizeNow());
   showTheme();
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 

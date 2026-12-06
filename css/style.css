@@ -267,12 +267,19 @@ button.link { border: 0; background: none; color: var(--accent); min-height: 0; 
   padding: 0 0.4em; white-space: nowrap; font-size: 1rem; font-size: clamp(0.95rem, 1.5cqi, 1.05rem);
 }
 /* (Tablet and laptop: two even rows of seven, the Play and colors buttons at the end.) */
-@media (min-width: 700px) { .tabs { grid-template-columns: repeat(7, 1fr); } }
+@media (min-width: 700px) { .tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
 /* Play and the colors button: set apart from the tabs by an outline. */
 .tabs .tab-tool { border: 1px solid var(--border); border-radius: 6px; font-weight: 600; }
 /* Play mode: only the Character tab, with All tabs and the colors button beside it. */
-body.play .tabs { grid-template-columns: 2fr; grid-auto-flow: column; grid-auto-columns: 1fr; }
+body.play .tabs { grid-template-columns: 2fr; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+/* Big text (A+ to 130% or more): a tab's label may take two lines rather than push the bar wider than the screen. */
+html[data-text="big"] .tabs button { white-space: normal; line-height: 1.15; padding-top: 4px; padding-bottom: 4px; }
+@media (min-width: 700px) { html[data-text="big"] body:not(.play) .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .tabs .tab-tool[hidden] { display: none; }
+/* A− and A+ share one cell of the tab grid. */
+.tabs .tab-tool-pair { display: flex; gap: 4px; }
+.tabs .tab-tool-pair .tab-tool { flex: 1; min-width: 0; padding-left: 2px; padding-right: 2px; }
+.tabs .tab-tool:disabled { opacity: .45; }
 /* What's next: tinted like a tab with something to do. */
 .tabs #next-todo { background: var(--todo-bg); }
 body.play .tabs [data-tab]:not([data-tab="build"]) { display: none; }
@@ -947,7 +954,7 @@ table.srd-table caption { text-align: left; font-weight: 600; padding: 4px 0; }
 .b-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
 .b-skills > div { display: flex; align-items: center; gap: 4px; min-height: 32px; }
 /* Numbers card rows on one grid: label, value, d20, ?, note; abilities split the value into score and modifier. */
-.b-stat, .b-ab { display: grid; grid-template-columns: 42px 28px 34px 30px 30px auto; align-items: center; justify-items: start; column-gap: 4px; min-height: 32px; }
+.b-stat, .b-ab { display: grid; grid-template-columns: 2.625rem 1.75rem 2.125rem 1.875rem 1.875rem auto; align-items: center; justify-items: start; column-gap: 4px; min-height: 32px; }
 .b-stat > b { grid-column: span 2; white-space: nowrap; }
 .b-stat > b, .b-ab > b { font-size: 0.95rem; }
 .b-stat > .muted, .b-ab > .muted { white-space: nowrap; }
@@ -1170,7 +1177,7 @@ button.skill-details.q-details.on, button.skill-details.q-details[aria-expanded=
 /* Abilities and Saves, larger, in its popup. */
 .b-big { font-size: 1.15rem; }
 .b-big .b-split { grid-template-columns: 1fr 1fr; gap: 0 28px; }
-.b-big .b-stat, .b-big .b-ab { grid-template-columns: 52px 40px 48px 40px 40px auto; min-height: 44px; }
+.b-big .b-stat, .b-big .b-ab { grid-template-columns: 3.25rem 2.5rem 3rem 2.5rem 2.5rem auto; min-height: 44px; }
 .b-big .b-stat > b, .b-big .b-ab > b { font-size: 1.5rem; }
 .b-big .roll-button .d20 { width: 26px; height: 26px; }
 @media (max-width: 600px) { .b-big .b-split { grid-template-columns: 1fr; } }
@@ -1378,7 +1385,7 @@ dialog.amount-dialog { margin: 6vh auto auto; }
 /* The banner: the portrait with the ability scores in a column under it, as wide as they need; the rest to its right. */
 .b-pic-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; }
 .b-banner-ab { background: var(--card); border: 2px solid var(--accent); border-radius: 10px; padding: 4px 6px; }
-.b-banner .b-banner-ab .b-ab { grid-template-columns: 34px 26px 30px 28px 28px; column-gap: 2px; min-height: 30px; }
+.b-banner .b-banner-ab .b-ab { grid-template-columns: 2.125rem 1.625rem 1.875rem 1.75rem 1.75rem; column-gap: 2px; min-height: 30px; }
 .b-banner .b-banner-ab .b-ab > b { font-size: 1.05rem; }
 .b-banner .b-banner-ab .b-ab > span:first-child { color: var(--text); font-weight: 700; }
 /* The portrait as wide as the ability scores under it (square). */

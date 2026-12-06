@@ -16,6 +16,8 @@
   <!-- Light or dark colors as chosen on this device (the button above the tabs), set before the page draws so it
        doesn't flash; none chosen (Auto) follows the device. -->
   <script>try { const t = localStorage.getItem('pf1e-builder-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <!-- Text size (A− / A+, js/text-size.js), set before the page draws so it doesn't jump. -->
+  <script>try { const s = Number(localStorage.getItem('pf1e-builder-text')); if ([0.85, 1.15, 1.3, 1.5].includes(s)) { document.documentElement.style.fontSize = `${s * 100}%`; if (s >= 1.3) document.documentElement.dataset.text = 'big'; } } catch (e) {}</script>
 </head>
 <body>
   <header>
@@ -66,6 +68,8 @@
       <button type="button" class="tab-tool" id="play-toggle" aria-pressed="false">▶ Play</button>
       <!-- Colors: Auto (follows the device), Light or Dark, kept on this device. -->
       <button type="button" class="tab-tool" id="theme-toggle">◐ Auto</button>
+      <!-- Text size: smaller or bigger, kept on this device. -->
+      <span class="tab-tool-pair"><button type="button" class="tab-tool" id="text-smaller" aria-label="Smaller text">A−</button><button type="button" class="tab-tool" id="text-bigger" aria-label="Bigger text">A+</button></span>
     </nav>
     <!-- What the open tab still needs (its tab is tinted light red), set by renderTabTodo. -->
     <p id="tab-todo-note" class="tab-todo-note" hidden></p>
@@ -436,7 +440,7 @@
           under <b>▶ Full rules text</b>: tap it to read everything.</p>
 
         <details>
-          <summary>Undo, What's next, play mode, picking up where you left off, and light or dark colors</summary>
+          <summary>Undo, What's next, play mode, picking up where you left off, light or dark colors, and text size</summary>
           <ul>
             <li><b>➜ What's next</b>, beside Play, shows while a choice is still to make (its tooltip says which). Tap it to go
               to that tab and the card the choice is on, in the order a character is built: race, ability scores, class,
@@ -458,6 +462,10 @@
             <li><b>Colors</b>: the button beside Play switches between <b>◐ Auto</b> (light or dark, following the iPad or computer,
               which may change with the time of day), <b>☀ Light</b> and <b>☾ Dark</b>. Each device remembers its own choice, for
               every character.</li>
+            <li><b>Text size</b>: <b>A−</b> and <b>A+</b>, after the colors button, make all the app's text smaller or bigger, in
+              steps from 85% to 150% (the buttons gray out at the ends; point at one to see the size now). Each device
+              remembers its own size. At the bigger sizes the tabs take more rows; the Character tab's cards still grow to fill
+              the room they have, so A− mostly shows on the other tabs.</li>
           </ul>
         </details>
 
