@@ -23,9 +23,10 @@ export function freeSpellsFor(app, view, cls, maxLevel) {
     ...(cls.id === 'oracle' ? oracleFreeSpells(data.spells, { classLevel, maxLevel, kind: heal.kind,
       mystery: state.mystery, mysteryText: data.mysteryByName?.get(state.mystery)?.bonus_spells }) : []),
     ...(app.pathSpells?.(cls.id) || []).flatMap(p => pathFreeSpells(data.spells, { classId: cls.id, classLevel, list: p.spells, label: p.label })),
-  ].filter((f, i, all) => !state.spells.includes(f.spell.id) && all.findIndex(g => g.spell.id === f.spell.id) === i);
+  ].filter((f, i, all) => all.findIndex(g => g.spell.id === f.spell.id) === i);
   const spontaneous = HEALING_CLASSES[cls.id] === 'spontaneous' ? healingSpells(data.spells, cls.id, heal.kind).filter(s => s.levels[cls.id] <= maxLevel) : [];
-  return { heal, free, spontaneous };
+  // (A free spell also chosen, say before it came free, is listed once, as free, and not counted against spells known.)
+  return { heal, free, spontaneous, freeIds: new Set(free.map(f => f.spell.id)) };
 }
 
 // The numbers behind each spell line shown in My spells, by key, for its Details popup.
@@ -148,7 +149,8 @@ export function spellsLeftToChoose(app, view) {
   const { cls, table, maxLevel } = listClass(app, view);
   if (maxLevel < 0 || !app.data.spells.some(s => s.levels[cls.id] !== undefined)) return none;
   const byId = new Map(app.data.spells.map(s => [s.id, s]));
-  const levels = app.state.spells.map(id => byId.get(id)?.levels[cls.id]).filter(lv => lv !== undefined);
+  const { freeIds } = freeSpellsFor(app, view, cls, maxLevel);
+  const levels = app.state.spells.filter(id => !freeIds.has(id)).map(id => byId.get(id)?.levels[cls.id]).filter(lv => lv !== undefined);
   const known = (table?.rows || []).filter(r => r.known !== null && r.canCast);
   if (known.length) return { spellsLeft: known.reduce((n, r) => n + Math.max(0, r.known - levels.filter(lv => lv === r.spellLevel).length), 0), noSpells: false };
   return { spellsLeft: 0, noSpells: !levels.length };
@@ -158,7 +160,8 @@ function renderMySpells(app, view) {
   lineDetails.clear();
   const { cls, level, table, maxLevel } = listClass(app, view);
   const byId = new Map(app.data.spells.map(s => [s.id, s]));
-  const chosen = app.state.spells.map(id => byId.get(id)).filter(Boolean);
+  const { heal, free, spontaneous: spont, freeIds } = freeSpellsFor(app, view, cls, maxLevel);
+  const chosen = app.state.spells.filter(id => !freeIds.has(id)).map(id => byId.get(id)).filter(Boolean);
   const hasList = app.data.spells.some(s => s.levels[cls.id] !== undefined);
   $('my-spells-card').hidden = !hasList && !chosen.length;
   if ($('my-spells-card').hidden) return;
@@ -202,7 +205,6 @@ function renderMySpells(app, view) {
         ${numbers.length ? `<span class="spell-numbers">${numbers.join('')}</span>` : '<p class="hint">No attack, save or damage to work out.</p>'}
       </div></li>`;
   };
-  const { heal, free, spontaneous: spont } = freeSpellsFor(app, view, cls, maxLevel);
   const groups = [];
   // Cure or inflict: chosen here where the class may choose (an oracle; a neutral cleric or warpriest), else by alignment.
   if (heal) {
@@ -253,7 +255,8 @@ function popSpellLevel(app, lv) {
   const view = app.view;
   const { cls, table, maxLevel } = listClass(app, view);
   const row = (table?.rows || []).find(r => r.spellLevel === lv);
-  const chosen = app.state.spells.map(id => app.data.spells.find(s => s.id === id)).filter(s => s && s.levels[cls.id] === lv);
+  const { freeIds } = freeSpellsFor(app, view, cls, maxLevel);
+  const chosen = app.state.spells.filter(id => !freeIds.has(id)).map(id => app.data.spells.find(s => s.id === id)).filter(s => s && s.levels[cls.id] === lv);
   const known = row?.known ?? null;
   const rows = [['Chosen', String(chosen.length)],
     ...(known !== null ? [[`Spells known (${cls.name} table)`, String(known)]] : []),
@@ -327,7 +330,8 @@ function spellPickHtml(app) {
 function levelButtonsHtml(app, onList) {
   const { cls, table, maxLevel } = listClass(app, app.view);
   const byId = new Map(app.data.spells.map(s => [s.id, s]));
-  const chosen = app.state.spells.map(id => byId.get(id)?.levels[cls.id]).filter(lv => lv !== undefined);
+  const { freeIds } = freeSpellsFor(app, app.view, cls, maxLevel);
+  const chosen = app.state.spells.filter(id => !freeIds.has(id)).map(id => byId.get(id)?.levels[cls.id]).filter(lv => lv !== undefined);
   const buttons = [];
   for (let lv = 0; lv <= 9; lv++) {
     const total = onList.filter(s => s.levels[cls.id] === lv).length;

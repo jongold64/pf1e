@@ -522,7 +522,7 @@ function renderSpells(app, view, parts, useDaily = () => '') {
     // or warpriest's cure or inflict spells), up to the highest level it can cast.
     const rows = spellsPerDay({ cls: c.cls, level: c.effectiveLevel, scores: view.stats.scores })?.rows || [];
     const castable = rows.filter(r => r.canCast && ((r.total ?? 0) > 0 || (r.known ?? 0) > 0));
-    const { heal, free, spontaneous } = freeSpellsFor(app, view, c.cls, castable.length ? Math.max(...castable.map(r => r.spellLevel)) : -1);
+    const { heal, free, spontaneous, freeIds } = freeSpellsFor(app, view, c.cls, castable.length ? Math.max(...castable.map(r => r.spellLevel)) : -1);
     const spontLine = spontaneous.length ? `<div class="b-spell-level"><h4 class="b-sub">Spontaneous ${esc(heal.kind)} spells <small class="muted">(lose a prepared spell of the same level or higher)</small></h4>
       <div class="b-spell-list">${spontaneous.map(s => `<div class="b-feat"><span>${esc(s.name)} <small class="muted">${ORD(s.levels[cid])}</small></span>${plus('spell', s.id, s.name)}${nums(s)}</div>`).join('')}</div></div>` : '';
     const head = `<p><b>${esc(c.cls.name)}</b> · caster level ${c.effectiveLevel} · concentration ${signed(c.effectiveLevel + mod)}${roll(check(`${c.cls.name} concentration`, c.effectiveLevel + mod), 'concentration')} · save DC 10 + spell level ${signed(mod)}</p>`;
@@ -535,7 +535,7 @@ function renderSpells(app, view, parts, useDaily = () => '') {
       return head + (levels || '<p class="muted">Nothing prepared yet: prepare today\'s spells on the Spells tab.</p>') + spontLine;
     }
     // Spells known (chosen, and an oracle's free ones at the level she casts them): each on its own line with a ?.
-    const known = [...state.spells.map(id => byId.get(id)).filter(s => s && s.levels[cid] !== undefined).map(s => ({ s, lv: s.levels[cid] })),
+    const known = [...state.spells.filter(id => !freeIds.has(id)).map(id => byId.get(id)).filter(s => s && s.levels[cid] !== undefined).map(s => ({ s, lv: s.levels[cid] })),
       ...free.map(f => ({ s: f.spell, lv: f.level, free: true }))];
     const lvls = [...new Set(known.map(k => k.lv))].sort((a, b) => a - b);
     return head + (lvls.map(lv => `<div class="b-spell-level"><h4 class="b-sub">${lv === 0 ? 'Cantrips' : `${ORD(lv)} level ${useDaily(`${c.cls.name} ${ORD(lv)}-level spells`)}`}</h4><div class="b-spell-list">${known.filter(k => k.lv === lv)
