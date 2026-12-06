@@ -2674,6 +2674,12 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { stampOf, isNewer } = await import('./update-check.js');
+    const hd = o => new Headers(o);
+    check('update: the last-changed time is the stamp, else the tag', `${stampOf(hd({ 'last-modified': 'Sun, 06 Dec 2026 21:29:32 GMT', etag: 'x' }))} | ${stampOf(hd({ etag: '"abc"' }))} | ${stampOf(hd({}))}`, 'Sun, 06 Dec 2026 21:29:32 GMT | "abc" | ');
+    check('update: newer only when both stamps are known and differ', `${isNewer('a', 'b')} ${isNewer('a', 'a')} ${isNewer('', 'b')} ${isNewer('a', '')}`, 'true false false false');
+  }
+  {
     const { partyHp, partySaves, partyOrder } = await import('./party.js');
     check('party: full HP', JSON.stringify(partyHp(null, 48)), JSON.stringify({ text: '48 / 48', state: '' }));
     check('party: half or less is low, with temp', JSON.stringify(partyHp(20, 48, 5)), JSON.stringify({ text: '20 / 48 +5 temp', state: 'low' }));

@@ -1584,3 +1584,5 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 .party .party-hp { font-weight: 700; }
 .party .party-hp-low { color: var(--warn); }
 .party .party-hp-down { color: var(--bad); }
+/* The update-ready banner: the backup note's look, with the green of good news. */
+.update-note { border-left-color: var(--good); }

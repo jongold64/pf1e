@@ -77,6 +77,10 @@
     <p id="tab-todo-note" class="tab-todo-note" hidden></p>
     <!-- The backup reminder: a character changed and not copied off this device for two weeks (js/backup.js). -->
     <div id="backup-note" class="backup-note" role="status" hidden></div>
+    <!-- A new version of the app is on the site (js/update-check.js): Reload gets it. -->
+    <div id="update-note" class="backup-note update-note" role="status" hidden><span><b>A new version of the app is ready.</b>
+      Reload to get it (your characters are saved).</span>
+      <span class="backup-buttons"><button type="button" class="primary" id="update-reload">Reload</button><button type="button" id="update-later">Later</button></span></div>
 
     <!-- Character -->
     <main class="tab-panel" id="tab-character" role="tabpanel">
@@ -481,7 +485,11 @@
             <li><b>Laptop (Edge or Chrome):</b> click the install icon at the right end of the address bar, or open the menu and
               choose <b>Apps → Install this site as an app</b>.</li>
             <li>It gets its own icon and opens full screen. After the first visit it works with no internet; when you're online it
-              picks up updates by itself (close and reopen it to see them).</li>
+              picks up updates by itself.</li>
+            <li><b>Updates:</b> when a new version of the app is put on the site, a green note under the tabs says <b>A new
+              version of the app is ready</b> within a few minutes (it checks when the app comes back on screen, and every few
+              minutes while it's open). <b>Reload</b> gets it; your characters are saved, so nothing is lost. <b>Later</b> hides
+              the note until the app is opened again.</li>
             <li><b>On an iPad or iPhone</b> the home-screen app keeps its own saved characters, separate from Safari's. To bring a
               character over, <b>Export</b> it in Safari, then <b>Import</b> that file in the app.</li>
           </ul>

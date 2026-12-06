@@ -95,6 +95,7 @@ import { PLACE_KEY, tidyPlaces, placeToOpen } from './place.js';
 import { TEXT_KEY, TEXT_SIZES, tidyTextSize, stepTextSize } from './text-size.js';
 import { numberChanges } from './preview.js';
 import { partyHp, partySaves, partyOrder } from './party.js';
+import { watchForUpdates } from './update-check.js';
 import { HP_LOG_MAX, hpDiff, logHp, takeBackHp, hpLogWords } from './hp-log.js';
 import { weaponSummaries } from './tab-weapons.js';
 import { ALIGNMENTS, ALIGNMENT_NAMES, alignmentProblems } from './alignment.js';
@@ -6755,3 +6756,8 @@ start();
 
 // The offline helper (sw.js): keeps a copy of the app and its data so it works with no internet once installed.
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// The update-ready banner: Reload gets the new version (characters are saved as they change); Later hides it until the
+// app is opened again.
+watchForUpdates(() => { $('update-note').hidden = false; });
+$('update-reload').addEventListener('click', () => { save(); location.reload(); });
+$('update-later').addEventListener('click', () => { $('update-note').hidden = true; });
