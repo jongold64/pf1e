@@ -42,3 +42,17 @@ export function tabsToDo(left = {}, names = {}) {
   else if (left.noSpells) out.spells = 'Choose your spells';
   return out;
 }
+
+// What's next (the button above the tabs): the first tab with something left, in the order a character is built (race,
+// abilities, class, skills, feats and traits, spells), or Classes first when the XP reaches a level not yet added; and the
+// card on it to scroll to ('' for the top of the tab). todo: tabsToDo's result. Returns { tab, card, why } or null.
+const NEXT_ORDER = ['character', 'abilities', 'classes', 'skills', 'feats', 'spells'];
+export function nextToDo(todo = {}) {
+  const order = todo.build ? ['classes', ...NEXT_ORDER.filter(t => t !== 'classes')] : NEXT_ORDER;
+  const tab = order.find(t => todo[t]);
+  if (!tab) return null;
+  const why = todo[tab];
+  const card = { character: 'race-card', skills: 'skills-card', spells: 'spell-add-card',
+    feats: /\bfeats?\b/.test(why) ? 'feats-card' : 'traits-card' }[tab] || '';
+  return { tab, card, why };
+}

@@ -56,7 +56,7 @@ import { archetypeBonusEffects } from './archetype-bonuses.js';
 import { dailyUses, powerUses, usesLeft } from './daily.js';
 import { popWeaponPart, showAttackDetails, showCombatSwitch, popKiWeapons, popBond } from './tab-weapons.js';
 import { popSpell, preparers, slotCount, spellsLeftToChoose, spellDetails } from './tab-spells.js';
-import { tabsToDo } from './tab-todo.js';
+import { tabsToDo, nextToDo } from './tab-todo.js';
 import { popBuff, popOnNow } from './tab-effects.js';
 import { popSource, itemRowChange, itemRowClick, ownedSources } from './item-rows.js';
 import { ownedItemUses } from './item-uses.js';
@@ -1853,6 +1853,23 @@ function setPlay(on) {
   markPlayTodo();
   if (on) showTab('build');
 }
+// What's next: shown while a choice is left; goes to its tab (bringing all the tabs back in play mode) and scrolls to
+// the card it's on, below the tab bar; the line under the tabs says what's left there.
+function markNextTodo() {
+  const n = nextToDo(tabTodo);
+  const b = $('next-todo');
+  b.hidden = !n;
+  b.title = n ? `Next: ${n.why}` : '';
+}
+function goNextTodo() {
+  const n = nextToDo(tabTodo);
+  if (!n) return;
+  showTab(n.tab);
+  const card = n.card && $(n.card);
+  const top = card && !card.hidden ? card.getBoundingClientRect().top + scrollY - document.querySelector('.tabs').offsetHeight - 12 : 0;
+  scrollTo({ top: Math.max(0, top) });
+}
+
 // In play mode, All tabs is tinted when a tab has something to do (a level reached, say), with what in its tooltip.
 function markPlayTodo() {
   const left = Object.values(tabTodo);
@@ -1937,6 +1954,7 @@ function buildControls() {
 
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   $('play-toggle').addEventListener('click', () => setPlay(!play));
+  $('next-todo').addEventListener('click', goNextTodo);
   $('theme-toggle').addEventListener('click', nextTheme);
   showTheme();
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
@@ -4734,6 +4752,7 @@ function renderTabTodo() {
   tabTodo = todo;
   showTabTodo();
   markPlayTodo();
+  markNextTodo();
   for (const b of document.querySelectorAll('.tabs [data-tab]')) {
     const why = todo[b.dataset.tab];
     b.classList.toggle('todo', !!why);

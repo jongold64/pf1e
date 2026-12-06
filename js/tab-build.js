@@ -478,8 +478,8 @@ export function renderBuild(app, view, parts) {
     ${detRows.length ? `<dl>${detRows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
     ${det.story ? paragraphs(det.story) : ''}</section>` : '';
   const notesCard = aboutCard + card('Notes', `<textarea id="b-notes" rows="5" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>`, tap('notes'));
-  // On the left, by how often each is used at the table: Actions, companions, Defense, Gear, class features, then About
-  // and Notes; every skill on the right, in full (no scrolling), then feats and traits.
+  // On the left, by how often each is used at the table: Actions, companions, Defense, class features, then About and
+  // Notes; on the right every skill, in full (no scrolling), then feats and traits, then Gear.
   // The highlighted row's extras: initiative, hero points, the class's main pools (what's left; tap to check them off),
   // each caster's spell DC and concentration, and the Daily uses popup / New day.
   const MAIN_POOL = /^(Rage|Bloodrage|Bardic performance|Raging song|Ki pool|Grit|Panache|Arcane pool|Arcane reservoir|Phrenic pool|Inspiration|Bombs|Blessings|Fervor|Channel|Lay on hands|Touch of corruption|Smite|Judgment|Challenge|Wild shape)/i;
@@ -502,9 +502,8 @@ export function renderBuild(app, view, parts) {
   box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab">${abilityRows}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRound}${bannerRes}</div></div></div>
     <div class="b-main">
       <div>${left[1]}${comps}${left[2]}
-        ${card('Gear', gearHtml, tap('gear'))}
         ${features ? card('Class features and choices', featureSummary, tap('features')) : ''}${notesCard}</div>
-      <div>${card('Skills', skills, tap('skills'))}${card('Feats and traits', featList, tap('feats'))}</div>
+      <div>${card('Skills', skills, tap('skills'))}${card('Feats and traits', featList, tap('feats'))}${card('Gear', gearHtml, tap('gear'))}</div>
     </div>`;
   fitCards(box, true);
   // Fit them again when the screen turns or the window changes width.

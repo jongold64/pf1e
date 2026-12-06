@@ -34,7 +34,7 @@ import { proficiencyTest, strToDamage, formatDamage, weaponAttack, weaponCost, w
 import { raceTerms } from './race-terms.js';
 import { racialAc, combatManeuvers, initiative, currentHp, changeHp, hpStatus, channelEnergy, layOnHands, smite,
          carryingCapacity, encumbrance, slowedSpeed, fastMovement } from './rules.js';
-import { tabsToDo } from './tab-todo.js';
+import { tabsToDo, nextToDo } from './tab-todo.js';
 import { talentedMonkPicks, talentedMonkEffects, talentedMonkDaily, talentedMonkFeats, tmFastMovement, unfetteredBonus, deadlyStrikesDie,
          styleWeapon, simpleCritical, tmFlurryBabs, armorAllows } from './talented-monk.js';
 import { exportData, importData, exportedDate, shortDate, idDate, nextCharacter, exportFileName } from './storage.js';
@@ -1017,6 +1017,12 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
   check('Ancestral Arms, exotic weapon', raceBonusFeats(arms, { 'Ancestral Arms': 'bastard-sword' }, wpns)[0].feat, 'Exotic Weapon Proficiency');
   check('Ancestral Arms, not chosen yet', raceBonusFeats(arms, {}, wpns)[0].value, '');
   check('no racial bonus feat for a human', raceBonusFeats({ traits: [{ name: 'Bonus Feat' }] }).length, 0);
+  check('what’s next: nothing left', nextToDo({}), null);
+  check('what’s next: race before skills', JSON.stringify(nextToDo({ skills: '2 skill ranks left to spend', character: 'Choose a race' })), JSON.stringify({ tab: 'character', card: 'race-card', why: 'Choose a race' }));
+  check('what’s next: a level to add comes first', nextToDo({ abilities: 'x', classes: 'Your XP reaches level 6: add 1 level', build: 'Level up' }).tab, 'classes');
+  check('what’s next: a trait (no feat) goes to the Traits card', nextToDo({ feats: '1 trait to choose' }).card, 'traits-card');
+  check('what’s next: a feat goes to the Feats card', nextToDo({ feats: '1 feat to choose (level 5); 1 trait to choose' }).card, 'feats-card');
+  check('what’s next: the Character tab’s level-up note alone isn’t a place to go', nextToDo({ build: 'Level up' }), null);
   check('finished character: no tab to do', JSON.stringify(tabsToDo({ pointsLeft: 0, ranksLeft: 0, featsLeft: 0 })), '{}');
   check('new character: build and classes to do', Object.keys(tabsToDo({ noRace: true, noClass: true, classChoicesLeft: 2 })).join(','), 'character,classes');
   check('racial bonus feat to choose', tabsToDo({ raceFeatsLeft: 1 }).character, '1 racial bonus feat choice to make');

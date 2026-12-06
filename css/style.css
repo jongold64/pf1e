@@ -270,7 +270,10 @@ button.link { border: 0; background: none; color: var(--accent); min-height: 0; 
 /* Play and the colors button: set apart from the tabs by an outline. */
 .tabs .tab-tool { border: 1px solid var(--border); border-radius: 6px; font-weight: 600; }
 /* Play mode: only the Character tab, with All tabs and the colors button beside it. */
-body.play .tabs { grid-template-columns: 2fr 1fr 1fr; }
+body.play .tabs { grid-template-columns: 2fr; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.tabs .tab-tool[hidden] { display: none; }
+/* What's next: tinted like a tab with something to do. */
+.tabs #next-todo { background: var(--todo-bg); }
 body.play .tabs [data-tab]:not([data-tab="build"]) { display: none; }
 .tabs button.todo { background: var(--todo-bg); }
 .tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
