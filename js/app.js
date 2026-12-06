@@ -82,7 +82,8 @@ import { classWithArchetypes, archetypeConflict, replacedEntries, featureDescrip
 import { raceWithAlternates, replacedTraits, alternateConflict, favoredOption, favoredOptionTotal, favoredChoices, raceBonusFeats } from './race-options.js';
 import { traitEffects, traitSlotCount, traitCombat } from './traits.js';
 import { initTraits, renderTraits } from './tab-traits.js';
-import { openRoster, saveRoster, loadCharacter, saveCharacter, removeCharacter, setArchived, nextCharacter, newId, exportData, importData, exportedDate, shortDate, exportFileName } from './storage.js';
+import { openRoster, saveRoster, loadCharacter, saveCharacter, removeCharacter, setArchived, nextCharacter, newId, idDate, exportData, importData, exportedDate, shortDate, exportFileName } from './storage.js';
+import { BACKUP_KEY, tidyBackups, needsBackup, agoWords } from './backup.js';
 import { folderSaveSupported, savedFolder, chooseFolder, saveToFolder } from './folder-save.js';
 import { buildSheet } from './sheet.js';
 import { initRolls, rollButton, setRollOptions, setRollWho, rollHistory, clearRolls, rollLinesHtml, rollWhen } from './roll-ui.js';
@@ -292,6 +293,37 @@ let currentId = null;
 // opening tab's scroll of 0 would overwrite it).
 let places = {};
 let placeReady = false;
+
+// The backup reminder (backup.js): when each character last left this device (Export, Send, Import), and Later.
+let backups = null;
+function backupsNow() {
+  if (!backups) { try { backups = tidyBackups(JSON.parse(localStorage.getItem(BACKUP_KEY)), roster.characters.map(c => c.id)); } catch { backups = {}; } }
+  return backups;
+}
+function saveBackups() {
+  try { localStorage.setItem(BACKUP_KEY, JSON.stringify(tidyBackups(backups, roster.characters.map(c => c.id)))); } catch { /* not saved */ }
+}
+// The open character was copied off the device (or Later: put the note off a week).
+function markBackup(later = false) {
+  const b = backupsNow();
+  backups = { ...b, [currentId]: later ? { ...(b[currentId] || { at: 0 }), later: Date.now() } : { at: Date.now() } };
+  saveBackups();
+  showBackupNote();
+}
+// The note under the tabs, when the open character needs a copy.
+function showBackupNote() {
+  const note = $('backup-note');
+  const entry = roster?.characters.find(c => c.id === currentId);
+  const made = idDate(currentId);
+  const backup = entry && backupsNow()[currentId];
+  const show = entry && needsBackup({ changed: Date.parse(entry.changed), made: made ? Date.parse(made) : null, backup: backup?.at ? backup : backup?.later ? { later: backup.later } : undefined, now: Date.now() });
+  note.hidden = !show;
+  if (!show) return;
+  const name = esc(characterLabel(state));
+  note.innerHTML = `<span><b>Back up ${name}?</b> ${backup?.at ? `It's changed since its last copy left this device, ${agoWords(Date.now() - backup.at)} ago.` : `It hasn't been copied off this device yet.`}
+      Safari can erase saved characters when the app isn't used for a while (and clearing the browser's history deletes them).</span>
+    <span class="backup-buttons"><button type="button" class="primary" data-backup="send">Send</button><button type="button" data-backup="export">Export</button><button type="button" data-backup="later">Later</button></span>`;
+}
 function rememberPlace() {
   if (!placeReady || !currentId) return;
   places = { ...places, [currentId]: { tab, play, scroll: Math.round(scrollY) } };
@@ -849,6 +881,7 @@ function initCharacterBar() {
       try {
         // Just the file (a message with it would arrive as a separate clip by AirDrop).
         await navigator.share({ files: [file], title: characterLabel(state) });
+        markBackup();
       } catch (err) {
         if (err?.name !== 'AbortError') alert(`Couldn't send it: ${err?.message || err}`);
       }
@@ -868,6 +901,7 @@ function initCharacterBar() {
         if (!folder) return;  // the folder window was closed
         showFolder(folder);
         btn.textContent = 'Saved ✓';
+        markBackup();
         setTimeout(() => { btn.textContent = 'Export'; }, 2000);
       } catch (err) {
         alert(`Couldn't save to the folder: ${err?.message || err}`);
@@ -877,8 +911,9 @@ function initCharacterBar() {
     const file = new File([text], name, { type: 'application/json' });
     // (A tablet or phone: a touch screen that can share files.)
     if (navigator.maxTouchPoints > 0 && navigator.canShare?.({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: name }); return; } catch (err) { if (err?.name === 'AbortError') return; }
+      try { await navigator.share({ files: [file], title: name }); markBackup(); return; } catch (err) { if (err?.name === 'AbortError') return; }
     }
+    markBackup();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(file);
     a.download = name;
@@ -902,7 +937,15 @@ function initCharacterBar() {
     }
     save();
     addCharacter(character, when || undefined);
+    // (It came from a file, so a copy is already off this device.)
+    markBackup();
   };
+  $('backup-note').addEventListener('click', e => {
+    const b = e.target.closest('[data-backup]')?.dataset.backup;
+    if (b === 'send') $('char-send').click();
+    else if (b === 'export') $('char-export').click();
+    else if (b === 'later') markBackup(true);
+  });
   $('char-import').addEventListener('click', async () => {
     if (window.showOpenFilePicker) {
       try {
@@ -4823,6 +4866,7 @@ window.addEventListener('resize', () => fitLines());
 
 function render() {
   view = computeView();
+  showBackupNote();
   const { race, cls, stats } = view;
   // The Craft tab only for a character who can make things (crafting.js craftingAvailable).
   const crafter = craftingAvailable({ specialties: state.specialties, skills: state.skills, haveFeats: view.haveFeats,

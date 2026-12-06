@@ -2674,6 +2674,18 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { tidyBackups, needsBackup, agoWords } = await import('./backup.js');
+    const D = 864e5, now = 100 * D;
+    check('backup: never copied, made 20 days ago: note', needsBackup({ changed: now - D, made: now - 20 * D, backup: undefined, now }), true);
+    check('backup: never copied, made 5 days ago: no note yet', needsBackup({ changed: now - D, made: now - 5 * D, backup: undefined, now }), false);
+    check('backup: copied 20 days ago, changed since: note', needsBackup({ changed: now - D, made: 0, backup: { at: now - 20 * D }, now }), true);
+    check('backup: copied 20 days ago, unchanged since: no note', needsBackup({ changed: now - 25 * D, made: 0, backup: { at: now - 20 * D }, now }), false);
+    check('backup: Later 3 days ago hides it', needsBackup({ changed: now - D, made: 0, backup: { at: now - 30 * D, later: now - 3 * D }, now }), false);
+    check('backup: Later 8 days ago shows it again', needsBackup({ changed: now - D, made: 0, backup: { at: now - 30 * D, later: now - 8 * D }, now }), true);
+    check('backup: words', [3 * D, 20 * D, 90 * D].map(agoWords).join(' / '), '3 days / 2 weeks / 3 months');
+    check('backup: tidied to characters on the list', Object.keys(tidyBackups({ a: { at: 5 }, b: { at: 'x' }, gone: { at: 1 } }, ['a', 'b'])).join(), 'a');
+  }
+  {
     const { tidyTextSize, stepTextSize } = await import('./text-size.js');
     check('text size: A+ from normal is 115%, again 130%', `${stepTextSize(1, 1)} ${stepTextSize(1.15, 1)}`, '1.15 1.3');
     check('text size: stops at the ends', `${stepTextSize(1.5, 1)} ${stepTextSize(0.85, -1)}`, '1.5 0.85');

@@ -73,6 +73,8 @@
     </nav>
     <!-- What the open tab still needs (its tab is tinted light red), set by renderTabTodo. -->
     <p id="tab-todo-note" class="tab-todo-note" hidden></p>
+    <!-- The backup reminder: a character changed and not copied off this device for two weeks (js/backup.js). -->
+    <div id="backup-note" class="backup-note" role="status" hidden></div>
 
     <!-- Character -->
     <main class="tab-panel" id="tab-character" role="tabpanel">
@@ -508,6 +510,10 @@
               and tap <b>Import</b> to choose it (on the iPad you can also drag it from the Files app onto the page). Between an iPad and
               a Windows laptop, Mail or a shared OneDrive folder works best. Where a browser has no share sheet, Send says so and
               offers Export instead.</li>
+            <li><b>Backup reminder:</b> Safari can erase a website's saved characters when it isn't used for a while, and clearing
+              the browser's history deletes them. So when the open character has changed and no copy has left this device
+              (by Export, Send, or Import from a file) for two weeks, a note under the tabs offers <b>Send</b> and <b>Export</b>.
+              <b>Later</b> hides it for a week. Each device keeps track of its own copies.</li>
             <li><b>Seeing or clearing the saved data</b> (a browser won't open these from a link: copy one and paste it into the
               address bar):
               Edge <code>edge://settings/content/all</code> <button type="button" data-copy="edge://settings/content/all">Copy</button> ·

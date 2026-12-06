@@ -1562,3 +1562,8 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 .roll-hist-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .roll-hist-head .roll-button { margin-left: auto; }
 .roll-hist .roll-lines { margin: 4px 0 0; }
+/* The backup reminder under the tabs: gentle (the page's colors, a thin outline), its buttons at the end. */
+.backup-note { max-width: 900px; margin: -8px auto 12px; padding: 8px 12px; border: 1px solid var(--border); border-left: 5px solid var(--warn); border-radius: 8px; background: var(--card); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.backup-note[hidden] { display: none; }
+.backup-buttons { display: inline-flex; gap: 6px; margin-left: auto; }
+.backup-buttons button { min-height: 40px; padding: 0 14px; }
