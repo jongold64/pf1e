@@ -284,6 +284,11 @@ const app = {
   diminished: cid => diminished(cid),
   extraSlotOn: cid => extraSlotOn(cid),
   domainSpells: cid => domainSpellsFor(cid),
+  // A sorcerer's or bloodrager's bloodline and a witch's patron: their spells, added to spells known (free-spells.js).
+  // (A crossblooded sorcerer picks between two bloodlines' spells: only the first bloodline's are listed.)
+  pathSpells: cid => pathsFor(cid).filter(({ rule, path }) => path?.spells?.length && path.spells_by !== 'spell' && ['bloodline', 'patron'].includes(rule.kind)
+    && (rule.slot || 'bloodline') !== 'bloodline2')
+    .map(({ rule, path }) => ({ label: `${path.name} ${rule.kind}`, spells: path.spells })),
   showAcDetails: column => showAcDetails(column),
   dailyUses: () => dailyUsesFor(),
   popWealth: () => popWealth(),

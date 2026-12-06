@@ -5,6 +5,8 @@
 // - A cleric or warpriest can lose a prepared spell to cast a cure spell (inflict for an evil one) of the same level or
 //   lower: spontaneous casting. A good one uses cure, an evil one inflict, a neutral one chooses (Core Rulebook,
 //   Advanced Class Guide).
+// - A sorcerer's or bloodrager's bloodline and a witch's patron add their spells to her spells known (a witch's to her
+//   familiar) at set class levels, without counting against spells known.
 // The cure spells are those with "cure" in the name, the inflict spells those with "inflict" (on the class's list).
 
 export const HEALING_CLASSES = { oracle: 'known', cleric: 'spontaneous', warpriest: 'spontaneous' };
@@ -26,11 +28,27 @@ export function healingKind(classId, alignment = '', choices = {}) {
   return { kind, canChoose };
 }
 
-// A spell by the name a book's list gives it: "lesser restoration" is "Restoration, Lesser" in the spell data.
+// A spell by the name a book's list gives it: "lesser restoration" and "cat's grace (mass)" are "Restoration, Lesser"
+// and "Cat's Grace, Mass" in the spell data.
 export function spellByName(spells, name) {
-  const want = String(name).toLowerCase().trim();
+  const want = String(name).toLowerCase().trim().replace(/^(.+?) \((.+)\)$/, '$1, $2');
   const flip = n => { const m = n.match(/^(.+?), (.+)$/); return m ? `${m[2]} ${m[1]}` : n; };
   return spells.find(s => s.name.toLowerCase() === want || flip(s.name).toLowerCase() === want) || null;
+}
+
+// The spell level a bloodline or patron spell gained at class level L is cast at, when it isn't on the class's list:
+// a sorcerer's at (L - 1) / 2 (3rd: 1st-level), a bloodrager's at (L - 4) / 3 (7th: 1st-level), a witch's at L / 2.
+const PATH_SPELL_LEVEL = { sorcerer: L => (L - 1) / 2, bloodrager: L => (L - 4) / 3, witch: L => L / 2 };
+
+// A bloodline's or patron's spells known for free at a class level: [{ spell, level, why }]. list: [{ level (class
+// level), name }]; label: "Arcane bloodline", "Agility patron".
+export function pathFreeSpells(spells, { classId, classLevel, list = [], label = '' }) {
+  return list.filter(x => x.level <= classLevel).map(x => {
+    const spell = spellByName(spells, x.name);
+    if (!spell) return null;
+    const level = spell.levels?.[classId] ?? PATH_SPELL_LEVEL[classId]?.(x.level) ?? 0;
+    return { spell, level, why: `${label} spell (level ${x.level})` };
+  }).filter(Boolean);
 }
 
 // A mystery's bonus spells ("detect undead (2nd), lesser restoration (4th), ..."): [{ spell, classLevel }].

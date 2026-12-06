@@ -7,19 +7,22 @@ import { spellContext, spellLines, srCheck, spellstrikeRoll } from './spell-math
 import { SCHOOLS as CS_SCHOOLS, DIE_SIZES as CS_DIE_SIZES, SCALINGS as CS_SCALINGS } from './custom-spells.js';
 import { CASTING_ABILITY } from './rules.js';
 import { rollButton } from './roll-ui.js';
-import { HEALING_CLASSES, healingKind, healingSpells, oracleFreeSpells } from './free-spells.js';
+import { HEALING_CLASSES, healingKind, healingSpells, oracleFreeSpells, pathFreeSpells } from './free-spells.js';
 
 // The spells a class gets without choosing them, for My spells and the Character tab (free-spells.js): an oracle's cure
-// or inflict spells and mystery spells ([{ spell, level, why }], none she chose herself), and a cleric's or warpriest's
-// spontaneous cure or inflict spells. heal: { kind, canChoose } for a class with these, else null.
+// or inflict spells and mystery spells, a bloodline's or patron's spells ([{ spell, level, why }], none chosen by hand),
+// and a cleric's or warpriest's spontaneous cure or inflict spells. heal: { kind, canChoose } for a class with
+// these, else null.
 export function freeSpellsFor(app, view, cls, maxLevel) {
   const { state, data } = app;
-  if (!HEALING_CLASSES[cls.id] || !data.spells) return { heal: null, free: [], spontaneous: [] };
-  const heal = healingKind(cls.id, state.alignment, state.healingSpells);
-  const free = cls.id === 'oracle'
-    ? oracleFreeSpells(data.spells, { classLevel: view.counts.find(e => e.cls.id === 'oracle')?.level || 0, maxLevel, kind: heal.kind,
-        mystery: state.mystery, mysteryText: data.mysteryByName?.get(state.mystery)?.bonus_spells }).filter(f => !state.spells.includes(f.spell.id))
-    : [];
+  if (!data.spells) return { heal: null, free: [], spontaneous: [] };
+  const classLevel = view.counts.find(e => e.cls.id === cls.id)?.level || 0;
+  const heal = HEALING_CLASSES[cls.id] ? healingKind(cls.id, state.alignment, state.healingSpells) : null;
+  const free = [
+    ...(cls.id === 'oracle' ? oracleFreeSpells(data.spells, { classLevel, maxLevel, kind: heal.kind,
+      mystery: state.mystery, mysteryText: data.mysteryByName?.get(state.mystery)?.bonus_spells }) : []),
+    ...(app.pathSpells?.(cls.id) || []).flatMap(p => pathFreeSpells(data.spells, { classId: cls.id, classLevel, list: p.spells, label: p.label })),
+  ].filter((f, i, all) => !state.spells.includes(f.spell.id) && all.findIndex(g => g.spell.id === f.spell.id) === i);
   const spontaneous = HEALING_CLASSES[cls.id] === 'spontaneous' ? healingSpells(data.spells, cls.id, heal.kind).filter(s => s.levels[cls.id] <= maxLevel) : [];
   return { heal, free, spontaneous };
 }

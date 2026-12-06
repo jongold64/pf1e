@@ -1148,6 +1148,11 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
     [FS.healingKind('cleric', 'LG'), FS.healingKind('cleric', 'CE'), FS.healingKind('cleric', 'N', { cleric: 'inflict' }), FS.healingKind('oracle', 'LG', { oracle: 'inflict' })]
       .map(h => `${h.kind}${h.canChoose ? '?' : ''}`).join(), 'cure,inflict,inflict?,inflict?');
   check('warpriest spontaneous cure spells to 2nd level', FS.healingSpells(spells2, 'warpriest', 'cure').filter(s => s.levels.warpriest <= 2).length, 2);
+  check('sorcerer 5 aberrant bloodline: enlarge person (3rd) and see invisibility (5th), not tongues (7th)',
+    FS.pathFreeSpells(spells2, { classId: 'sorcerer', classLevel: 5, label: 'Aberrant bloodline',
+      list: [{ level: 3, name: 'enlarge person' }, { level: 5, name: 'see invisibility' }, { level: 7, name: 'tongues' }] }).map(f => `${f.spell.name}:${f.level}`).join(', '),
+    'Enlarge Person:1, See Invisibility:2');
+  check('witch patron spell "cat\'s grace (mass)" is Cat\'s Grace, Mass', FS.spellByName(spells2, "cat's grace (mass)")?.name, "Cat's Grace, Mass");
   const fireball = spells2.find(s => s.name === 'Fireball');
   check('SR check: caster level 5', srCheck(fireball, spellContext({ cls: cls('wizard'), effectiveLevel: 5, stats: wizard, size: 'Medium' })).bonus, 5);
   check('SR check with Spell Penetration', srCheck(fireball, spellContext({ cls: cls('wizard'), effectiveLevel: 5, stats: wizard, size: 'Medium',
