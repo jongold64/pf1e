@@ -48,12 +48,12 @@ import { cleanAbilities, craftingAvailable } from './crafting.js';
 import { withMaterial, materialById, weaponMaterialById } from './materials.js';
 import { itemBuffs, abilityEntries, gearMagic } from './item-effects.js';
 import { featureHandling, HANDLING } from './feature-coverage.js';
-import { renderBuild, popDailyUses, newDayPrepared, bigCard } from './tab-build.js';
+import { renderBuild, popDailyUses, newDayPrepared, bigCard, castSpellNumbers } from './tab-build.js';
 import { burnState, infusionCosts, elementalDefense, forceWardTemps, blastPlan, blastPlanText, tidyBlastPlan } from './burn.js';
 import { archetypeBonusEffects } from './archetype-bonuses.js';
 import { dailyUses, powerUses, usesLeft } from './daily.js';
 import { popWeaponPart, showAttackDetails, showCombatSwitch, popKiWeapons, popBond } from './tab-weapons.js';
-import { popSpell, preparers, slotCount, spellsLeftToChoose } from './tab-spells.js';
+import { popSpell, preparers, slotCount, spellsLeftToChoose, spellDetails } from './tab-spells.js';
 import { tabsToDo } from './tab-todo.js';
 import { popBuff, popOnNow } from './tab-effects.js';
 import { popSource, itemRowChange, itemRowClick } from './item-rows.js';
@@ -1510,6 +1510,52 @@ function useCraftedItem(i) {
   update({ craftedItems: items });
 }
 
+// A spell on the Character tab, in a popup: Use (one of the day's spells of its level ticked off, or a prepared copy marked
+// cast) with the boxes it ticks, its numbers and rolls, then its full text. arg: "class|spell|level", plus "|s" for a
+// cleric's or warpriest's spontaneous cure or inflict spell. from: the larger card it was opened from (Back to it).
+function popCastSpell(arg, from = $('detail-dialog').open ? $('detail-body').querySelector('[data-big-pop]')?.dataset.bigPop : null) {
+  const [cid, id, lvText, spont] = arg.split('|');
+  const lv = Number(lvText);
+  const c = view.casting.casting.find(x => x.cls.id === cid);
+  const spell = data.spells?.find(x => x.id === id);
+  if (!c || !spell) return;
+  const again = () => popCastSpell(arg, from);
+  const actions = [];
+  let use = '';
+  castUse = null;
+  const prep = buildParts().prepared(cid);
+  if (spont) use = '<p class="hint">Spontaneous casting: lose a prepared spell of this level or higher to cast it (tick that spell’s box).</p>';
+  else if (lv === 0) use = '<p class="hint">Cantrips can be cast any number of times a day.</p>';
+  else if (prep) {
+    // A prepared caster: this spell's copies at this level, each with its cast box.
+    const slots = (prep.find(x => x.lv === lv)?.slots || []).map((x, i) => ({ ...x, i })).filter(x => x.id === id);
+    const left = slots.filter(x => !x.cast);
+    use = `<p class="cast-use"><b>Prepared today:</b> ${slots.map(x => `<input type="checkbox" data-b-cast="${esc(`${cid}|${lv}|${x.i}`)}"${x.cast ? ' checked' : ''} aria-label="Cast">`).join('')}
+      <span class="muted">${left.length} of ${slots.length} left</span>${left.length ? ' <button type="button" class="primary" data-cast-use>Use</button>' : ''}</p>`;
+    if (left.length) castUse = () => { setCast(cid, lv, left[0].i, true); again(); };
+  } else {
+    // A spontaneous caster: one of the day's spells of this level.
+    const d = dailyUsesFor().find(x => x.name === `${c.cls.name} ${ORDINALS[lv]}-level spells`);
+    if (d) {
+      const used = Math.min(d.max, state.daily[d.key] || 0);
+      use = `<p class="cast-use"><b>${ORDINALS[lv]}-level spells today:</b> <span class="b-ticks-line">${Array.from({ length: Math.min(d.max, 12) }, (_, i) => `<input type="checkbox" data-b-tick-line="${esc(d.key)}" data-n="${i + 1}"${i < used ? ' checked' : ''} aria-label="Use ${i + 1}">`).join('')}</span>
+        <span class="muted">${d.max - used} of ${d.max} left</span>${used < d.max ? ' <button type="button" class="primary" data-cast-use>Use</button>' : ''}</p>`;
+      if (used < d.max) castUse = () => { spendDaily(d.key); again(); };
+    }
+  }
+  if (from) actions.push({ label: 'Back to the card', run: () => openBigCard(from) });
+  openDetail(spell.name, `<div class="cast-pop" data-cast-pop="${esc(arg)}" data-from="${esc(from || '')}">${use}${castSpellNumbers(`${cid}|${id}`)}</div>${spellDetails(app, spell, c.cls, false)}`, actions);
+  // A spell its text names opens in this window.
+  $('detail-body').querySelectorAll('[data-spell-ref]').forEach(b => b.addEventListener('click', () => popSpell(app, b.dataset.spellRef)));
+}
+// The open spell popup's Use: ticks the next box.
+let castUse = null;
+function setCast(cid, lv, i, on) {
+  const prep = structuredClone(state.prepared);
+  if (prep[cid]?.[lv]?.[i]) prep[cid][lv][i].cast = on;
+  update({ prepared: prep });
+}
+
 function buildDetail(kind, arg) {
   if (kind === 'save') showSaveDetails(arg);
   else if (kind === 'ac') showAcDetails(null);
@@ -1522,6 +1568,7 @@ function buildDetail(kind, arg) {
     openDetail(`Initiative ${signed(b.total)}`, detailsTable(b.lines, b.total));
   } else if (kind === 'weapon') showAttackDetails(app, Number(arg));
   else if (kind === 'spell') { if (data.spells) popSpell(app, arg); else loadSpells().then(() => popSpell(app, arg)); }
+  else if (kind === 'cast') popCastSpell(arg);
   else if (kind === 'item') popSource(app, arg);
   else if (kind === 'armor') { const a = data.armorById?.get(arg); if (a) openDetail(a.name, armorDetails(a)); }
   else if (kind === 'gear') { const it = data.gearById?.get(arg); if (it) openDetail(it.name, gearDetails(it, false)); }
@@ -5973,6 +6020,7 @@ async function start() {
   // Inside a Character tab card opened larger: a ? opens its Details; a switch (Power Attack...) changes at once and
   // the card is drawn again with the new numbers.
   $('detail-body').addEventListener('click', e => {
+    if (e.target.closest('[data-cast-pop] [data-cast-use]')) { castUse?.(); return; }
     // A name tapped in the larger card: its details, as its ? opens them.
     if (e.target.closest('.b-big')) { const nd = nameDetail(e.target); if (nd) { nd.click(); return; } }
     const d = e.target.closest('.b-big [data-b-detail]');
@@ -5995,6 +6043,19 @@ async function start() {
     if (e.target.closest('.b-big')) itemRowClick(app, e);
   });
   $('detail-body').addEventListener('change', e => {
+    // A spell's popup (Character tab): its tick boxes, cast boxes and Intensified switch change at once.
+    const cp = e.target.closest('[data-cast-pop]');
+    if (cp) {
+      const t = e.target;
+      if (t.dataset.bTickLine !== undefined) tickDaily(t);
+      else if (t.dataset.bCast) { const [cid, lv, i] = t.dataset.bCast.split('|'); setCast(cid, lv, Number(i), t.checked); }
+      else if (t.dataset.bIntensify) {
+        const { [t.dataset.bIntensify]: _, ...rest } = state.metamagic;
+        update({ metamagic: t.checked ? { ...state.metamagic, [t.dataset.bIntensify]: { intensified: true } } : rest });
+      }
+      popCastSpell(cp.dataset.castPop, cp.dataset.from || null);
+      return;
+    }
     const pop = e.target.closest('[data-big-pop]');
     if (pop && itemRowChange(app, e.target)) { openBigCard(pop.dataset.bigPop); return; }
     if (pop && e.target.dataset.bTickLine !== undefined) { tickDaily(e.target); openBigCard(pop.dataset.bigPop); return; }

@@ -1405,6 +1405,28 @@ dialog .pick-levels .pick-need { font-weight: 600; }
 dialog .pick-levels .pick-need.over { color: var(--bad); }
 dialog .pick-levels small { color: var(--muted); font-size: 0.85rem; }
 dialog .pick-back { margin-bottom: 8px; }
+/* My spells (Spells tab) and the Character tab's spells: one column per spell level, cantrips at the far left; more levels
+   than fit wrap to a second row, still in order. */
+.spell-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 16px; align-items: start; }
+.spell-cols .my-spell-level { border-bottom: 0; padding: 4px 0; }
+.spell-cols .my-spell-level h3 .count { display: block; font-weight: 400; font-size: 0.82rem; color: var(--muted); }
+.spell-cols .my-spell-level h3 .count.over { color: var(--bad); font-weight: 600; }
+.spell-cols .my-spell-rows li, .spell-flow li { display: block; border-bottom: 0; padding: 3px 0; }
+.spell-cols .my-spell-rows .item-link, .spell-flow .item-link { text-align: left; min-height: 32px; }
+.spell-flow { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); column-gap: 16px; }
+/* (On the Character tab each column holds its spells one under another.) */
+.spell-cols .b-spell-list, .b-big .spell-cols .b-spell-list { display: block; }
+.spell-cols .b-spell-level { margin: 0; min-width: 0; }
+.spell-cols .b-feat, .b-big .spell-cols .b-feat, .b-big .spell-cols .b-spell-list .b-feat { display: block; flex-wrap: nowrap; min-height: 0; padding: 3px 0; }
+.spell-cols .b-feat .b-cast { display: flex; align-items: center; gap: 6px; }
+.b-spell-name { text-align: left; padding: 0; overflow-wrap: anywhere; }
+.spell-cols .b-ticks-line { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px 0 4px; }
+.cast-use { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.cast-use .b-ticks-line, .cast-use { margin: 0 0 10px; }
+.cast-use input[type="checkbox"] { width: 26px; height: 26px; }
+.cast-pop .b-spell-nums { font-size: 1rem; padding: 0 0 6px; gap: 6px 14px; }
+.cast-use [data-cast-use] { min-width: 80px; }
+.pop-numbers { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; margin: 0 0 10px; border: 1px solid var(--border); border-radius: 8px; }
 .line-controls .item-version select { width: auto; min-height: 40px; }
 /* Upgrade for free: on the same line as Quality (or a magic item's Version). */
 label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9rem; }

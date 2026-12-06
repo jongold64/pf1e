@@ -1,6 +1,6 @@
 // Spells tab: the character's chosen spells, and their class spell list (grouped by spell level) with a side
 // panel for the spell being looked at.
-import { openLines, fitLines, $, esc, signed, paragraphs, facts, sourceText } from './dom.js';
+import { $, esc, signed, paragraphs, facts, sourceText } from './dom.js';
 import { activeBonuses } from './effects.js';
 import { spellsPerDay, EXTRA_SLOTS } from './rules.js';
 import { spellContext, spellLines, srCheck, spellstrikeRoll } from './spell-math.js';
@@ -55,7 +55,7 @@ function levelText(app, spell) {
   return Object.entries(spell.levels).map(([id, lv]) => `${name(id)} ${lv}`).join(', ');
 }
 
-function spellDetails(app, spell, cls, withButton = true) {
+export function spellDetails(app, spell, cls, withButton = true) {
   const onList = spell.levels[cls.id] !== undefined;
   const mine = app.state.spells.includes(spell.id);
   const school = [spell.school, spell.subschool ? `(${spell.subschool})` : '', spell.descriptors ? `[${spell.descriptors}]` : '']
@@ -170,41 +170,13 @@ function renderMySpells(app, view) {
   const spontaneous = known.size > 0;
   $('my-spells-count').textContent = chosen.length ? `${chosen.length}` : '';
   $('my-spells-hint').textContent = spontaneous
-    ? 'The spells your character knows. Your class table sets how many you can know at each spell level.'
-    : 'The spells in your spellbook, or the ones you usually prepare. You prepare spells from these each day.';
+    ? 'The spells your character knows, by spell level. Your class table sets how many you can know at each level. Tap a spell for its numbers, rolls and full text.'
+    : 'The spells in your spellbook, or the ones you usually prepare, by spell level. You prepare spells from these each day. Tap a spell for its numbers, rolls and full text.';
 
-  // Attack, damage and save DC for each spell, cast as this class.
-  const ctx = spellContext({ cls, effectiveLevel: level, stats: view.stats, size: view.size, featChoices: view.featChoices,
-                             flawMelee: view.flawFx.melee, flawRanged: view.flawFx.ranged,
-                             haveFeats: view.haveFeats, schoolBonus: view.schoolBonus });
+  // Each spell's name in its level's column; tapping it opens its popup (popSpell: its numbers, rolls and text).
   // why: a spell the class gets for free (no remove; it doesn't count against spells known).
-  const row = (s, why = '', tag = 'free') => {
-    const lines = spellLines(s, ctx);
-    const sr = srCheck(s, ctx);
-    const numbers = lines.map((l, i) => {
-      const key = `${cls.id}|${s.id}|${i}`;
-      if (l.why?.attack || l.why?.dc) lineDetails.set(key, { spell: s, line: l, cls });
-      return `<span class="spell-line">${l.label ? `<b>${esc(l.label)}:</b> ` : ''}${esc(l.text)}` +
-        `${l.roll ? ` ${spellRollButtons(l.roll)}` : ''}` +
-        `${l.why?.attack || l.why?.dc ? ` <button type="button" class="skill-details q-details" data-spell-details="${esc(key)}" aria-label="What makes up these numbers" title="Details">?</button>` : ''}</span>`;
-    });
-    if (sr) numbers.push(`<span class="spell-line">Spell resistance: caster level check ${sr.bonus >= 0 ? '+' : ''}${sr.bonus} ${rollButton(sr, 'SR check')}</span>`);
-    // One line: the spell, its main numbers (attack or save, damage) with their Roll buttons, and Details for the rest.
-    const key = `spell-${cls.id}-${s.id}`;
-    const open = openLines.has(key);
-    const main = lines[0];
-    return `<li class="line-card"><div class="fit-line spell-one">
-        <button type="button" class="link item-link line-name" data-show-spell="${esc(s.id)}">${esc(s.name)}</button>${why ? ` <small class="muted">${tag}</small>` : ''}
-        ${main ? `<span class="wl-part">${main.label ? `<span class="wl-k">${esc(main.label)}</span> ` : ''}<b>${esc(main.text)}</b>${main.roll ? ` ${spellRollButtons(main.roll)}` : ''}</span>`
-          : `<span class="wl-k">${esc(s.school || '')}${s.duration ? ` · ${esc(s.duration)}` : ''}</span>`}
-        ${lines.length > 1 ? `<span class="wl-k">+${lines.length - 1} more</span>` : ''}
-        <button type="button" class="skill-details q-details wl-more${open ? ' on' : ''}" data-line-more="${esc(key)}" aria-expanded="${open}" aria-label="Everything about ${esc(s.name)}" title="Details">?</button></div>
-      <div class="line-more"${open ? '' : ' hidden'}>
-        <span class="spell-row"><button type="button" class="skill-details" data-spell-pop="${esc(s.id)}" aria-label="${esc(s.name)} in a popup">About ${esc(s.name)}</button>
-          ${why ? `<span class="hint small">${tag === 'free' ? 'Free' : 'Spontaneous'}: ${esc(why)}.</span>` : `<button type="button" class="link" data-remove-spell="${esc(s.id)}">remove</button>`}</span>
-        ${numbers.length ? `<span class="spell-numbers">${numbers.join('')}</span>` : '<p class="hint">No attack, save or damage to work out.</p>'}
-      </div></li>`;
-  };
+  const row = (s, why = '', tag = 'free') => `<li><button type="button" class="link item-link" data-show-spell="${esc(s.id)}">${esc(s.name)}</button>${why
+    ? ` <small class="muted">${tag}</small>` : ''}</li>`;
   const groups = [];
   // Cure or inflict: chosen here where the class may choose (an oracle; a neutral cleric or warpriest), else by alignment.
   if (heal) {
@@ -216,6 +188,8 @@ function renderMySpells(app, view) {
       : `<b>${heal.kind === 'cure' ? 'Cure spells' : 'Inflict spells'}</b> (${heal.kind === 'cure' ? 'not evil' : 'evil'})`}
       <span class="hint">: ${kindHint}.</span></p>`);
   }
+  // One column per spell level, cantrips at the far left.
+  const cols = [];
   for (let lv = 0; lv <= 9; lv++) {
     const spells = chosen.filter(s => s.levels[cls.id] === lv).sort((a, b) => a.name.localeCompare(b.name));
     const freeHere = free.filter(f => f.level === lv).sort((a, b) => a.spell.name.localeCompare(b.spell.name));
@@ -224,29 +198,48 @@ function renderMySpells(app, view) {
     const over = limit !== undefined && spells.length > limit;
     const count = (limit !== undefined ? `${spells.length} of ${limit} known` : `${spells.length}`) + (freeHere.length ? ` + ${freeHere.length} free` : '');
     const notYet = lv > maxLevel && spells.length ? ' · can\'t cast yet' : '';
-    groups.push(`<div class="my-spell-level">
-      <h3>${LEVEL_NAMES[lv]} <span class="count${over ? ' over' : ''}">${count}${notYet}</span>
-        <button type="button" class="skill-details q-details" data-spell-level-why="${lv}" aria-label="How many spells of this level" title="Details">?</button></h3>
+    cols.push(`<div class="my-spell-level">
+      <h3>${lv ? LEVEL_NAMES[lv] : 'Level 0'}
+        <button type="button" class="skill-details q-details" data-spell-level-why="${lv}" aria-label="How many spells of this level" title="Details">?</button>
+        <span class="count${over ? ' over' : ''}">${count}${notYet}</span></h3>
       ${spells.length || freeHere.length ? `<ul class="my-spell-rows">${spells.map(s => row(s)).join('')}${freeHere.map(f => row(f.spell, f.why)).join('')}</ul>`
         : '<p class="hint">None chosen yet.</p>'}
     </div>`);
   }
+  if (cols.length) groups.push(`<div class="spell-cols">${cols.join('')}</div>`);
   // A cleric's or warpriest's spontaneous cure (or inflict) spells, up to the highest level it can cast.
   if (spont.length) {
-    groups.push(`<div class="my-spell-level"><h3>Spontaneous casting <span class="count">${heal.kind} spells</span></h3>
+    groups.push(`<div class="my-spell-level spell-wide"><h3>Spontaneous casting <span class="count">${heal.kind} spells</span></h3>
       <p class="hint">Lose any prepared spell (not an orison${cls.id === 'cleric' ? ' or domain spell' : ''}) to cast one of these of the same level or lower.</p>
-      <ul class="my-spell-rows">${spont.map(s => row(s, `${cls.name.toLowerCase()} spontaneous casting (level ${s.levels[cls.id]})`, 'spontaneous')).join('')}</ul></div>`);
+      <ul class="my-spell-rows spell-flow">${spont.map(s => row(s, `${cls.name.toLowerCase()} spontaneous casting (level ${s.levels[cls.id]})`, 'spontaneous')).join('')}</ul></div>`);
   }
   // Spells that aren't on this class's list (e.g. chosen before changing class).
   const off = chosen.filter(s => s.levels[cls.id] === undefined);
   if (off.length) {
-    groups.push(`<div class="my-spell-level"><h3>Not on the ${esc(cls.name.toLowerCase())} list <span class="count over">${off.length}</span></h3>
-      <ul class="my-spell-rows">${off.map(row).join('')}</ul></div>`);
+    groups.push(`<div class="my-spell-level spell-wide"><h3>Not on the ${esc(cls.name.toLowerCase())} list <span class="count over">${off.length}</span></h3>
+      <ul class="my-spell-rows spell-flow">${off.map(s => row(s)).join('')}</ul></div>`);
   }
   // (The cure-or-inflict line stays even before any spell is chosen.)
   $('my-spells').innerHTML = groups.join('') + (groups.length > (heal ? 1 : 0) ? ''
-    : '<p class="hint">No spells yet. Choose a spell below, then "Add to my spells".</p>');
-  requestAnimationFrame(() => fitLines($('my-spells')));
+    : '<p class="hint">No spells yet. Tap "Add a spell" above.</p>');
+}
+
+// A spell's numbers cast by a class, for its popup: each attack, save DC, damage or healing with its Roll buttons and a ?
+// for what makes up the attack and DC, then the spell resistance check; '' when there's nothing to work out.
+function spellNumbersBlock(app, view, cls, level, s) {
+  const ctx = spellContext({ cls, effectiveLevel: level, stats: view.stats, size: view.size, featChoices: view.featChoices,
+                             flawMelee: view.flawFx.melee, flawRanged: view.flawFx.ranged,
+                             haveFeats: view.haveFeats, schoolBonus: view.schoolBonus });
+  const numbers = spellLines(s, ctx).map((l, i) => {
+    const key = `${cls.id}|${s.id}|${i}`;
+    if (l.why?.attack || l.why?.dc) lineDetails.set(key, { spell: s, line: l, cls });
+    return `<span class="spell-line">${l.label ? `<b>${esc(l.label)}:</b> ` : ''}${esc(l.text)}` +
+      `${l.roll ? ` ${spellRollButtons(l.roll)}` : ''}` +
+      `${l.why?.attack || l.why?.dc ? ` <button type="button" class="skill-details q-details" data-spell-details="${esc(key)}" aria-label="What makes up these numbers" title="Details">?</button>` : ''}</span>`;
+  });
+  const sr = srCheck(s, ctx);
+  if (sr) numbers.push(`<span class="spell-line">Spell resistance: caster level check ${sr.bonus >= 0 ? '+' : ''}${sr.bonus} ${rollButton(sr, 'SR check')}</span>`);
+  return numbers.length ? `<div class="spell-numbers pop-numbers">${numbers.join('')}</div>` : '';
 }
 
 // How many spells of one level the character keeps (My spells' level Details): known spells from the class table for
@@ -276,9 +269,10 @@ function popSpellLevel(app, lv) {
 export function popSpell(app, id, fromList = false, from = null) {
   const spell = app.data.spells?.find(s => s.id === id);
   if (!spell) return;
-  const { cls, maxLevel } = listClass(app, app.view);
+  const { cls, level, maxLevel } = listClass(app, app.view);
   // One the class knows for free (an oracle's cure spells, a bloodline spell): nothing to add.
-  const freeWhy = freeSpellsFor(app, app.view, cls, maxLevel).free.find(f => f.spell.id === spell.id)?.why;
+  const fs = freeSpellsFor(app, app.view, cls, maxLevel);
+  const freeWhy = fs.free.find(f => f.spell.id === spell.id)?.why;
   const mine = app.state.spells.includes(spell.id);
   const onList = spell.levels[cls.id] !== undefined;
   const back = () => { if (fromList) popSpellPicker(app, true); };
@@ -288,9 +282,12 @@ export function popSpell(app, id, fromList = false, from = null) {
     ...(fromList ? [{ label: 'Back to the list', run: back }] : []),
     // Opened from another spell's text: back to that spell.
     ...(from ? [{ label: `Back to ${app.data.spells.find(s => s.id === from)?.name || 'the spell'}`, run: () => popSpell(app, from, fromList) }] : [])];
-  app.openDetail(spell.name, (freeWhy ? `<p class="hint">You know this spell for free: ${esc(freeWhy)}.</p>` : '') + spellDetails(app, spell, cls, false), actions);
-  // A spell its text names opens in this window.
+  // A spell the character has (chosen, free or spontaneous): its numbers and rolls first.
+  const numbers = onList && (mine || freeWhy || fs.spontaneous.some(x => x.id === spell.id)) ? spellNumbersBlock(app, app.view, cls, level, spell) : '';
+  app.openDetail(spell.name, (freeWhy ? `<p class="hint">You know this spell for free: ${esc(freeWhy)}.</p>` : '') + numbers + spellDetails(app, spell, cls, false), actions);
+  // A spell its text names opens in this window; a number's ? shows what makes it up, with Back to this spell.
   $('detail-body').querySelectorAll('[data-spell-ref]').forEach(b => b.addEventListener('click', () => popSpell(app, b.dataset.spellRef, fromList, spell.id)));
+  $('detail-body').querySelectorAll('[data-spell-details]').forEach(b => b.addEventListener('click', () => showLineDetails(app, b.dataset.spellDetails, () => popSpell(app, id, fromList, from))));
 }
 
 // Add a spell: the class's list in one column, by spell level (cantrips first) and A to Z within each, with a search
@@ -399,7 +396,7 @@ function removeSpell(app, id) {
 }
 
 // Details popup for one spell line: its attack bonus and save DC, piece by piece, and how the damage was worked out.
-function showLineDetails(app, key) {
+function showLineDetails(app, key, back = null) {
   const d = lineDetails.get(key);
   if (!d) return;
   const { spell, line, cls } = d;
@@ -424,7 +421,7 @@ function showLineDetails(app, key) {
     html += `<h3>Amount</h3><p>${w.damage.map(x => `${esc(String(x.amount))} <small class="muted">(${/@cl/.test(x.formula)
       ? `grows with caster level; yours is ${w.cl}` : 'the same at any caster level'})</small>`).join('<br>')}</p>`;
   }
-  app.openDetail(`${spell.name} (${cls.name})${line.label ? `: ${line.label}` : ''}`, html);
+  app.openDetail(`${spell.name} (${cls.name})${line.label ? `: ${line.label}` : ''}`, html, back ? [{ label: `Back to ${spell.name}`, run: back }] : undefined);
 }
 
 export function initSpellList(app) {

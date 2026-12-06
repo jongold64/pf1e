@@ -239,6 +239,15 @@
 
     <!-- Spells -->
     <main class="tab-panel" id="tab-spells" role="tabpanel" hidden>
+      <!-- Add a spell: the class's list in a popup (by level, A to Z), with a search box; the Custom spell builder below it. -->
+      <section class="card wide" id="spell-add-card">
+        <h2 id="spell-add-title">Add spells</h2>
+        <p class="hint"><b>Add a spell</b> shows a button for each spell level with how many spells are left to choose; tap a level for
+          its spells, A to Z, then tap one to read it and add it. You can
+          also make a homebrew spell there.</p>
+        <div id="spell-add-buttons" class="add-buttons"></div>
+        <div id="spell-custom-wrap" hidden></div>
+      </section>
       <section class="card wide" id="my-spells-card" hidden>
         <h2>My spells <span id="my-spells-count" class="count"></span></h2>
         <p id="my-spells-hint" class="hint"></p>
@@ -257,15 +266,6 @@
       <section class="card wide" id="spells-card" hidden>
         <h2>Spells per day</h2>
         <div id="spells-tables"></div>
-      </section>
-      <!-- Add a spell: the class's list in a popup (by level, A to Z), with a search box; the Custom spell builder below it. -->
-      <section class="card wide" id="spell-add-card">
-        <h2 id="spell-add-title">Add spells</h2>
-        <p class="hint"><b>Add a spell</b> shows a button for each spell level with how many spells are left to choose; tap a level for
-          its spells, A to Z, then tap one to read it and add it. You can
-          also make a homebrew spell there.</p>
-        <div id="spell-add-buttons" class="add-buttons"></div>
-        <div id="spell-custom-wrap" hidden></div>
       </section>
     </main>
 
@@ -686,8 +686,12 @@
             <li><b>Keeping track in Actions.</b> An ability with up to 12 uses a day (channel energy, a ki pool, smite) has a tick box for
               each use beside it: tick one as you use it (the count beside them opens Daily uses). A spontaneous caster's spell levels have
               a box for each spell a day of that level. Prepared spells keep their cast box. Potions, scrolls and wands are listed too,
-              each with <b>Use</b> (one used up, or a wand's charge). Opened larger, each spell, potion, scroll or wand fits on one line:
+              each with <b>Use</b> (one used up, or a wand's charge). Opened larger, each potion, scroll or wand fits on one line:
               its name, its main numbers with their roll, and its <b>?</b> for the rest.</li>
+            <li><b>Spells in columns.</b> Your spells are in one column per spell level, cantrips at the far left, with the day's tick
+              boxes under each level's name (a prepared caster's spells each keep their cast box). Tap a spell for a popup with its
+              numbers and rolls, its full text and <b>Use</b>: Use ticks off one of the day's spells of that level (or marks a
+              prepared copy cast), and you can untick a box there too. Cantrips can be cast any number of times, so they have no Use.</li>
             <li><b>Tap a name for its details.</b> On the Character tab, any name with a <b>?</b> on its row (a spell, potion, scroll,
               wand, armor, weapon, magic item, piece of gear, feat or ability) is underlined with dots: tapping the name opens the same
               details as its ?, in the larger cards too. The worn armor's and shield's names on the Armor tab, and chosen feats' names on
@@ -1155,7 +1159,10 @@
         <details>
           <summary>Spells tab</summary>
           <ul>
-            <li>In <b>My spells</b>, each spell is one line (its main numbers with Roll buttons); <b>Details</b> opens the rest.</li>
+            <li><b>Add a spell</b> is at the top. Below it, <b>My spells</b> lists your spells in one column per spell level (level 0
+              at the far left, then 1st, 2nd…), each with how many you know of that level. Tap a spell for its popup: its attack,
+              save DC, damage or healing with Roll buttons (a <b>?</b> shows what makes up a number), then its full text and
+              <b>Remove</b>.</li>
             <li><b>Free and spontaneous healing spells.</b> An <b>oracle</b> knows every cure spell (or every inflict spell, chosen at the
               top of My spells) as soon as she can cast it, and her mystery's bonus spells (a Life oracle's detect undead at 2nd level,
               lesser restoration at 4th...): they show in My spells marked <b>free</b> and don't count against her spells known. A
@@ -1184,8 +1191,8 @@
               <b>New day</b> after resting to clear the ticks. <b>About</b> opens the spell. The choices are saved with the
               character.</li>
             <li>Under each class in Spells per day, a line gives your caster level, concentration, save DC and spell resistance
-              check; its <b>Details</b> shows how each is worked out. In <b>My spells</b>, <b>Details</b> beside a spell opens it
-              (with Remove), and beside a level's count it shows how many of that level you can know or prepare.</li>
+              check; its <b>Details</b> shows how each is worked out. In <b>My spells</b>, the <b>?</b> beside a level shows how many of
+              that level you can know or prepare.</li>
             <li>Shows spells per day for each casting class (<b>Details</b> on each row: the class table, bonus spells from your
               ability score, a domain or school slot, and the score needed to cast), and the class's spell list. Choose a spell and press
               <b>Add to my spells</b> (spontaneous casters: add the spells you know). <b>Details</b> on a row opens the spell in a
