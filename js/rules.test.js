@@ -1152,6 +1152,14 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
     FS.pathFreeSpells(spells2, { classId: 'sorcerer', classLevel: 5, label: 'Aberrant bloodline',
       list: [{ level: 3, name: 'enlarge person' }, { level: 5, name: 'see invisibility' }, { level: 7, name: 'tongues' }] }).map(f => `${f.spell.name}:${f.level}`).join(', '),
     'Enlarge Person:1, See Invisibility:2');
+  // Spells a spell's text names (spell-links.js): several-word names anywhere, one-word names after like/as or before
+  // "spell", never the spell itself, and not rules terms like "spell resistance".
+  const { spellRefs } = await import('./spell-links.js');
+  const refNames = (text, self = '') => spellRefs(text, spells2, self).map(r => text.slice(r.start, r.end)).join(', ');
+  check('spell links: cure light wounds, lesser restoration, "like haste"; not "light" or spell resistance',
+    refNames('This spell functions like haste and cure light wounds; see lesser restoration. In bright light, spell resistance applies.'),
+    'haste, cure light wounds, lesser restoration');
+  check('spell links: never the spell itself', refNames('Like other cure spells, mass cure light wounds deals damage', 'cure-light-wounds-mass'), '');
   check('witch patron spell "cat\'s grace (mass)" is Cat\'s Grace, Mass', FS.spellByName(spells2, "cat's grace (mass)")?.name, "Cat's Grace, Mass");
   const fireball = spells2.find(s => s.name === 'Fireball');
   check('SR check: caster level 5', srCheck(fireball, spellContext({ cls: cls('wizard'), effectiveLevel: 5, stats: wizard, size: 'Medium' })).bonus, 5);

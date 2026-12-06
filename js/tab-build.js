@@ -144,11 +144,17 @@ export function renderBuild(app, view, parts) {
 
   // Daily uses: a running total beside each; tapping opens the popup to tick them off.
   const daily = dailyUses(view, { spellTables: parts.spontaneous, bladebound: parts.bladebound, powers: parts.powers });
-  // An ability's uses left and a Use button (one use, round or point spent); the count opens Daily uses to change it.
+  // An ability's uses: a box to tick for each one (up to 12), or for a bigger pool its uses left and a Use button (one
+  // use, round or point spent). The count opens Daily uses to change it.
   const useDaily = name => {
     const d = daily.find(x => x.name === name);
     if (!d) return '';
     const left = usesLeft(d, state.daily);
+    if (d.max <= 12) {
+      const used = d.max - left;
+      return `<span class="b-use-left b-ticks-line">${Array.from({ length: d.max }, (_, i) => `<input type="checkbox" data-b-tick-line="${esc(d.key)}" data-n="${i + 1}"${i < used ? ' checked' : ''} aria-label="${esc(d.name)}: use ${i + 1}">`).join('')}
+        <button type="button" class="link" data-b-uses="${esc(d.key)}"><b>${left}</b>/${d.max} left</button></span>`;
+    }
     return `<span class="b-use-left"><button type="button" class="link" data-b-uses="${esc(d.key)}"><b>${left}</b> / ${d.max}${d.unit === 'uses' ? '' : ` ${esc(d.unit)}`} left</button>
       <button type="button" data-b-use-daily="${esc(d.key)}"${left ? '' : ' disabled'}>Use</button></span>`;
   };
@@ -276,7 +282,7 @@ export function renderBuild(app, view, parts) {
       }).join('')}</div>` : ''}`;
 
   // Spellcasting: prepared spells with cast boxes; spontaneous casters' spells known by level.
-  const spells = renderSpells(app, view, parts);
+  const spells = renderSpells(app, view, parts, useDaily);
 
   // A feature and its later steps share a key, so only the latest shows: "sneak attack +3d6", "trap sense +1",
   // "damage reduction 2/-", "metakinesis (maximize)", "2nd favored enemy", "+2 save bonus against poison".
@@ -389,7 +395,8 @@ export function renderBuild(app, view, parts) {
     || '<p class="muted">Nothing yet: buy gear on the Equipment, Armor, Weapons and Magic Items tabs.</p>';
 
   // Actions: the attacks and class abilities, then the spells.
-  const actions = attacks + (spells ? `<h4 class="b-sub">Spells</h4>${spells}` : '');
+  const actions = attacks + (spells ? `<h4 class="b-sub">Spells</h4>${spells}` : '')
+    + (made.length ? `<h4 class="b-sub">Potions, scrolls and wands</h4><div class="b-feats b-consumables">${made.join('')}</div>` : '');
   // Tap anywhere on a card (not on a roll, ? or switch) to open it larger.
   bigCards.abilities = { title: 'Abilities', html: core };
   bigCards.actions = { title: 'Actions', html: actions };
@@ -479,7 +486,8 @@ function fitCards(box, force = false) {
 
 // Spells: for each casting class, its caster level, concentration and DCs, then each spell level: a preparer's slots
 // with a cast box, or a spontaneous caster's spells known (spells a day are in Daily uses).
-function renderSpells(app, view, parts) {
+// useDaily: the tick boxes for a daily use by name (a spontaneous caster's spells of each level).
+function renderSpells(app, view, parts, useDaily = () => '') {
   const { state, data } = app;
   if (!view.casting.casting.length) return '';
   if (!data.spells) { app.loadSpells().then(() => app.update({})); return '<p class="muted">Loading spells…</p>'; }
@@ -530,7 +538,7 @@ function renderSpells(app, view, parts) {
     const known = [...state.spells.map(id => byId.get(id)).filter(s => s && s.levels[cid] !== undefined).map(s => ({ s, lv: s.levels[cid] })),
       ...free.map(f => ({ s: f.spell, lv: f.level, free: true }))];
     const lvls = [...new Set(known.map(k => k.lv))].sort((a, b) => a - b);
-    return head + (lvls.map(lv => `<div class="b-spell-level"><h4 class="b-sub">${lv === 0 ? 'Cantrips' : `${ORD(lv)} level`}</h4><div class="b-spell-list">${known.filter(k => k.lv === lv)
+    return head + (lvls.map(lv => `<div class="b-spell-level"><h4 class="b-sub">${lv === 0 ? 'Cantrips' : `${ORD(lv)} level ${useDaily(`${c.cls.name} ${ORD(lv)}-level spells`)}`}</h4><div class="b-spell-list">${known.filter(k => k.lv === lv)
       .sort((a, b) => a.s.name.localeCompare(b.s.name)).map(({ s, free: f }) => `<div class="b-feat"><span>${esc(s.name)}${f ? ' <small class="muted">free</small>' : ''}</span>${plus('spell', s.id, s.name)}${nums(s)}</div>`).join('')}</div></div>`).join('')
       || '<p class="muted">No spells chosen yet (Spells tab).</p>') + spontLine;
   }).join('');

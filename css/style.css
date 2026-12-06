@@ -1414,3 +1414,16 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 :is(#detail-dialog, dialog) table { max-width: 100%; }
 /* Attacks like +8/+8/+3 may break after a slash (<wbr>), the d20 beside them. */
 :is(#detail-dialog, dialog) .b-rc > span { white-space: normal; }
+
+/* Daily uses as tick boxes beside the ability (Actions: channel energy, ki, a day's spells), big enough to tap. */
+.b-ticks-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.b-ticks-line input[type="checkbox"], .b-daily .b-ticks input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.b-big .b-ticks-line input[type="checkbox"] { width: 26px; height: 26px; }
+.b-sub .b-ticks-line { margin-left: 8px; font-size: 0.9rem; font-weight: 400; text-transform: none; letter-spacing: 0; }
+/* Actions in its larger window: one spell, potion, scroll or wand a line: its name, its main numbers with their roll,
+   then its buttons (the rest of its numbers are under its ?). */
+.b-big .b-spell-list { grid-template-columns: 1fr; }
+.b-big .b-spell-list .b-feat, .b-big .b-consumables .b-feat { flex-wrap: nowrap; }
+.b-big .b-spell-nums { order: 1; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; padding: 0 0 0 10px; font-size: 0.9rem; }
+.b-big .b-spell-nums .b-spell-num ~ .b-spell-num { display: none; }
+.b-big .b-feat > :not(.b-spell-nums):not(:first-child) { order: 2; }

@@ -43,13 +43,14 @@ function table(rows) {
 
 // Plain text -> HTML. Blank lines separate paragraphs, single line breaks are kept, and runs of two or more
 // "a | b | c" lines (tables in the rules text) become tables with the first line as the header.
-export function paragraphs(text) {
+// fmt: how each line of text becomes HTML (escaped by default; a spell's popup links the spells it names).
+export function paragraphs(text, fmt = esc) {
   return String(text || '').split(/\n{2,}/).map(block => {
     const lines = block.split('\n');
     let html = '';
     let words = [];
     const flush = () => {
-      if (words.length) html += `<p>${words.map(esc).join('<br>')}</p>`;
+      if (words.length) html += `<p>${words.map(w => fmt(w)).join('<br>')}</p>`;
       words = [];
     };
     for (let i = 0; i < lines.length;) {

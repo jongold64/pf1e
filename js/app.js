@@ -1186,6 +1186,8 @@ function initBuild() {
   });
   box.addEventListener('change', e => {
     const t = e.target;
+    // A daily use's tick box (Actions: channel energy, ki, a day's spells...): ticking the nth marks n used.
+    if (t.dataset.bTickLine !== undefined) { tickDaily(t); return; }
     // (The shield's switch reads "in hand": ticked means not put away.)
     if (t.dataset.bCombat) update({ combat: setCombatSwitch(state.combat, t.dataset.bCombat, switchValue(t)) });
     // A magic item worn or not, or one of its sometimes-bonuses (item-rows.js).
@@ -1480,6 +1482,11 @@ function squarePicture(file, size) {
 }
 
 // Using a potion or scroll (one fewer; gone at none) or a wand (a charge: a wand has 50; a used-up wand is gone).
+// A daily use's tick box (data-b-tick-line, data-n): ticking box n marks n used, unticking it n - 1.
+function tickDaily(t) {
+  const n = Number(t.dataset.n);
+  update({ daily: { ...state.daily, [t.dataset.bTickLine]: t.checked ? n : n - 1 } });
+}
 function useCraftedItem(i) {
   const items = state.craftedItems.map((e, j) => {
     if (j !== i) return e;
@@ -5978,6 +5985,7 @@ async function start() {
   $('detail-body').addEventListener('change', e => {
     const pop = e.target.closest('[data-big-pop]');
     if (pop && itemRowChange(app, e.target)) { openBigCard(pop.dataset.bigPop); return; }
+    if (pop && e.target.dataset.bTickLine !== undefined) { tickDaily(e.target); openBigCard(pop.dataset.bigPop); return; }
     const t = e.target.closest('.b-big [data-b-combat], .b-big [data-b-cast]');
     if (!t) return;
     if (t.dataset.bCombat) update({ combat: setCombatSwitch(state.combat, t.dataset.bCombat, switchValue(t)) });

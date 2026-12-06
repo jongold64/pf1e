@@ -8,6 +8,7 @@ import { SCHOOLS as CS_SCHOOLS, DIE_SIZES as CS_DIE_SIZES, SCALINGS as CS_SCALIN
 import { CASTING_ABILITY } from './rules.js';
 import { rollButton } from './roll-ui.js';
 import { HEALING_CLASSES, healingKind, healingSpells, oracleFreeSpells, pathFreeSpells } from './free-spells.js';
+import { linkSpells } from './spell-links.js';
 
 // The spells a class gets without choosing them, for My spells and the Character tab (free-spells.js): an oracle's cure
 // or inflict spells and mystery spells, a bloodline's or patron's spells ([{ spell, level, why }], none chosen by hand),
@@ -75,7 +76,8 @@ function spellDetails(app, spell, cls, withButton = true) {
       ['Saving throw', spell.saving_throw],
       ['Spell resistance', spell.spell_resistance],
     ])}
-    ${paragraphs(spell.description)}`;
+    ${paragraphs(spell.description, line => linkSpells(line, app.data.spells || [], spell.id,
+      (id, shown) => `<button type="button" class="link spell-ref" data-spell-ref="${esc(id)}" title="Open this spell">${esc(shown)}</button>`, esc))}`;
 }
 
 // One row of the Add a spell list: the name, and under it ✓ in my spells, the school, prohibited, not yet (a level you
@@ -114,7 +116,8 @@ export function spellNumbersHtml(view, cls, level, spell, strike = null) {
   const ctx = spellContext({ cls, effectiveLevel: level, stats: view.stats, size: view.size, featChoices: view.featChoices,
                              flawMelee: view.flawFx.melee, flawRanged: view.flawFx.ranged, haveFeats: view.haveFeats, schoolBonus: view.schoolBonus,
                              intensified: view.intensified });
-  const parts = spellLines(spell, ctx).flatMap(l => [`<span class="b-spell-num">${l.label ? `<b>${esc(l.label)}:</b> ` : ''}${esc(l.text)}${l.roll ? ` ${rollButton(l.roll)}` : ''}</span>`,
+  // (A cure spell's healing line first: the Actions window shows only a spell's first line.)
+  const parts = [...spellLines(spell, ctx)].sort((a, b) => (b.label === 'Heal Living') - (a.label === 'Heal Living')).flatMap(l => [`<span class="b-spell-num">${l.label ? `<b>${esc(l.label)}:</b> ` : ''}${esc(l.text)}${l.roll ? ` ${rollButton(l.roll)}` : ''}</span>`,
     ...(strike && (l.kind === 'melee touch' || (strike.closeRange && l.kind === 'ranged touch')) ? [(g => `<span class="b-spell-num b-strike"><b>Spellstrike with ${esc(strike.name)}:</b> ${esc(signed(g.attacks[0]))}${g.threat < 20 ? ` (${g.threat}–20)` : ''}, ${esc(g.damage)} + ${l.spellDamage ? esc(l.spellDamage) : 'the spell'}
       <small class="muted">(crit: weapon ×${g.mult || 2}${l.spellDamage ? ', spell ×2' : ''})</small> ${rollButton(spellstrikeRoll(`${spell.name}: spellstrike with ${strike.name}`, g, l.spellDamage, spell.name))}</span>`)(strike.group)] : [])]);
   const sr = srCheck(spell, ctx);
@@ -267,18 +270,24 @@ function popSpellLevel(app, lv) {
 // The spell in a popup (the list's Details button): everything the side panel shows, with Add or Remove as a button.
 // A spell in a popup with Add to my spells (or Remove) and, for a custom spell, Change. fromList: opened from the Add a
 // spell list, so Add and Remove go back to the list (to add the next one) and Back to the list returns to it.
-export function popSpell(app, id, fromList = false) {
+export function popSpell(app, id, fromList = false, from = null) {
   const spell = app.data.spells?.find(s => s.id === id);
   if (!spell) return;
-  const { cls } = listClass(app, app.view);
+  const { cls, maxLevel } = listClass(app, app.view);
+  // One the class knows for free (an oracle's cure spells, a bloodline spell): nothing to add.
+  const freeWhy = freeSpellsFor(app, app.view, cls, maxLevel).free.find(f => f.spell.id === spell.id)?.why;
   const mine = app.state.spells.includes(spell.id);
   const onList = spell.levels[cls.id] !== undefined;
   const back = () => { if (fromList) popSpellPicker(app, true); };
   const actions = [...(mine ? [{ label: 'Remove from my spells', run: () => { removeSpell(app, spell.id); back(); } }]
-    : onList ? [{ label: 'Add to my spells', primary: true, run: () => { addSpell(app, spell.id); back(); } }] : []),
+    : onList && !freeWhy ? [{ label: 'Add to my spells', primary: true, run: () => { addSpell(app, spell.id); back(); } }] : []),
     ...(spell.custom ? [{ label: 'Change this custom spell', run: () => editCustomSpell(app, spell.id) }] : []),
-    ...(fromList ? [{ label: 'Back to the list', run: back }] : [])];
-  app.openDetail(spell.name, spellDetails(app, spell, cls, false), actions);
+    ...(fromList ? [{ label: 'Back to the list', run: back }] : []),
+    // Opened from another spell's text: back to that spell.
+    ...(from ? [{ label: `Back to ${app.data.spells.find(s => s.id === from)?.name || 'the spell'}`, run: () => popSpell(app, from, fromList) }] : [])];
+  app.openDetail(spell.name, (freeWhy ? `<p class="hint">You know this spell for free: ${esc(freeWhy)}.</p>` : '') + spellDetails(app, spell, cls, false), actions);
+  // A spell its text names opens in this window.
+  $('detail-body').querySelectorAll('[data-spell-ref]').forEach(b => b.addEventListener('click', () => popSpell(app, b.dataset.spellRef, fromList, spell.id)));
 }
 
 // Add a spell: the class's list in one column, by spell level (cantrips first) and A to Z within each, with a search
