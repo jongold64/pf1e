@@ -56,7 +56,7 @@ function levelText(app, spell) {
 }
 
 export function spellDetails(app, spell, cls, withButton = true) {
-  const onList = spell.levels[cls.id] !== undefined;
+  const onList = !cls.id || spell.levels[cls.id] !== undefined;
   const mine = app.state.spells.includes(spell.id);
   const school = [spell.school, spell.subschool ? `(${spell.subschool})` : '', spell.descriptors ? `[${spell.descriptors}]` : '']
     .filter(Boolean).join(' ');

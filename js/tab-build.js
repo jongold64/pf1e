@@ -364,15 +364,26 @@ export function renderBuild(app, view, parts) {
   // wand charge: 50 to a wand).
   const spellsById = data.spells ? new Map(data.spells.map(s => [s.id, s])) : null;
   if (!spellsById && state.craftedItems.length) app.loadSpells().then(() => app.update({}));
-  const made = state.craftedItems.map((e, i) => {
+  // Consumables in columns (potions, scrolls, wands, alchemical items), each name opening its popup (app.js
+  // popConsumable) with how many are left, Use, its numbers and rolls, and its text. arg: "c|index" for a potion, scroll
+  // or wand, "g|index" for an inventory item.
+  const consName = (label, arg, note) => `<div class="b-feat"><button type="button" class="link item-link b-spell-name" data-b-detail="consumable" data-arg="${esc(arg)}">${esc(label)}</button>${note ? ` <small class="muted">${esc(note)}</small>` : ''}</div>`;
+  const consCols = { potion: [], scroll: [], wand: [], alchemical: [] };
+  state.craftedItems.forEach((e, i) => {
     const spell = spellsById?.get(e.spellId);
     const nums = spell ? itemSpellNumbersHtml(view, data.classes, spell, e.cl) : '';
-    const left = e.kind === 'wand' ? ` · ${e.charges ?? 50} charges left` : '';
-    return `<div class="b-feat"><span>${esc(`${e.kind[0].toUpperCase()}${e.kind.slice(1)} of ${e.spellName}${e.qty > 1 ? ` ×${e.qty}` : ''}`)}
-        <small class="muted">caster level ${e.cl}${left}</small></span>
-      <span class="b-use"><button type="button" data-b-use-item="${i}">Use</button>${plus('spell', e.spellId, e.spellName)}</span>
-      ${nums ? `<div class="b-spell-nums">${nums}</div>` : ''}</div>`;
+    castNumbers.set(`item|${i}`, nums ? `<div class="b-spell-nums">${nums}</div>` : '');
+    consCols[e.kind]?.push(consName(`${e.spellName}${e.qty > 1 ? ` ×${e.qty}` : ''}`, `c|${i}`, e.kind === 'wand' ? `${e.charges ?? 50} charges` : ''));
   });
+  if (state.inventory.length && !data.gearById) app.loadGear().then(() => app.update({}));
+  if (data.gearById) state.inventory.forEach((e, i) => {
+    const item = data.gearById.get(e.id);
+    if (item?.category === 'Alchemical Items') consCols.alchemical.push(consName(`${item.name}${e.qty > 1 ? ` ×${e.qty}` : ''}`, `g|${i}`, ''));
+  });
+  const consTitles = { potion: 'Potions', scroll: 'Scrolls', wand: 'Wands', alchemical: 'Alchemical items' };
+  const consCount = Object.values(consCols).reduce((n, l) => n + l.length, 0);
+  const consumables = consCount ? `<div class="spell-cols b-consumables">${Object.entries(consCols).filter(([, l]) => l.length)
+    .map(([k, l]) => `<div class="b-spell-level"><h4 class="b-sub">${consTitles[k]}</h4><div class="b-spell-list">${l.join('')}</div></div>`).join('')}</div>` : '';
   // Armor and shield worn, and weapons: magic or not, with what makes each one special.
   const worn = [['armor', view.gear.armor, state.armorEnh, state.armorMw, state.armorAbilities],
                 ['shield', view.gear.shield, state.shieldEnh, state.shieldMw, state.shieldAbilities]]
@@ -389,17 +400,17 @@ export function renderBuild(app, view, parts) {
     return w ? gearRow(weaponLabel(w, e) + (e.qty > 1 ? ` ×${e.qty}` : ''), '', 'weapon', String(i)) : '';
   }).filter(Boolean) : [];
   // Everything else carried (data/equipment.json; loaded on first need, then drawn again).
-  if (state.inventory.length && !data.gearById) app.loadGear().then(() => app.update({}));
+  // (Alchemical items are with the consumables.)
   const carried = data.gearById ? state.inventory.map(e => {
     const item = data.gearById.get(e.id);
-    return item ? gearRow(`${item.name}${e.qty > 1 ? ` ×${e.qty}` : ''}`, e.variant && e.variant !== 'Common' ? e.variant.toLowerCase() : '', 'gear', item.id) : '';
+    return item && item.category !== 'Alchemical Items' ? gearRow(`${item.name}${e.qty > 1 ? ` ×${e.qty}` : ''}`, e.variant && e.variant !== 'Common' ? e.variant.toLowerCase() : '', 'gear', item.id) : '';
   }).filter(Boolean).concat((state.customGear || []).map(g => gearRow(`${g.name}${g.qty > 1 ? ` ×${g.qty}` : ''}`, `custom${g.notes ? `: ${g.notes}` : ''}`, '', ''))) : [];
-  const gearHtml = `${list('Armor and shield', worn)}${list('Weapons', weaponRows)}${list('From your class', fromClass)}${magic.length ? `<h4 class="b-sub">Magic items</h4><ul class="b-item-list">${magic.join('')}</ul>` : ''}${list('Potions, scrolls and wands', made)}${list('Equipment', carried)}`
+  const gearHtml = `${list('Armor and shield', worn)}${list('Weapons', weaponRows)}${list('From your class', fromClass)}${magic.length ? `<h4 class="b-sub">Magic items</h4><ul class="b-item-list">${magic.join('')}</ul>` : ''}${consumables ? `<h4 class="b-sub">Consumables</h4>${consumables}` : ''}${list('Equipment', carried)}`
     || '<p class="muted">Nothing yet: buy gear on the Equipment, Armor, Weapons and Magic Items tabs.</p>';
 
   // Actions: the attacks and class abilities, then the spells.
   const actions = attacks + (spells ? `<h4 class="b-sub">Spells</h4>${spells}` : '')
-    + (made.length ? `<h4 class="b-sub">Potions, scrolls and wands</h4><div class="b-feats b-consumables">${made.join('')}</div>` : '');
+    + (consumables ? `<h4 class="b-sub">Consumables</h4>${consumables}` : '');
   // Tap anywhere on a card (not on a roll, ? or switch) to open it larger.
   bigCards.abilities = { title: 'Abilities', html: core };
   bigCards.actions = { title: 'Actions', html: actions };

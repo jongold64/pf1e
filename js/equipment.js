@@ -188,6 +188,10 @@ export function sellGold(gold, value, paid = 0, gets = Math.round((value || 0) *
   return { gold: Math.round((gold + gets - (paid || 0)) * 100) / 100, gets };
 }
 
+// Gold after using up something bought (a potion drunk, a scroll read, a wand's last charge, a flask thrown): what it cost
+// (paid, each) comes off the gold entered, so taking it off the list doesn't give the money back.
+export const usedUpGold = (gold, paid = 0) => Math.round(((gold || 0) - (paid || 0)) * 100) / 100;
+
 // 1250 -> "1,250 gp", 0.5 -> "5 sp", 0.01 -> "1 cp", 2.55 -> "2 gp 5 sp 5 cp", null -> "—".
 // What changing gear to another quality or material costs, beside that choice: " (+2,150 gp)", " (−150 gp)" for
 // one that costs less, '' for the same price. now and then: the market prices before and after.

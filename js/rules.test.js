@@ -2626,6 +2626,11 @@ It does a thing. More.` });
      maxCharges({ category: 'Artifacts', description: 'Like a normal staff, a staff of the magi holds 50 charges and cannot be recharged normally.' })].join(), '10,50,,50');
   check('a staff with 4 of 10 charges: 40% of the price', chargedPrice(14800, 4, 10), 5920);
   check('a wand of cure light wounds with 20 charges: 300 gp', craftedItemCost({ kind: 'wand', spellLevel: 1, cl: 1, bought: true, startCharges: 20 }), 300);
+  {
+    const { usedUpGold } = await import('./equipment.js');
+    check('a 50 gp potion drunk: its cost stays spent', usedUpGold(1000, 50), 950);
+    check('something found (cost 0) used up: gold unchanged', usedUpGold(12.5, 0), 12.5);
+  }
 }
 // Custom weapons.
 {

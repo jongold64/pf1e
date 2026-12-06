@@ -22,8 +22,8 @@ import { defenseEffects, KI_COST, ARMOR_REVELATIONS, revelationArmor, instantArm
 import { initSpellList, renderSpellList, showSpell } from './tab-spells.js';
 import { initItemsTab, renderItemsTab, renderMyItems, showItem } from './tab-items.js';
 import { renderCrafting } from './tab-crafting.js';
-import { initEquipmentTab, renderEquipmentTab, renderEquipment, showGear, gearDetails, moneyNow } from './tab-equipment.js';
-import { equipmentTotals, magicItemTotals, sizeWeightFactor, formatGp, WEALTH_BY_LEVEL, startingGold, tidyNoCharge, tidyAdjustments } from './equipment.js';
+import { initEquipmentTab, renderEquipmentTab, renderEquipment, showGear, gearDetails, moneyNow, goldNow } from './tab-equipment.js';
+import { equipmentTotals, magicItemTotals, sizeWeightFactor, formatGp, WEALTH_BY_LEVEL, startingGold, tidyNoCharge, tidyAdjustments, usedUpGold, gearPaid } from './equipment.js';
 import { initWeaponsTab, renderWeaponsTab, renderMyWeapons, showWeapon } from './tab-weapons.js';
 import { popBlast, initBlast } from './tab-blast.js';
 import { askAmount } from './amount-prompt.js';
@@ -44,7 +44,7 @@ import { renderMundaneCraft, initMundaneCraft } from './tab-mundane-craft.js';
 import { allLanguages, languageState, tidyLanguages } from './languages.js';
 import { initSearch } from './search-ui.js';
 import { raceTerms, termButtons, initTermPopover } from './race-terms.js';
-import { cleanAbilities, craftingAvailable } from './crafting.js';
+import { cleanAbilities, craftingAvailable, craftedItemCost } from './crafting.js';
 import { withMaterial, materialById, weaponMaterialById } from './materials.js';
 import { itemBuffs, abilityEntries, gearMagic } from './item-effects.js';
 import { featureHandling, HANDLING } from './feature-coverage.js';
@@ -1497,18 +1497,62 @@ function tickDaily(t) {
   const n = Number(t.dataset.n);
   update({ daily: { ...state.daily, [t.dataset.bTickLine]: t.checked ? n : n - 1 } });
 }
+// One potion or scroll used, or a wand's charge (its last charge uses the wand up). What a used-up one cost stays spent
+// (usedUpGold), unless magic items are set to cost nothing.
 function useCraftedItem(i) {
-  const items = state.craftedItems.map((e, j) => {
-    if (j !== i) return e;
-    if (e.kind === 'wand') {
-      const charges = (e.charges ?? 50) - 1;
-      if (charges > 0) return { ...e, charges };
-      return e.qty > 1 ? { ...e, qty: e.qty - 1, charges: 50 } : null;
-    }
-    return e.qty > 1 ? { ...e, qty: e.qty - 1 } : null;
+  const e = state.craftedItems[i];
+  if (!e) return;
+  const gone = e.kind !== 'wand' || (e.charges ?? 50) <= 1;
+  const items = state.craftedItems.map((x, j) => {
+    if (j !== i) return x;
+    if (x.kind === 'wand' && (x.charges ?? 50) > 1) return { ...x, charges: (x.charges ?? 50) - 1 };
+    return x.qty > 1 ? { ...x, qty: x.qty - 1, ...(x.kind === 'wand' ? { charges: 50 } : {}) } : null;
   }).filter(Boolean);
-  update({ craftedItems: items });
+  update({ craftedItems: items, ...(gone && !state.noCharge?.magic ? { gold: usedUpGold(goldNow(app), craftedItemCost(e)) } : {}) });
 }
+// One of an inventory item used up (an alchemist's fire thrown, an antitoxin drunk); its cost stays spent.
+function useGearItem(i) {
+  const e = state.inventory[i];
+  const item = e && data.gearById?.get(e.id);
+  if (!item) return;
+  const inventory = state.inventory.map((x, j) => (j !== i ? x : (x.qty || 1) > 1 ? { ...x, qty: x.qty - 1 } : null)).filter(Boolean);
+  update({ inventory, ...(!state.noCharge?.gear ? { gold: usedUpGold(goldNow(app), gearPaid(item, e) || 0) } : {}) });
+}
+
+// A consumable on the Character tab, in a popup: how many are left (or a wand's charges) with Use, the spell's numbers
+// and rolls at the item's caster level, then the spell's (or the item's) text. arg: "c|index" (a potion, scroll or
+// wand) or "g|index" (an inventory item). from: the larger card it was opened from (Back to it).
+function popConsumable(arg, from = $('detail-dialog').open ? $('detail-body').querySelector('[data-big-pop]')?.dataset.bigPop : null) {
+  const [k, n] = arg.split('|');
+  const i = Number(n);
+  const actions = from ? [{ label: 'Back to the card', run: () => openBigCard(from) }] : [];
+  const useLine = (text, can) => `<p class="cast-use"><b>${text}</b>${can ? ' <button type="button" class="primary" data-cons-use>Use</button>' : ''}</p>`;
+  // After Use: the same popup again, or, with none left, the card (or nothing).
+  const after = still => { if (still) popConsumable(arg, from); else if (from) openBigCard(from); else $('detail-dialog').close(); };
+  if (k === 'c') {
+    const e = state.craftedItems[i];
+    const spell = e && data.spells?.find(x => x.id === e.spellId);
+    if (!e) return;
+    const name = `${e.kind[0].toUpperCase()}${e.kind.slice(1)} of ${e.spellName}`;
+    const left = e.kind === 'wand' ? `${e.charges ?? 50} charges left${e.qty > 1 ? ` (and ${e.qty - 1} more wand${e.qty > 2 ? 's' : ''})` : ''}` : `${e.qty} left`;
+    consUse = () => {
+      const last = e.qty <= 1 && (e.kind !== 'wand' || (e.charges ?? 50) <= 1);
+      useCraftedItem(i);
+      after(!last);
+    };
+    const cls = data.classes.find(c => spell?.levels?.[c.id] !== undefined);
+    openDetail(name, `<div class="cast-pop cons-pop">${useLine(`${left} · caster level ${e.cl}`, true)}${castSpellNumbers(`item|${i}`)}</div>`
+      + (spell ? spellDetails(app, spell, cls || { id: '', name: '' }, false) : ''), actions);
+    $('detail-body').querySelectorAll('[data-spell-ref]').forEach(b => b.addEventListener('click', () => popSpell(app, b.dataset.spellRef)));
+  } else {
+    const e = state.inventory[i];
+    const item = e && data.gearById?.get(e.id);
+    if (!item) return;
+    consUse = () => { const last = (e.qty || 1) <= 1; useGearItem(i); after(!last); };
+    openDetail(item.name, `<div class="cast-pop cons-pop">${useLine(`${e.qty || 1} left`, true)}</div>${gearDetails(item, false)}`, actions);
+  }
+}
+let consUse = null;
 
 // A spell on the Character tab, in a popup: Use (one of the day's spells of its level ticked off, or a prepared copy marked
 // cast) with the boxes it ticks, its numbers and rolls, then its full text. arg: "class|spell|level", plus "|s" for a
@@ -1569,6 +1613,7 @@ function buildDetail(kind, arg) {
   } else if (kind === 'weapon') showAttackDetails(app, Number(arg));
   else if (kind === 'spell') { if (data.spells) popSpell(app, arg); else loadSpells().then(() => popSpell(app, arg)); }
   else if (kind === 'cast') popCastSpell(arg);
+  else if (kind === 'consumable') { if (data.spells) popConsumable(arg); else loadSpells().then(() => popConsumable(arg)); }
   else if (kind === 'item') popSource(app, arg);
   else if (kind === 'armor') { const a = data.armorById?.get(arg); if (a) openDetail(a.name, armorDetails(a)); }
   else if (kind === 'gear') { const it = data.gearById?.get(arg); if (it) openDetail(it.name, gearDetails(it, false)); }
@@ -6021,6 +6066,7 @@ async function start() {
   // the card is drawn again with the new numbers.
   $('detail-body').addEventListener('click', e => {
     if (e.target.closest('[data-cast-pop] [data-cast-use]')) { castUse?.(); return; }
+    if (e.target.closest('.cons-pop [data-cons-use]')) { consUse?.(); return; }
     // A name tapped in the larger card: its details, as its ? opens them.
     if (e.target.closest('.b-big')) { const nd = nameDetail(e.target); if (nd) { nd.click(); return; } }
     const d = e.target.closest('.b-big [data-b-detail]');
