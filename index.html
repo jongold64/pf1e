@@ -435,12 +435,16 @@
           under <b>▶ Full rules text</b>: tap it to read everything.</p>
 
         <details>
-          <summary>What's next, play mode and light or dark colors</summary>
+          <summary>Undo, What's next, play mode and light or dark colors</summary>
           <ul>
             <li><b>➜ What's next</b>, beside Play, shows while a choice is still to make (its tooltip says which). Tap it to go
               to that tab and the card the choice is on, in the order a character is built: race, ability scores, class,
               skill ranks, feats and traits, then spells; a level your XP has reached comes first. The line under the tabs says
               what's left there. It goes away when nothing is left.</li>
+            <li><b>↶ Undo</b>, at the bottom left of every tab once you've changed something, takes back the last change and
+              says what it was (Undo hit points, Undo effects, Undo daily uses); tap again to go further back, up to 30 changes.
+              Typing a name or notes counts as one change. On a laptop, Ctrl+Z (Cmd+Z on a Mac) does the same when you're not
+              typing in a box. The history starts fresh when you open another character or reload the page.</li>
             <li><b>Play mode</b> shows only the <b>Character</b> tab, for the table. A finished character (one with a class and
               nothing left to choose on any tab, spells aside) opens this way; one still being built opens on the tabs. Tap
               <b>▶ Play</b> at the end of the tabs to switch it on, and <b>☰ All tabs</b> to bring every tab back. All tabs turns red
@@ -1403,6 +1407,8 @@
   </footer>
 
   <script type="module" src="js/app.js"></script>
+  <!-- Undo: takes back the last change (shown once there's one). -->
+  <button type="button" id="undo-btn" class="undo-btn" hidden>↶ Undo</button>
   <div id="print-sheet" class="print-sheet"></div>
 </body>
 </html>

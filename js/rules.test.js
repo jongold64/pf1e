@@ -2674,6 +2674,16 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { changedKeys, undoWords, joinsLast } = await import('./undo.js');
+    check('undo: only fields that really change', JSON.stringify(changedKeys({ hpCurrent: 10, daily: {} }, { hpCurrent: 4, daily: {} })), '["hpCurrent"]');
+    check('undo: plain words', undoWords(['hpCurrent']), 'hit points');
+    check('undo: two things', undoWords(['buffs', 'daily']), 'effects and daily uses');
+    check('undo: many things', undoWords(['base', 'feats', 'skills']), 'ability scores and 2 more');
+    check('undo: typing a name joins the change before', joinsLast({ keys: ['name'], at: 1000 }, ['name'], 2500), true);
+    check('undo: a pause starts a new change', joinsLast({ keys: ['name'], at: 1000 }, ['name'], 4000), false);
+    check('undo: damage twice is two changes', joinsLast({ keys: ['hpCurrent'], at: 1000 }, ['hpCurrent'], 1200), false);
+  }
+  {
     const { spellCards } = await import('./sheet.js');
     const sp = { id: 'bless', name: 'Bless', school: 'enchantment', levels: { cleric: 1 }, casting_time: '1 standard action', range: '50 ft.',
       effects: [['Area', 'allies in a 50-ft. burst']], duration: '1 min./level', description: 'Allies gain +1.\n\nMore text.' };

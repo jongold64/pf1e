@@ -57,6 +57,7 @@ import { dailyUses, powerUses, usesLeft } from './daily.js';
 import { popWeaponPart, showAttackDetails, showCombatSwitch, popKiWeapons, popBond } from './tab-weapons.js';
 import { popSpell, preparers, slotCount, spellsLeftToChoose, spellDetails, freeSpellsFor } from './tab-spells.js';
 import { tabsToDo, nextToDo } from './tab-todo.js';
+import { UNDO_MAX, changedKeys, undoWords, joinsLast } from './undo.js';
 import { featShort, traitShort, firstSentence, shortThenFull } from './short-rules.js';
 import { popBuff, popOnNow } from './tab-effects.js';
 import { popSource, itemRowChange, itemRowClick, ownedSources } from './item-rows.js';
@@ -308,6 +309,8 @@ const app = {
 // Puts a saved character (or null for a new one) into `state`, repairing anything an older version saved
 // differently or that the data no longer has.
 function load(saved) {
+  // (Another character, or one imported: nothing to undo yet.)
+  undoStack.length = 0;
   for (const k of Object.keys(state)) delete state[k];
   Object.assign(state, structuredClone(DEFAULTS));
   if (saved && typeof saved === 'object') Object.assign(state, structuredClone(saved), { base: { ...state.base, ...saved.base } });
@@ -1975,6 +1978,13 @@ function buildControls() {
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   $('play-toggle').addEventListener('click', () => setPlay(!play));
   $('next-todo').addEventListener('click', goNextTodo);
+  $('undo-btn').addEventListener('click', undo);
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.closest?.('input, textarea, select, [contenteditable]')) {
+      e.preventDefault();
+      undo();
+    }
+  });
   $('theme-toggle').addEventListener('click', nextTheme);
   showTheme();
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
@@ -2705,6 +2715,7 @@ function update(changes) {
       changes = { ...changes, daily };
     }
   }
+  keepForUndo(changes);
   Object.assign(state, changes);
   syncDerived();
   render();
@@ -2721,6 +2732,34 @@ function update(changes) {
     }
   }
   save();
+}
+
+// Undo: a copy of the character before each change (up to UNDO_MAX), and the Undo button (bottom left, every tab)
+// that puts the last one back; Ctrl+Z (Cmd+Z) on a laptop, when not typing. Typing a name or notes is one change.
+const undoStack = [];  // [{ state, keys, what, at }]
+function keepForUndo(changes) {
+  const keys = changedKeys(state, changes);
+  if (!keys.length) return;
+  const now = Date.now();
+  const last = undoStack[undoStack.length - 1];
+  if (joinsLast(last, keys, now)) { last.at = now; return; }
+  undoStack.push({ state: structuredClone(state), keys, what: undoWords(keys), at: now });
+  if (undoStack.length > UNDO_MAX) undoStack.shift();
+}
+function undo() {
+  const last = undoStack.pop();
+  if (!last) return;
+  for (const k of Object.keys(state)) delete state[k];
+  Object.assign(state, last.state);
+  syncDerived();
+  render();
+  save();
+}
+function markUndo() {
+  const b = $('undo-btn');
+  const last = undoStack[undoStack.length - 1];
+  b.hidden = !last;
+  if (last) { b.textContent = `↶ Undo ${last.what}`; b.title = `Undo the last change (${last.what})`; }
 }
 
 // Hero points count while the Action Points house rule is on, unless the character is an antihero.
@@ -4773,6 +4812,7 @@ function renderTabTodo() {
   showTabTodo();
   markPlayTodo();
   markNextTodo();
+  markUndo();
   for (const b of document.querySelectorAll('.tabs [data-tab]')) {
     const why = todo[b.dataset.tab];
     b.classList.toggle('todo', !!why);
