@@ -1626,14 +1626,14 @@ function popConsumable(arg, from = $('detail-dialog').open ? $('detail-body').qu
   const actions = from ? [{ label: 'Back to the card', run: () => openBigCard(from) }] : [];
   const total = c.left + c.used;
   let n = 0;
-  const boxes = total <= MAX_BOXES ? `<div class="cons-boxes">${boxGroups(total, c.per).map(size => `<span class="cons-group">${Array.from({ length: size }, () => {
+  const boxes = total <= MAX_BOXES ? `<span class="cons-boxes">${boxGroups(total, c.per).map(size => `<span class="cons-group">${Array.from({ length: size }, () => {
     n += 1;
     return `<input type="checkbox" data-cons-n="${n}"${n <= c.used ? ' checked' : ''} aria-label="${esc(c.name)} ${n}">`;
-  }).join('')}</span>`).join('')}</div>` : '';
+  }).join('')}</span>`).join('')}</span>` : '';
   // After Use or a box: the same popup again, or, with none left, the card (or nothing).
   consUse = n2 => { if (consTick(arg, n2 ?? c.used + 1, true)) popConsumable(arg, from); else if (from) openBigCard(from); else $('detail-dialog').close(); };
   const head = `<div class="cast-pop cons-pop" data-cons-pop="${esc(arg)}" data-from="${esc(from || '')}"><p class="cast-use"><b>${esc(c.note)}</b>
-    ${c.left ? ' <button type="button" class="primary" data-cons-use>Use</button>' : ''}</p>${boxes}`;
+    ${c.left ? ' <button type="button" class="primary" data-cons-use>Use</button>' : ''}${boxes}</p>`;
   if (c.k === 'c') {
     const spell = data.spells?.find(x => x.id === c.e.spellId);
     const cls = data.classes.find(x => spell?.levels?.[x.id] !== undefined);

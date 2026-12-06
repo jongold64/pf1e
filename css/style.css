@@ -1470,7 +1470,8 @@ dialog .pick-back { margin-bottom: 8px; }
 .cast-pop .b-spell-nums { font-size: 1rem; padding: 0 0 6px; gap: 6px 14px; }
 .cast-use [data-cast-use] { min-width: 80px; }
 /* A consumable's boxes: one per item (a wand's charges, ammunition), in groups the size they're sold in. */
-.cons-boxes { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+/* (Beside Use; a wand's 50 or a quiver's groups stack in rows, moving under Use when there's no room.) */
+.cons-boxes { display: inline-flex; flex-direction: column; gap: 8px; }
 .cons-group { display: flex; flex-wrap: wrap; gap: 5px; }
 .cons-group input[type="checkbox"] { width: 26px; height: 26px; margin: 0; }
 .cast-use [data-cons-use] { min-width: 80px; }
