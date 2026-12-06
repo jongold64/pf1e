@@ -96,6 +96,7 @@ import { TEXT_KEY, TEXT_SIZES, tidyTextSize, stepTextSize } from './text-size.js
 import { numberChanges } from './preview.js';
 import { partyHp, partySaves, partyOrder } from './party.js';
 import { watchForUpdates } from './update-check.js';
+import { VERSIONS_KEEP, versionsKey, tidyVersions, addVersion, dayOf, versionDay } from './versions.js';
 import { HP_LOG_MAX, hpDiff, logHp, takeBackHp, hpLogWords } from './hp-log.js';
 import { weaponSummaries } from './tab-weapons.js';
 import { ALIGNMENTS, ALIGNMENT_NAMES, alignmentProblems } from './alignment.js';
@@ -784,9 +785,64 @@ function domainSpellsFor(clsId) {
 function save(touch = true) {
   const entry = roster.characters.find(c => c.id === currentId);
   const was = entry?.changed;
+  if (touch && entry) keepDayVersion(entry);
   saveCharacter(roster, currentId, state, characterLabel(state), touch);
   // The page was drawn before this save: show the new date.
   if (entry && entry.changed !== was) renderCharacterBar();
+}
+
+// Saved versions (versions.js): before the first change on a new day, the character as it was at the end of the last day
+// it was changed is kept (only the date check runs on other saves).
+const versionsOf = id => { try { return tidyVersions(JSON.parse(localStorage.getItem(versionsKey(id)))); } catch { return []; } };
+function saveVersions(id, list) {
+  // (A full browser store: the oldest copies give way, one at a time.)
+  for (let l = list; l.length; l = l.slice(0, -1)) {
+    try { localStorage.setItem(versionsKey(id), JSON.stringify(l)); return; } catch { /* too big: try with fewer */ }
+  }
+}
+function keepDayVersion(entry) {
+  const lastDay = dayOf(entry.changed);
+  if (lastDay === dayOf(Date.now())) return;
+  const before = loadCharacter(currentId);
+  if (!before || JSON.stringify(before) === JSON.stringify(state)) return;
+  const list = versionsOf(currentId);
+  if (list.some(v => v.day === lastDay && !v.note)) return;
+  saveVersions(currentId, addVersion(list, { day: lastDay, at: Date.parse(entry.changed), data: before }));
+}
+// Versions: the copies, newest first, each with Restore. Restoring keeps a copy of how the character is now first
+// ("Before restoring"), goes through the same tidying as opening a character, keeps the portrait, and Undo takes it back.
+function popVersions() {
+  const list = versionsOf(currentId);
+  const when = v => `${versionDay(v.day)}${v.note ? ` · ${v.note}` : ''} · ${new Date(v.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase()}`;
+  openDetail('Saved versions', `<p class="hint">${esc(characterLabel(state))} as it was at the end of each day it was changed, newest
+      first (up to ${VERSIONS_KEEP}), kept on this device. <b>Restore</b> brings one back; the character as it is now is kept here
+      first, and Undo takes the restore back.</p>
+    ${list.length ? `<table class="skill-why versions"><tbody>${list.map((v, i) => `<tr><td><b>${esc(when(v))}</b>
+      <small class="muted">${esc(characterLabel({ ...v.data, classLevels: v.data.classLevels || [] }) || 'No name')} · level ${(v.data.classLevels || []).length}</small></td>
+      <td class="num"><button type="button" data-version="${i}">Restore</button></td></tr>`).join('')}</tbody></table>`
+      : '<p class="muted">No saved versions yet: the first is kept the next day you change this character.</p>'}`);
+  $('detail-body').querySelectorAll('[data-version]').forEach(b => b.addEventListener('click', () => {
+    const v = list[Number(b.dataset.version)];
+    if (!v || !confirm(`Restore ${characterLabel(state)} as it was ${onDay(v.day)}?`)) return;
+    restoreVersion(v);
+    $('detail-dialog').close();
+  }));
+}
+// "today", "yesterday", "on Saturday, Dec 5".
+const onDay = day => { const d = versionDay(day); return ['Today', 'Yesterday'].includes(d) ? d.toLowerCase() : `on ${d}`; };
+function restoreVersion(v) {
+  // The version, tidied as opening it would (older saves migrate), without touching the character or its Undo.
+  const keepState = structuredClone(state), keepUndo = undoStack.slice();
+  let tidied;
+  try { load(v.data); tidied = structuredClone(state); } finally {
+    for (const k of Object.keys(state)) delete state[k];
+    Object.assign(state, keepState);
+    undoStack.length = 0;
+    undoStack.push(...keepUndo);
+  }
+  saveVersions(currentId, addVersion(versionsOf(currentId), { day: dayOf(Date.now()), at: Date.now(), note: 'Before restoring', data: keepState }));
+  undoName = `restoring ${onDay(v.day).replace(/^on /, '')}`;
+  update({ ...tidied, portrait: state.portrait });
 }
 
 // "Valeros", or "Human Fighter 1" / "Elf Wizard 3 / Fighter 2" for a character without a name.
@@ -813,6 +869,7 @@ function renderCharacterBar() {
   const several = roster.characters.length > 1;
   $('char-pick').hidden = !several;
   $('char-party').hidden = roster.characters.filter(c => !c.archived).length < 2;
+  $('char-versions').hidden = !versionsOf(currentId).length;
   $('char-only').hidden = several;
   $('char-current').textContent = characterLabel(state);
   if (document.activeElement !== $('char-name')) $('char-name').value = state.name;
@@ -849,6 +906,7 @@ function initCharacterBar() {
   $('char-delete').addEventListener('click', () => {
     if (!confirm(`Delete ${characterLabel(state)}? This can't be undone.`)) return;
     const next = nextCharacter(roster, currentId);
+    try { localStorage.removeItem(versionsKey(currentId)); } catch { /* blocked */ }
     removeCharacter(roster, currentId);
     if (next) switchCharacter(next);
     else addCharacter(null);
@@ -992,6 +1050,7 @@ function initCharacterBar() {
   });
   $('char-print').addEventListener('click', printSheet);
   $('char-party').addEventListener('click', popParty);
+  $('char-versions').addEventListener('click', popVersions);
   $('char-guide').addEventListener('click', () => showTab('guide'));
   // Printing from the browser menu (Ctrl+P) gets the sheet too, with whatever data is loaded.
   window.addEventListener('beforeprint', fillSheet);

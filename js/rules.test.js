@@ -2674,6 +2674,21 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const V = await import('./versions.js');
+    const t = (d, h = 20) => new Date(2026, 11, d, h).getTime();
+    let vl = V.addVersion([], { day: '2026-12-03', at: t(3), data: { name: 'A', portrait: 'data:image/png;base64,xx' } });
+    vl = V.addVersion(vl, { day: '2026-12-05', at: t(5), data: { name: 'B' } });
+    check('versions: newest first, portrait left out', `${vl.map(v => v.data.name)} ${'portrait' in vl[1].data}`, 'B,A false');
+    vl = V.addVersion(vl, { day: '2026-12-05', at: t(5, 22), data: { name: 'C' } });
+    check('versions: a later copy of the same day replaces it', vl.map(v => v.data.name).join(), 'C,A');
+    vl = V.addVersion(vl, { day: '2026-12-05', at: t(5, 23), note: 'Before restoring', data: { name: 'D' } });
+    check('versions: "Before restoring" sits beside the day’s copy', vl.map(v => v.data.name).join(), 'D,C,A');
+    for (let d = 6; d < 30; d++) vl = V.addVersion(vl, { day: `2026-12-${d}`, at: t(d), data: { name: String(d) } });
+    check('versions: only the last ' + V.VERSIONS_KEEP + ' kept', `${vl.length} ${vl[0].data.name}`, `${V.VERSIONS_KEEP} 29`);
+    check('versions: days in words', [V.versionDay('2026-12-06', t(6)), V.versionDay('2026-12-05', t(6)), V.versionDay('2026-12-05', t(9))].join(' | '), 'Today | Yesterday | Saturday, Dec 5');
+    check('versions: day on the device calendar', V.dayOf(new Date(2026, 0, 2, 23, 30)), '2026-01-02');
+  }
+  {
     const { stampOf, isNewer } = await import('./update-check.js');
     const hd = o => new Headers(o);
     check('update: the last-changed time is the stamp, else the tag', `${stampOf(hd({ 'last-modified': 'Sun, 06 Dec 2026 21:29:32 GMT', etag: 'x' }))} | ${stampOf(hd({ etag: '"abc"' }))} | ${stampOf(hd({}))}`, 'Sun, 06 Dec 2026 21:29:32 GMT | "abc" | ');

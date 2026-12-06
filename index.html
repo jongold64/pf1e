@@ -49,6 +49,8 @@
       <div class="char-pick" id="char-only" hidden>Character <span class="char-current" id="char-current"></span></div>
       <label class="char-pick">Name <input id="char-name" type="text" maxlength="60" autocomplete="off"></label>
       <!-- Party view: every character on this device on one screen, for the GM (shown once there are two or more). -->
+      <!-- Saved versions: earlier copies of this character, one per day it was changed, to restore (js/versions.js). -->
+      <button type="button" id="char-versions" class="char-party" hidden>🕘 Versions</button>
       <button type="button" id="char-party" class="char-party" hidden>👥 Party</button>
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
@@ -514,6 +516,10 @@
               (as its name, .json), replacing the copy there, and says <b>Saved ✓</b>. The 📁 button beside Export shows which folder when you
               point at it, and chooses another. After the browser restarts it asks once to allow saving there again. On the iPad, Export offers
               Save to Files: choose the same folder.</li>
+            <li><b>Saved versions:</b> each character keeps a copy of itself as it was at the end of each day it was changed (the
+              last 14, on this device; portraits aren't copied). Once there's one, <b>🕘 Versions</b> beside the Name box lists
+              them, newest first; <b>Restore</b> brings one back, say after a level-up gone wrong or a mistake found days later.
+              The character as it is just before is kept there too (<b>Before restoring</b>), and Undo takes a restore back.</li>
             <li><b>Party view</b> (for the GM): with two or more characters on this device, <b>👥 Party</b> beside the Name box
               shows them all on one screen, the open one first: hit points (orange at half or less, red at 0 or below), AC with
               touch and flat-footed, saves, initiative, Perception, CMD, speed, and any conditions in red. Tap a name to open that
