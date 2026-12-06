@@ -37,7 +37,7 @@ const chargesBox = item => {
   return max ? `<label class="charges-row">Charges <input type="number" data-buy-charges="${esc(item.id)}" min="1" max="${max}" step="1" inputmode="numeric" value="${chargesFor(item)}">
     <small class="muted">of ${max}${chargesFor(item) < max ? ': the price is in proportion' : ''}</small></label>` : '';
 };
-// Buy for free (found or a gift): ticked, Add puts the item in My magic items marked free. Kept while the page is open.
+// Buy for free (found or a gift): checked, Add puts the item in My magic items marked free. Kept while the page is open.
 let freeBuy = false;
 const freeBuyBox = () => `<label class="check-row"><input type="checkbox" data-free-buy${freeBuy ? ' checked' : ''}> Buy for free (found or a gift: no gold)</label>`;
 
@@ -166,7 +166,7 @@ function renderAddButtons() {
 // An owned item with versions (a cloak of resistance +1 to +5, a belt +2 / +4 / +6): a choice of version, each saying
 // what it adds to the price of one (or takes off): bought at market price, crafted at the cost to make. You pay the
 // difference. '' for an item with one version.
-// Upgrade for free ticked: a new version costs nothing (the item keeps counting at what it cost). Kept while the page is open.
+// Upgrade for free checked: a new version costs nothing (the item keeps counting at what it cost). Kept while the page is open.
 let freeUpgrade = false;
 const versionPrice = (item, e, label) => {
   const p = magicItemStats(item, label).price_gp;

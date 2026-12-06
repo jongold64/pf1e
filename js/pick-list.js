@@ -7,7 +7,7 @@ import { esc } from './dom.js';
 const places = {};  // by list key: { q, scroll }
 
 // app: { openDetail }. items(): the items now ([{ id, name }]); line(item): the text under its name; mark(item): true
-// for one the character has (ticked). top / foot: HTML above the search box / under the list. actions: the popup's
+// for one the character has (checked). top / foot: HTML above the search box / under the list. actions: the popup's
 // buttons ([{ label, primary, run }]).
 export function pickList(app, { key, title, placeholder, items, line, mark = () => false, onPick, top = '', foot = '', actions = [], limit = 150, noun = 'items' }) {
   const place = (places[key] ??= { q: '', scroll: 0 });

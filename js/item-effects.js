@@ -34,7 +34,7 @@ const SPELLS = {
 
 // Items that change a weapon or armor instead of you: where they're counted.
 export const ATTACHED = {
-  'effortless-lace': 'It merges with a one-handed piercing or slashing melee weapon: tick Effortless lace on that weapon on the Weapons tab (its price is added there, so don’t also add it here).',
+  'effortless-lace': 'It merges with a one-handed piercing or slashing melee weapon: check Effortless lace on that weapon on the Weapons tab (its price is added there, so don’t also add it here).',
 };
 
 // An ioun stone's color, from its catalog name ("Ioun stone: pink and green sphere" -> "pink and green").
@@ -70,7 +70,7 @@ export function itemAmount(buff, item, option) {
   return Math.min(20, Math.max(1, Number(item.cl) || 1));
 }
 
-// Whether a row is counted now: the item is worn (not unticked: entry.off), and a `when` row is switched on (entry.on).
+// Whether a row is counted now: the item is worn (not unchecked: entry.off), and a `when` row is switched on (entry.on).
 export const rowOn = (row, entry) => !entry.off && (!row.when || (entry.on || []).includes(row.key));
 
 // The effects your magic items give now, as buffs ({ id, cl, label }) to add to the ones you switched on.

@@ -44,7 +44,7 @@ export async function chooseFolder() {
   }
 }
 
-// Write text to name in the folder (asking for one the first time). Returns the folder's name, or null if cancelled.
+// Write text to name in the folder (asking for one the first time). Returns the folder's name, or null if canceled.
 export async function saveToFolder(name, text) {
   let dir = await savedFolder();
   // The browser forgets the permission when it restarts: ask again (this runs from a button press, which it needs).

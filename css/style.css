@@ -11,7 +11,7 @@
   --todo-bg: #f8d7d3;
 }
 
-/* Dark colours: when the device is set to dark (Auto, the default) or the player chose Dark with the colours button
+/* Dark colors: when the device is set to dark (Auto, the default) or the player chose Dark with the colors button
    above the tabs (html data-theme="dark"); Light (data-theme="light") keeps the light ones. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -265,11 +265,11 @@ button.link { border: 0; background: none; color: var(--accent); min-height: 0; 
   border: 0; background: none; color: var(--text); font-weight: 600;
   padding: 0 0.4em; white-space: nowrap; font-size: 1rem; font-size: clamp(0.95rem, 1.5cqi, 1.05rem);
 }
-/* (Tablet and laptop: two even rows of seven, the Play and colours buttons at the end.) */
+/* (Tablet and laptop: two even rows of seven, the Play and colors buttons at the end.) */
 @media (min-width: 700px) { .tabs { grid-template-columns: repeat(7, 1fr); } }
-/* Play and the colours button: set apart from the tabs by an outline. */
+/* Play and the colors button: set apart from the tabs by an outline. */
 .tabs .tab-tool { border: 1px solid var(--border); border-radius: 6px; font-weight: 600; }
-/* Play mode: only the Character tab, with All tabs and the colours button beside it. */
+/* Play mode: only the Character tab, with All tabs and the colors button beside it. */
 body.play .tabs { grid-template-columns: 2fr 1fr 1fr; }
 body.play .tabs [data-tab]:not([data-tab="build"]) { display: none; }
 .tabs button.todo { background: var(--todo-bg); }
@@ -612,7 +612,7 @@ dialog#trait-picker::backdrop { background: rgba(0, 0, 0, 0.45); }
 .hero-note:empty { display: none; }
 .hero-points ul { margin: 6px 0; padding-left: 20px; }
 
-/* Alternate racial traits (Race card): a collapsible list of tick boxes with each trait's text. */
+/* Alternate racial traits (Race card): a collapsible list of check boxes with each trait's text. */
 .race-alternates details { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
 .race-alternates summary { font-weight: 700; cursor: pointer; }
 .alt-list { list-style: none; margin: 8px 0 0; padding: 0; }
@@ -638,7 +638,7 @@ dialog#trait-picker::backdrop { background: rgba(0, 0, 0, 0.45); }
 .arch-feature p { margin: 4px 0; font-size: 0.9rem; }
 .features .arch-name { color: var(--accent); font-weight: 600; }
 .features s { color: var(--muted); }
-/* Class feature buttons in the Classes card's level list: replaced ones struck out, archetype ones in colour. */
+/* Class feature buttons in the Classes card's level list: replaced ones struck out, archetype ones in color. */
 ol.features li:has(.terms) { display: flex; align-items: flex-start; gap: 10px; }
 ol.features li > b { min-width: 1.4em; padding-top: 5px; }
 .features .terms, .level-rows .terms { display: flex; flex-wrap: wrap; gap: 4px 6px; }
@@ -1491,7 +1491,7 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 /* Attacks like +8/+8/+3 may break after a slash (<wbr>), the d20 beside them. */
 :is(#detail-dialog, dialog) .b-rc > span { white-space: normal; }
 
-/* Daily uses as tick boxes beside the ability (Actions: channel energy, ki, a day's spells), big enough to tap. */
+/* Daily uses as check boxes beside the ability (Actions: channel energy, ki, a day's spells), big enough to tap. */
 .b-ticks-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .b-ticks-line input[type="checkbox"], .b-daily .b-ticks input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .b-big .b-ticks-line input[type="checkbox"] { width: 26px; height: 26px; }

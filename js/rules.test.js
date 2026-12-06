@@ -2523,7 +2523,7 @@ It does a thing. More.` });
   const a = rollAge(ageRow(ages, 'human'), 'trained', () => 0.5); // each d6 rolls 4
   check('human wizard: 15 + 2d6 (4+4) = 23', [a.dice, a.rolls.join('+'), a.age].join(' '), '2d6 4+4 23');
   check('no age row for a race without a table', ageRow(ages, 'elf'), null);
-  check('a random hair colour comes from the list', HAIR.includes(pickOne(HAIR)), true);
+  check('a random hair color comes from the list', HAIR.includes(pickOne(HAIR)), true);
 }
 // Upgrading gear: the price change beside a quality or material.
 {
@@ -2661,9 +2661,9 @@ It does a thing. More.` });
   }
   {
     const { tickUsed, boxGroups } = await import('./consumables.js');
-    check('4 potions, tick box 1: 3 left, 1 used', JSON.stringify(tickUsed(4, 0, 1, true)), JSON.stringify({ left: 3, used: 1, delta: 1 }));
-    check('3 left 1 used, untick box 1: back to 4', JSON.stringify(tickUsed(3, 1, 1, false)), JSON.stringify({ left: 4, used: 0, delta: -1 }));
-    check('2 left 0 used, tick box 4: only 2 can be used', JSON.stringify(tickUsed(2, 0, 4, true)), JSON.stringify({ left: 0, used: 2, delta: 2 }));
+    check('4 potions, check box 1: 3 left, 1 used', JSON.stringify(tickUsed(4, 0, 1, true)), JSON.stringify({ left: 3, used: 1, delta: 1 }));
+    check('3 left 1 used, uncheck box 1: back to 4', JSON.stringify(tickUsed(3, 1, 1, false)), JSON.stringify({ left: 4, used: 0, delta: -1 }));
+    check('2 left 0 used, check box 4: only 2 can be used', JSON.stringify(tickUsed(2, 0, 4, true)), JSON.stringify({ left: 0, used: 2, delta: 2 }));
     check('45 arrows in quivers of 20', JSON.stringify(boxGroups(45, 20)), '[20,20,5]');
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
@@ -3035,7 +3035,7 @@ It does a thing. More.` });
   check('racial resistance: suli acid, cold, electricity, fire 5', rr('suli'), 'acid 5, cold 5, electricity 5, fire 5');
   check('racial resistance: human none; dwarf with Desert Delver cold and fire 1', `${rr('human')}|${rr('dwarf', ['Desert Delver'])}`, '|cold 1, fire 1');
   check('racial resistance: elf with Elemental Resistance is one choice', rr('elf', ['Elemental Resistance']), 'acid/cold/electricity/fire 5?');
-  check('racial resistance: dragon-scaled kobold is one choice by colour', rr('kobold', ['Dragon-Scaled']), 'acid/electricity/fire/cold 5?');
+  check('racial resistance: dragon-scaled kobold is one choice by color', rr('kobold', ['Dragon-Scaled']), 'acid/electricity/fire/cold 5?');
   const E = await import('./effects.js');
   const re = E.buffById.get('resist-energy');
   const fire20 = re.forms.findIndex(f => f.label.startsWith('Fire 20')) + 1;

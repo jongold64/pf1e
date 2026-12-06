@@ -78,7 +78,7 @@ export function wearArmor(app, a) {
   app.update({ [`${k}Id`]: off ? '' : a.id, [`${k}Abilities`]: [], [`${k}Crafted`]: false, [`${k}Material`]: '' });
 }
 
-// Upgrade for free ticked (in a card or the popup): a new quality or material costs nothing; the worn item keeps counting
+// Upgrade for free checked (in a card or the popup): a new quality or material costs nothing; the worn item keeps counting
 // at what it cost. Kept while the page is open.
 const freeUpgrade = { armor: { quality: false, material: false }, shield: { quality: false, material: false } };
 // The worn armor (k 'armor') or shield changed to another quality or material: changes are state keys ({ armorEnh, ... }).
@@ -292,9 +292,9 @@ export function setCombatSwitch(combat, key, on) {
   return c;
 }
 
-// The defensive switches as tick boxes (Armor tab, and the Character tab's Defense card): whether each is on, what it
+// The defensive switches as check boxes (Armor tab, and the Character tab's Defense card): whether each is on, what it
 // does, and a ? (detail: the attribute the ? uses; the Character tab's are its own Details buttons).
-// A switch's value from its control: a tick box (inverted for "shield in hand") or a choice (flowing dodge's count).
+// A switch's value from its control: a check box (inverted for "shield in hand") or a choice (flowing dodge's count).
 export const switchValue = t => (t.tagName === 'SELECT' ? Number(t.value) : t.dataset.invert ? !t.checked : t.checked);
 const switchOn = (combat, s) => (s.key === 'shieldOff' ? !combat.shieldOff : s.key.startsWith('conjured:') ? combat.conjured === s.key.slice(9) : !!combat[s.key]);
 // attacks: the class attack switches (spell combat, mounted charge) too; without it, only the defensive ones.

@@ -19,7 +19,7 @@ function countingNow(view) {
 }
 
 // The Character tab's Active effects card, larger, to work with: what's counting now; your effects (with their caster
-// level, amount or form), custom effects and the attack and defense switches, each ticked on or off here (the popup
+// level, amount or form), custom effects and the attack and defense switches, each checked on or off here (the popup
 // redraws itself); magic items' effects (switched on the Magic Items tab); and Add effects (popAddEffects) to add more
 // without leaving the Character tab.
 // Custom effects, to change: on/off and a name, then one line per bonus it gives (amount, type, what it applies to),
@@ -82,13 +82,13 @@ export function popOnNow(app) {
 
 const signedN = n => (n > 0 ? `+${n}` : String(n));
 
-// "From your traits": each chosen trait's attack, damage, AC, CMB or CMD bonus (traitCombat), ticked on when it applies
+// "From your traits": each chosen trait's attack, damage, AC, CMB or CMD bonus (traitCombat), checked on when it applies
 // (against giants, in a surprise round...), with the trait's sentence saying when; one that always applies is just listed.
 function traitSwitchesHtml(view, attr) {
   const list = view.traitSwitches || [];
   if (!list.length) return '';
   const what = s => [s.effect, ...s.effect.more].map(p => `${TARGET_NAMES[p.target]} ${signedN(p.value)}`).join(', ');
-  return `<h3>From your traits</h3><p class="hint">Tick one when it applies: these bonuses count only in the situation the trait names.</p>
+  return `<h3>From your traits</h3><p class="hint">Check one when it applies: these bonuses count only in the situation the trait names.</p>
     ${list.map(s => `<label class="check-row small"><input type="checkbox" ${attr}="${esc(s.key)}"${s.on ? ' checked' : ''}${s.always ? ' disabled' : ''}>
       <span><b>${esc(s.name)}</b> <small class="muted">${esc(what(s))}${s.always ? ' (always)' : ''}</small><br><small>${esc(s.text)}</small></span></label>`).join('')}`;
 }
@@ -185,7 +185,7 @@ function refreshAddList(app) {
 }
 
 export function initEffects(app) {
-  // The On now popup: ticking a box changes it at once, and the popup redraws with the new numbers.
+  // The On now popup: checking a box changes it at once, and the popup redraws with the new numbers.
   const pop = $('detail-body');
   pop.addEventListener('change', e => {
     if (!e.target.closest('.onnow-pop')) return;

@@ -555,14 +555,14 @@ function renderPrepared(app, view) {
     return `${list.length > 1 ? `<h3>${esc(cls.name)}</h3>` : ''}${cls.id === 'arcanist' ? '<p class="hint">An arcanist prepares these and casts any of them with the spell slots on the Spells per day table.</p>' : ''}
       ${SPELLBOOK.has(cls.id) ? '' : `<p class="hint">A ${esc(cls.name.toLowerCase())} prepares from the whole ${esc(cls.name.toLowerCase())} list; your My spells come first in each list.</p>`}
       ${levels || '<p class="hint">No spell slots yet.</p>'}
-      <div class="slot-buttons"><button type="button" data-prep-newday="${esc(cls.id)}">New day (clear the cast ticks)</button>
+      <div class="slot-buttons"><button type="button" data-prep-newday="${esc(cls.id)}">New day (clear the cast checks)</button>
         <button type="button" data-prep-clear="${esc(cls.id)}">Clear all prepared</button></div>`;
   }).join('');
   $('prepared-count').textContent = slots ? `${filled} of ${slots}` : '';
   $('prepared').innerHTML = html;
 }
 
-// Changes to today's prepared spells: fill or empty a slot, tick it cast, a new day, or clear all.
+// Changes to today's prepared spells: fill or empty a slot, check it cast, a new day, or clear all.
 function initPrepared(app) {
   const setSlot = (key, change) => {
     const [cid, lv, i] = key.split('|');

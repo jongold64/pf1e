@@ -13,7 +13,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="PF1e Builder">
   <link rel="stylesheet" href="css/style.css">
-  <!-- Light or dark colours as chosen on this device (the button above the tabs), set before the page draws so it
+  <!-- Light or dark colors as chosen on this device (the button above the tabs), set before the page draws so it
        doesn't flash; none chosen (Auto) follows the device. -->
   <script>try { const t = localStorage.getItem('pf1e-builder-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
@@ -61,7 +61,7 @@
       <button type="button" role="tab" data-tab="build">Character</button>
       <!-- Play mode: only the Character tab (a finished character opens this way); All tabs brings the rest back. -->
       <button type="button" class="tab-tool" id="play-toggle" aria-pressed="false">▶ Play</button>
-      <!-- Colours: Auto (follows the device), Light or Dark, kept on this device. -->
+      <!-- Colors: Auto (follows the device), Light or Dark, kept on this device. -->
       <button type="button" class="tab-tool" id="theme-toggle">◐ Auto</button>
     </nav>
     <!-- What the open tab still needs (its tab is tinted light red), set by renderTabTodo. -->
@@ -262,8 +262,8 @@
       </section>
       <section class="card wide" id="prepared-card" hidden>
         <h2>Prepared today <span id="prepared-count" class="count"></span></h2>
-        <p class="hint">Fill each of today's spell slots with a spell, and tick <b>cast</b> when you use it. A slot can hold a
-          lower-level spell. <b>New day</b> clears the ticks after a rest; the prepared spells stay until you change them.</p>
+        <p class="hint">Fill each of today's spell slots with a spell, and check <b>cast</b> when you use it. A slot can hold a
+          lower-level spell. <b>New day</b> clears the checks after a rest; the prepared spells stay until you change them.</p>
         <div id="prepared"></div>
       </section>
       <section class="card wide" id="no-spells" hidden>
@@ -425,18 +425,18 @@
           Most numbers update by themselves as you change things.</p>
         <p class="hint"><b>Tapping to see more:</b> anything with <b>▶</b> in front opens when you tap it (▼ once open; tap again to
           close): class sections, feats and traits in their lists, rules text, Browse all lists. <b>Details</b> buttons open a window
-          with the full text and what adds to a number. Names of race traits and class features (in colour) open their text when
+          with the full text and what adds to a number. Names of race traits and class features (in color) open their text when
           tapped. Any window (Details, Search, a list to choose from, a roll) closes when you tap outside it.</p>
 
         <details>
-          <summary>Play mode and light or dark colours</summary>
+          <summary>Play mode and light or dark colors</summary>
           <ul>
             <li><b>Play mode</b> shows only the <b>Character</b> tab, for the table. A finished character (one with a class and
               nothing left to choose on any tab, spells aside) opens this way; one still being built opens on the tabs. Tap
               <b>▶ Play</b> at the end of the tabs to switch it on, and <b>☰ All tabs</b> to bring every tab back. All tabs turns red
               when something is left to do (a level to add, a spell to choose: its tooltip says what), and going to another tab
               from a window (Go to Feats...) brings the tabs back by itself.</li>
-            <li><b>Colours</b>: the button beside Play switches between <b>◐ Auto</b> (light or dark, following the iPad or computer,
+            <li><b>Colors</b>: the button beside Play switches between <b>◐ Auto</b> (light or dark, following the iPad or computer,
               which may change with the time of day), <b>☀ Light</b> and <b>☾ Dark</b>. Each device remembers its own choice, for
               every character.</li>
           </ul>
@@ -499,7 +499,7 @@
               <b>Save to Files</b> (iPad) or a drive, then the folder. Other browsers save it to Downloads.</li>
             <li><b>Opening a character file from Windows:</b> with the app installed from Edge or Chrome, right-click a saved
               character file, choose <b>Open with</b> and pick <b>PF1e Builder</b>: the app opens with that character added to
-              your list, as <b>Import</b> does. Tick "Always use this app" only if you want every .json file to open in it. If
+              your list, as <b>Import</b> does. Check "Always use this app" only if you want every .json file to open in it. If
               PF1e Builder isn't on the Open with list, reopen the installed app once so it picks up the update (or uninstall
               and install it again). Tablets don't open files this way: use <b>Import</b> there.</li>
             <li><b>Drag and drop:</b> drag a saved character file onto the app and let go: it's added to your list, as
@@ -552,7 +552,7 @@
               the end: for age it rolls on Paizo's Random Starting Ages table (Advanced Race Guide), the race's adulthood plus dice set by your
               first class (Intuitive: barbarian, oracle, rogue, sorcerer; Self-Taught: bard, cavalier, fighter, gunslinger, paladin, ranger,
               summoner, witch; Trained: alchemist, cleric, druid, inquisitor, magus, monk, wizard). Paizo's table names no other classes, so
-              for those you choose which dice to roll; races without a table have no age button. For hair, eyes and skin it picks a colour at
+              for those you choose which dice to roll; races without a table have no age button. For hair, eyes and skin it picks a color at
               random (tap again for another). Appearance and backstory is typed. Each box
               saves when you leave it; the filled-in details show in an <b>About</b> card on the Character tab, beside Notes.</li>
             <li><b>House Rules</b> (folded; tap it to open): the line beside it says which house rules and books are on. Inside: the
@@ -583,7 +583,7 @@
               abilities and the zealot's convictions and mission (chosen on the Classes tab like rogue talents), the warder's,
               warlord's and mystic's bonus feats, 149 Path of War
               feats in the feat list (Greater Unarmed Strike, Martial Training, the discipline style feats...) and the Knowledge
-              (martial) skill. With the book unticked none of it shows. Black Seraph maneuvers have only a one-line summary (that's
+              (martial) skill. With the book unchecked none of it shows. Black Seraph maneuvers have only a one-line summary (that's
               all the source page has).</li>
             <li><b>Freeport Companion</b> (Green Ronin, Pathfinder RPG Edition, from your PDF) adds five base classes to <b>Choose a
               class</b> (Third-party): the <b>Assassin (Freeport)</b> (a base class, not Paizo's prestige assassin), <b>Corsair</b>,
@@ -620,7 +620,7 @@
               ability, a bonus feat, Skilled, darkvision, low-light vision, other traits with their text, and languages. Those
               count like any race's, and it joins the list marked (custom); while you are one, <b>Change</b> beside Choose a race changes or deletes it.</li>
             <li>The race's items: tap any item (Medium, Darkvision...) to see what it does. Open <b>Alternate racial traits</b> to swap some
-              traits for others; ones that clash are greyed out. <b>Details</b> on one shows it beside the standard trait it replaces,
+              traits for others; ones that clash are grayed out. <b>Details</b> on one shows it beside the standard trait it replaces,
               with Take or Remove. The lists include the Player Companions' and later books' traits (Blood of Shadows' blended
               view...), each with its book; favored class options from those books are there too. <b>Languages</b> lists the ones
               you speak and how many more you have room for (one per point of Intelligence bonus, one per rank of Linguistics, which
@@ -649,16 +649,16 @@
               to AC and Reflex, and +30 ft. to every speed, fly too, but never more than doubling it (20 ft. in heavy armor becomes 40).</li>
             <li><b>Popups fit the screen</b>: long lines wrap inside a popup, never off its right side.</li>
             <li><b>From your magic items</b> (in Active effects) lists the magic items you wear or hold; switch each on or off on the Magic Items tab. Its bonuses count
-              (a belt's +4 Strength, a cloak of resistance, Bracers of Falcon's Aim giving aspect of the falcon). Untick it to take it
+              (a belt's +4 Strength, a cloak of resistance, Bracers of Falcon's Aim giving aspect of the falcon). Uncheck it to take it
               off. A bonus that only applies sometimes (Boots of Speed's haste, a terrain, against one kind of attack) has its own box,
               off to start; a belt of physical might has a choice of which two abilities. <b>Details</b> shows what it gives and the
               item's description. Items stay listed until removed on the Magic Items tab. Special abilities on the armor and shield
               you wear and on your weapons are listed too (✓): shadow armor's +5 Stealth counts; a weapon's (dueling's +4 initiative)
               has its own box, since it applies only while you wield that weapon.</li>
-            <li>Effects you switch on go into <b>Your effects</b> in Active effects. Unticking one switches it off but keeps
+            <li>Effects you switch on go into <b>Your effects</b> in Active effects. Unchecking one switches it off but keeps
               it there for next time (favored terrain, flanking, a condition...); <b>remove</b> takes it off the list.</li>
             <li><b>From your traits</b> (in Active effects): your traits' attack, damage, AC, CMB and CMD bonuses, each with the
-              trait's words saying when it applies; tick one on while it does.</li>
+              trait's words saying when it applies; check one on while it does.</li>
             <li><b>Add effects</b> (in Active effects) sorts everything into six lists to add from: <b>Spell adjustments</b> (spells cast on you),
               <b>Conferred abilities</b> (rage, bardic performances, defensive stance, studied target, favored enemy, challenge),
               <b>Other adjustments</b> (belts, headbands, rings of protection, amulets of natural armor, cloaks of resistance,
@@ -699,19 +699,19 @@
         <details>
           <summary>Character tab</summary>
           <ul>
-            <li>Everything you use in a fight, on one page. The <b>banner</b>, the highlighted card under the tabs: who the character is, with <b>XP</b> and <b>Wealth</b> at the end of that line (tap XP to add or take off experience or set the total (each opens a box for the amount), or tap a level in its list to set it to the start of that level, and pick the slow, medium or fast track; it shows the XP for your next level and says level up when you have it: the Classes and Character tabs turn red until you add the level, which the XP popup's <b>+ Add a … level</b> buttons do (or the Classes tab), and then the new level's choices (feats, skill ranks, ability increase, class features, spells) turn their tabs red. Tap Wealth for the gold you have left: Add gold for treasure or a sale, Spend for anything not on your lists, or Set gold left (each opens a box for the amount), with what your armor, gear, weapons and magic items cost; <b>Costs and adjustments</b>: add <b>Gold back</b> (not really spent: a gift, a discount) or an <b>Extra cost</b>, each with what it's for (something given to you: tick its own Free box, or Buy for free when adding it) (the Equipment tab's <b>Costs and adjustments…</b> button opens the same popup); your starting wealth (your class's roll, any trait that changes it, a <b>Max starting gold</b> box, and Use starting gold) and the wealth for your level), <b>HP</b>
+            <li>Everything you use in a fight, on one page. The <b>banner</b>, the highlighted card under the tabs: who the character is, with <b>XP</b> and <b>Wealth</b> at the end of that line (tap XP to add or take off experience or set the total (each opens a box for the amount), or tap a level in its list to set it to the start of that level, and pick the slow, medium or fast track; it shows the XP for your next level and says level up when you have it: the Classes and Character tabs turn red until you add the level, which the XP popup's <b>+ Add a … level</b> buttons do (or the Classes tab), and then the new level's choices (feats, skill ranks, ability increase, class features, spells) turn their tabs red. Tap Wealth for the gold you have left: Add gold for treasure or a sale, Spend for anything not on your lists, or Set gold left (each opens a box for the amount), with what your armor, gear, weapons and magic items cost; <b>Costs and adjustments</b>: add <b>Gold back</b> (not really spent: a gift, a discount) or an <b>Extra cost</b>, each with what it's for (something given to you: check its own Free box, or Buy for free when adding it) (the Equipment tab's <b>Costs and adjustments…</b> button opens the same popup); your starting wealth (your class's roll, any trait that changes it, a <b>Max starting gold</b> box, and Use starting gold) and the wealth for your level), <b>HP</b>
               (beside a portrait, with your six <b>ability scores</b> in a column under it, each with its modifier, a d20 for the check and a ?: tap the portrait to choose any picture file (on the tablet too: from Files, a cloud drive, your photos or the camera), cropped to a square and saved with the character (Export takes it along), or Remove it to show the silhouette with your initials again; HP is first and largest: Damage or Heal opens a box to type the amount (or step it with its big − and +, held down to keep going); Full restores them; orange at half or less, red at 0),
               <b>Init</b> with its d20, <b>AC</b> beside it (touch and flat-footed beside the number), hero points beside AC (tap the box to spend one: +8 or +4 bonus, reroll, extra action and the rest, or + and − for points the GM awards), a row of <b>Fort</b>, <b>Ref</b>, <b>Will</b>, <b>BAB</b>, <b>CMB</b>, <b>CMD</b> and
-              <b>Speed</b> (with a fly speed) each with its d20 and ?, your <b>Languages</b> (tap the word to choose them: your race's starting languages, one more for each point of Intelligence bonus from your race's list, which clerics, druids and wizards add to, and one of any kind for each rank of Linguistics; a druid knows Druidic), and your class's daily pools with what's left (tap one to tick it off;
+              <b>Speed</b> (with a fly speed) each with its d20 and ?, your <b>Languages</b> (tap the word to choose them: your race's starting languages, one more for each point of Intelligence bonus from your race's list, which clerics, druids and wizards add to, and one of any kind for each rank of Linguistics; a druid knows Druidic), and your class's daily pools with what's left (tap one to check it off;
               <b>Daily uses…</b> lists every one, <b>New day</b> resets them).</li>
-            <li><b>Keeping track in Actions.</b> An ability with up to 12 uses a day (channel energy, a ki pool, smite) has a tick box for
-              each use beside it: tick one as you use it (the count beside them opens Daily uses). A spontaneous caster's spell levels have
+            <li><b>Keeping track in Actions.</b> An ability with up to 12 uses a day (channel energy, a ki pool, smite) has a check box for
+              each use beside it: check one as you use it (the count beside them opens Daily uses). A spontaneous caster's spell levels have
               a box for each spell a day of that level. Prepared spells keep their cast box.</li>
             <li><b>Consumables in columns.</b> Under the spells (and in Gear), your potions, scrolls, wands, alchemical items
               (alchemist's fire, antitoxin…) and ammunition are in one column each. Tap one for a popup with a box for each one
               (a wand: each charge; arrows and bolts in groups the size they're sold in, 20 arrows or 10 bolts), <b>Use</b>, the
-              spell's numbers and rolls at the item's caster level, and its full text. Use (or ticking a box) uses one and leaves
-              its box ticked; untick a box to put one back (an arrow picked up again). A wand's last charge uses the wand up. What a used-up item cost stays spent, so your gold doesn't go back
+              spell's numbers and rolls at the item's caster level, and its full text. Use (or checking a box) uses one and leaves
+              its box checked; uncheck a box to put one back (an arrow picked up again). A wand's last charge uses the wand up. What a used-up item cost stays spent, so your gold doesn't go back
               up.</li>
             <li><b>Conditions in one tap.</b> Under Active effects on the banner, the common conditions (shaken, sickened, fatigued,
               frightened, dazzled, entangled, grappled, prone, staggered, flat-footed) are buttons: tap one to switch it on (it turns
@@ -722,32 +722,30 @@
               a minute, 10 rounds a caster level), shown on its chip ("Haste · 4 rounds"); one that reaches 0 switches off and the
               bar says what ended. Effects lasting an hour or more, and conditions, don't count down. <b>Timers</b> changes how many
               rounds an effect has left (or gives one a countdown); <b>End fight</b> sets the round back.</li>
-            <li><b>Spells in columns.</b> Your spells are in one column per spell level, cantrips at the far left, with the day's tick
+            <li><b>Spells in columns.</b> Your spells are in one column per spell level, cantrips at the far left, with the day's check
               boxes under each level's name (a prepared caster's spells each keep their cast box). Tap a spell for a popup with its
-              numbers and rolls, its full text and <b>Use</b>: Use ticks off one of the day's spells of that level (or marks a
-              prepared copy cast), and you can untick a box there too. Cantrips can be cast any number of times, so they have no Use.</li>
+              numbers and rolls, its full text and <b>Use</b>: Use checks off one of the day's spells of that level (or marks a
+              prepared copy cast), and you can uncheck a box there too. Cantrips can be cast any number of times, so they have no Use.</li>
             <li><b>Tap a name for its details.</b> On the Character tab, any name with a <b>?</b> on its row (a spell, potion, scroll,
               wand, armor, weapon, magic item, piece of gear, feat or ability) is underlined with dots: tapping the name opens the same
               details as its ?, in the larger cards too. The worn armor's and shield's names on the Armor tab, and chosen feats' names on
               the Feats tab, open theirs the same way (as weapons, magic items and equipment already did).</li>
             <li><b>Spells that name other spells.</b> In a spell's popup, a spell its text names ("functions like cure light wounds") is a
               link: tap it to open that spell, and <b>Back to</b> returns to the first one.</li>
-            <li>On the banner, under your pools: <b>Resistances</b> in one line when you have any (DR, energy resistance, SR; tap it for your ability scores and defenses larger) and <b>Active effects</b>, what's on now (× switches an effect off; <b>+ Add effects</b>, or a tap anywhere else in it, opens it larger, to tick your effects, custom effects and the attack and defense switches on or off, set an effect's caster level, amount or form, and see what's counting; <b>Add effects</b> there searches every spell, ability, item, circumstance and condition to add, or adds a custom bonus, without leaving the Character tab). On the left: <b>Actions</b>: everything
+            <li>On the banner, under your pools: <b>Active effects</b>, what's on now (× switches an effect off; <b>+ Add effects</b>, or a tap anywhere else in it, opens it larger, to check your effects, custom effects and the attack and defense switches on or off, set an effect's caster level, amount or form, and see what's counting; <b>Add effects</b> there searches every spell, ability, item, circumstance and condition to add, or adds a custom bonus, without leaving the Character tab), the conditions and the round counter, and last <b>Resistances</b> in one line when you have any (DR, energy resistance, SR; tap it for your ability scores and defenses larger). On the left: <b>Actions</b>: everything
               you can do in a turn, in one card. Weapons with Power Attack and the other switches, each monk weapon with a <b>Flurry of blows</b> row of its own under it (with its d20) (a red ⚠ beside a weapon means you aren’t proficient with it: −4 on its attack rolls; on a narrower screen the separate critical-damage d20 is left off, since the attack d20 rolls a threat’s confirmation and critical damage); a magus's <b>Spell combat</b> switch (−2 on attacks, the concentration bonus in its ?) and a cavalier's <b>Mounted charge</b> (+4 melee attack, no AC penalty; mighty and supreme charge noted), beside the feat switches and also in Active effects; class attacks (sneak attack, bombs, kinetic blasts, a dragon disciple's bite and breath weapon, a shifter's claws, a mesmerist's hypnotic and painful stare) and save DCs (death attack, quivering palm, master strike, shown in place of a roll); archetype abilities with damage read from their text (a vox's wounding words, a storm caller's storm's fury, a herbalist's seedpods...), and an archetype's sneak attack added to the Sneak attack row (eldritch poisoner, bushwhacker, woodland sniper...); powers from your school, domains,
               bloodline, spirit or other class choices with a roll: attacks and damage (a wizard's force missile, grave touch or freezing
               shards, a cleric's fire bolt, a sorcerer's elemental ray or breath weapon), healing (calming touch, rebuke death) and extra
               damage on your attacks (elemental strikes), with their touch attack, damage or healing roll, save DC and uses left (claws
               and other natural weapons a power gives are with your natural attacks); channel energy
               (a cleric's, a paladin's or warpriest's, an oracle's Channel revelation or a shaman's Life spirit; a worn phylactery of positive or negative channeling adds its +2d6), lay on hands
-              and smite; the other <b>class abilities</b> with daily uses (rage, bardic performance, ki, domain and school
-              powers...), each with what's left and a <b>Use</b> button that spends one (tap the count to change it); then the
-              <b>spells</b> (prepared spells with a box to tick when cast, or spells known, each with its numbers as on the Spells tab: attack, combat maneuver, save DC, damage or healing, spell resistance
+              and smite; then the <b>spells</b> (prepared spells with a box to check when cast, or spells known, each with its numbers as on the Spells tab: attack, combat maneuver, save DC, damage or healing, spell resistance
               check; one d20 per line rolls the attack and the damage, and on a threat the confirmation and critical damage;
-              concentration and save DCs at the top). Tap the card anywhere but a d20, ?, switch or button to open it larger; everything works there too. Then defense (shield in
-              hand, fighting defensively, total defense, conjured armor, and situational notes); class features (first the ones the level table doesn't name, such as weapon and armor proficiency) and choices, as a short list (tap to see each with its ?); companions; <b>Gear</b>, everything you carry, magic or not: armor and shield (with the bonus each gives), weapons, what your class gives, magic items (tick whether each is worn, with what it gives; under an item that can be used so many times a day, a box for each use, named for the spell it casts when its description names one, and under a staff or another item with charges that don't come back, a box for each charge, ticked as it's spent and unticked to put it back), potions, scrolls and wands (each with its spell's numbers and rolls at the item's caster level and DC, and <b>Use</b>: one fewer, or a wand charge; a wand has 50) and the rest of your equipment, each with its ?; your notes. <b>Active effects</b> also lists the magic your gear adds: magic items' bonuses, and the enhancement bonus and special abilities on your armor, shield and weapons (+1 chain shirt, flaming longsword). On the right: every skill you can use (trained-only skills without ranks, such as Knowledge, Handle Animal and Profession, are left out unless a class feature opens them; they stay on the Skills tab). Under it, <b>Feats and traits</b> in the same look: your feats, traits and racial traits, each on its own line with a ? for its rules.</li>
+              concentration and save DCs at the top); then the other <b>class abilities</b> with daily uses (rage, bardic performance, ki, domain and school powers...), each with what's left and a <b>Use</b> button that spends one (tap the count to change it); then your potions, scrolls, wands and other consumables. Each card, and each part of Actions, is in the order it's used most at the table. Tap the card anywhere but a d20, ?, switch or button to open it larger; everything works there too. Then companions; defense (shield in
+              hand, fighting defensively, total defense, conjured armor, and situational notes); <b>Gear</b>, everything you carry, magic or not: armor and shield (with the bonus each gives), weapons, what your class gives, magic items (check whether each is worn, with what it gives; under an item that can be used so many times a day, a box for each use, named for the spell it casts when its description names one, and under a staff or another item with charges that don't come back, a box for each charge, checked as it's spent and unchecked to put it back), potions, scrolls and wands (each with its spell's numbers and rolls at the item's caster level and DC, and <b>Use</b>: one fewer, or a wand charge; a wand has 50) and the rest of your equipment, each with its ?; class features (first the ones the level table doesn't name, such as weapon and armor proficiency) and choices, as a short list (tap to see each with its ?); your notes. <b>Active effects</b> also lists the magic your gear adds: magic items' bonuses, and the enhancement bonus and special abilities on your armor, shield and weapons (+1 chain shirt, flaming longsword). On the right: every skill you can use (trained-only skills without ranks, such as Knowledge, Handle Animal and Profession, are left out unless a class feature opens them; they stay on the Skills tab). Under it, <b>Feats and traits</b> in the same look: your feats, traits and racial traits, each on its own line with a ? for its rules.</li>
             <li><b>Tap a card to open it larger</b> (On now, Abilities, Actions, Defense, Class features and choices, Feats and traits, Gear, Notes, Skills): tap
               anywhere on it except a d20, ?, switch or box. Everything works in the larger window too: rolls (their result
-              shows on top), ?s, switches, spells' cast boxes, and a bigger Notes box that saves as you type. Tap empty space in the window (not text, a button or a box) to close it. Everything in a larger window is sized for a finger: bigger text, roll buttons, tick boxes and ?s, and the skills in two columns.</li>
+              shows on top), ?s, switches, spells' cast boxes, and a bigger Notes box that saves as you type. Tap empty space in the window (not text, a button or a box) to close it. Everything in a larger window is sized for a finger: bigger text, roll buttons, check boxes and ?s, and the skills in two columns.</li>
             <li>Each card sizes itself to the screen: its text and buttons grow as large as its rows still fit on one line (up to about half again as big on a wide screen), and fit again when you turn the tablet.</li>
             <li>Build details stay on their own tabs: worn armor's numbers on the Armor tab, everyday gear, gold and load on
               the Equipment tab.</li>
@@ -759,7 +757,7 @@
               martial flexibility, summon monster, discern lies, seeker arrow or shadow call, and archetype abilities with a limit such as a martyr's
               stigmata or a vox's wounding words, read from their rules text; one that changes a class counter, like a bouncer's lesser
               flexibility, changes that counter) with how many are left. Feats that enlarge a pool are added each time you take
-              them (Extra Ki +2 ki, Extra Rage +6 rounds, Extra Bombs, Extra Grit, Extra Panache, Extra Arcane Pool...). Tap one (or Daily uses…) to tick off uses;
+              them (Extra Ki +2 ki, Extra Rage +6 rounds, Extra Bombs, Extra Grit, Extra Panache, Extra Arcane Pool...). Tap one (or Daily uses…) to check off uses;
               <b>New day</b> clears them and the cast boxes of prepared spells.</li>
             <li><b>Burn</b> (kineticist), in Actions: <b>+ Accept burn</b> adds a point, <b>−</b> takes one back, <b>Rest</b> (or
               New day) clears it after a full night's rest. It shows your most (3 + Con modifier), how much you can take a round,
@@ -796,21 +794,21 @@
         <details>
           <summary>Classes tab</summary>
           <ul>
-            <li>Each class feature in <b>Your levels</b> has a coloured dot saying how the builder uses it (the legend is under
+            <li>Each class feature in <b>Your levels</b> has a colored dot saying how the builder uses it (the legend is under
               the list): green, counted in your numbers; red, on the Character tab's Actions card (sneak attack, bombs, kinetic blast,
               channel energy, inspiration, breath weapon, death attack DC...); blue, switched on in Active effects; pink, its uses a day are counted on the
               Character tab (knockout, martial flexibility, summon monster, discern lies, seeker arrow...); orange, noted in the Details of the save, AC
-              or skill it changes; purple, chosen on this tab; teal, a free feat or feat slot; brown, on the Spells tab; grey, its
+              or skill it changes; purple, chosen on this tab; teal, a free feat or feat slot; brown, on the Spells tab; gray, its
               own card. No dot: rules text, used in play. Archetype features get the pink dot when their text gives a daily limit and
               the red one when they give a natural attack or a damage roll, and the green one when they give a bonus that always applies
               (a nimble guardian's +2 on Reflex saves, a hag-riven's natural armor, a wit's social skill bonus...), which is then counted in
               your numbers like a class feature's. Bonuses that only apply sometimes (in some terrain, against some foes, while an ability is
               in use, or for a choice you make) stay as rules text. Tap a feature for its text.</li>
             <li>A <b>cleric</b>, <b>warpriest</b> or <b>inquisitor</b> chooses a <b>Deity</b> in the class's block (or "No deity" for an
-              ideal or philosophy). The deity decides which domains and subdomains can be chosen (others are greyed out, saying
+              ideal or philosophy). The deity decides which domains and subdomains can be chosen (others are grayed out, saying
               why) and gives proficiency with its favored weapon; Details shows its alignment, domains, subdomains and weapon. A
               class block with choices still to make (domains, deity, school...) opens by itself and says how many are left.</li>
-            <li>A <b>warpriest</b> chooses two <b>blessings</b> from the deity's domains (others are greyed out): each shows its minor
+            <li>A <b>warpriest</b> chooses two <b>blessings</b> from the deity's domains (others are grayed out): each shows its minor
               power (1st level) and major power (10th) with their text, and the block shows the uses a day (3 + half the level).</li>
             <li>A <b>Thassilonian specialist</b> wizard picks one of the seven sin schools (Envy, Gluttony, Greed, Lust, Pride,
               Sloth, Wrath, each shown with its school): its two prohibited schools are set for you, their spells are marked
@@ -835,7 +833,7 @@
             <li>Before a class's first choice of a kind (an alchemist's discoveries start at 2nd level), its block says when it
               comes. The choice lists have a search box.</li>
             <li><b>Your levels</b> at the top: every level in order (Level 1 Fighter 1, Level 2 Rogue 1…), each with the class
-              features it gives (tap one to read what it does; struck-out ones were replaced by an archetype, coloured ones come
+              features it gives (tap one to read what it does; struck-out ones were replaced by an archetype, colored ones come
               from it), its <b>?</b> and <b>Remove</b> (the levels after it move down one; a prestige class can't become your 1st level). <b>Remove all</b>
               takes away every level. A new character, or anyone opening the link for the first time, starts with no class.
               Use <b>Add a level</b> under the list to add one (multiclassing works; the first level can't be a prestige class).</li>
@@ -889,8 +887,8 @@
             <li>The <b>Maneuvers</b> card (Path of War, a third-party book: stalker, warder, warlord, harbinger, mystic, zealot) shows each martial class's
               <b>initiator level</b> (its level + half your other levels), the highest maneuver level it can learn, and its initiation
               modifier. Pick the discipline its class offers a choice of, then <b>Add a maneuver</b> or <b>Add a stance</b> up to the
-              class table's counts: the list shows the maneuvers of your disciplines up to that level, greyed out with the reason when
-              one needs more maneuvers of its discipline known first. Tick which maneuvers are <b>readied</b> (up to the table's
+              class table's counts: the list shows the maneuvers of your disciplines up to that level, grayed out with the reason when
+              one needs more maneuvers of its discipline known first. Check which maneuvers are <b>readied</b> (up to the table's
               count) and which stance is <b>in use</b>. A ? shows a maneuver's details with its save DC (10 + its level + your
               initiation modifier). Counted: stances with plain bonuses (Iron Hand Stance, Silver Crane Waltz, Running Hunter's
               Stance...), the stalker's dodge bonus, combat insight and ki pool, the warder's Combat Reflexes, the warlord's force
@@ -935,7 +933,7 @@
               shifter aspects, the bard's and skald's versatile performance, ranger favored enemies and terrains, fighter weapon
               training groups, the unchained rogue's edge, and the prestige classes' defensive powers, inspiring commands,
               loremaster secrets and rage prophet spells. <b>Choose</b> opens a searchable list with each option's text; ones you
-              can't take yet are greyed with the reason. Each has <b>Details</b>: its full text, book and level, with Choose and
+              can't take yet are grayed with the reason. Each has <b>Details</b>: its full text, book and level, with Choose and
               Back to the list. <b>Details</b> on a chosen one has Change and Remove. Feats such as <b>Extra Rage Power</b>, Extra Rogue Talent, Extra Hex, Extra Discovery, Extra Arcana, Extra
               Revelation, Extra Mercy and the other Extra … feats for these choices add one more pick each time they're taken,
               marked with the feat's name and the class level it counts as (the level when the feat was taken: an option that
@@ -995,7 +993,7 @@
               proficiency, a cleric's spontaneous casting, bonus languages... and the bonus feats your class or race gives free (a ranger's Endurance, a black blade's Alertness, a half-elf's Skill Focus). Tap one to read it. They need no feat slot.</li>
             <li><b>Add a feat</b> (on the Feats card) opens every feat from A to Z in one column, with a search box; under each name in
               small print: ✓ / ✗ / ? for whether you qualify, its kinds (General, Combat, Metamagic, Teamwork, Style...) and its
-              prerequisites. <b>Only feats I qualify for</b> is ticked to start. It shows 150 at a time: search to narrow it. Tap a feat to
+              prerequisites. <b>Only feats I qualify for</b> is checked to start. It shows 150 at a time: search to narrow it. Tap a feat to
               read it and choose it for an open slot. <b>Make a custom feat</b> at the bottom makes a feat the list doesn't have: name, kind, prerequisites in words
               (shown with ?), what it does, and an optional bonus (on attacks, AC, a save, a skill...) that counts while it's chosen. After
               <b>Add it</b>, choose it for a slot; <b>Change this custom feat</b> in its details changes or deletes it.</li>
@@ -1007,7 +1005,7 @@
               how many traits you get and why, each trait's category (the rules allow one per category) and what's counted.</li>
             <li>Each empty feat slot shows the level it comes from; <b>Choose a feat</b> opens a list you can search and filter.
               Green ✓ / red ✗ show whether your character, as it is now, meets each prerequisite. Feats you don't qualify for yet are hidden while <b>Hide feats
-              I don't qualify for</b> is ticked (a search says how many more match). A feat you already have that can only be taken
+              I don't qualify for</b> is checked (a search says how many more match). A feat you already have that can only be taken
               once stays in the list, marked <b>already taken</b>; feats whose rules say they can be taken more than once (Weapon
               Focus, Extra Rage, Sacred Geometry...) can be chosen again.</li>
             <li>Feats like Weapon Focus or Skill Focus ask which weapon or skill; that choice is applied automatically.</li>
@@ -1019,16 +1017,16 @@
               skills they give, and their starting gold (Rich Parents: 900 gp; Lesser Noble: +100 gp) are added for you. Their attack,
               damage, AC, CMB and CMD bonuses apply only sometimes (against giants, in a surprise round, in medium armor...), so each
               is a switch under <b>From your traits</b> in Active effects (Build tab, and the Character tab's Active effects):
-              tick it when it applies and it counts. A bonus that depends only on the weapon (River Rat: +1 damage with a
+              check it when it applies and it counts. A bonus that depends only on the weapon (River Rat: +1 damage with a
               dagger; Dwarven Weapon Trained; Heavy Hitter's unarmed strikes) is counted on that weapon instead. A trait that asks
               you to choose a weapon has the choice in its slot: Monk Weapon Skill (+1 damage with the monk weapon you pick) and
               Heirloom Weapon (its weapon and benefit: proficiency with it is counted; +1 on attacks of opportunity or +2 on one
               combat maneuver with it gets a roll of its own under that weapon, on the Weapons tab and the Character tab's Actions). Other benefits (bonuses against fear...) are for you to apply in play. <b>Details</b>
               shows each bonus and whether it counts (two trait bonuses to the same thing don't stack). <b>Choose a trait</b> opens every trait from A to Z in one column, with a search box (name, category or
-              race/region); under each name in small print: its category, what it counts and, greyed, whether you already have a
+              race/region); under each name in small print: its category, what it counts and, grayed, whether you already have a
               trait of that category. Tap one to read it, what it would count alongside your other trait, and Choose it. Each trait must come from a
               different category (combat, faith, magic, social, race, regional...): traits from a category you already have are
-              greyed out with the reason (unless the Open Traits house rule is on). <b>Make a custom trait</b>, under the list, makes one
+              grayed out with the reason (unless the Open Traits house rule is on). <b>Make a custom trait</b>, under the list, makes one
               it doesn't have (a third-party or homebrew trait): its name, category and what it does, with an optional trait bonus
               (a save, initiative or a skill) and class skill that count while it's chosen. It goes straight into the slot you were
               choosing, and shows in the list (Custom) for later; tap it there to change or delete it.</li>
@@ -1070,14 +1068,14 @@
               <b>ring of energy resistance</b> and armor's <b>energy resistance</b>: choose the energy type and amount in its list, and it
               shows in the Character tab's <b>Resist</b> box (the highest for each energy; they don't add up). Racial resistance
               (a tiefling's cold, electricity and fire 5, an alternate trait's) is in the same box; where the race lets you pick the
-              energy (an elf's elemental resistance, a dragon-scaled kobold's colour) it lists the choices.</li>
+              energy (an elf's elemental resistance, a dragon-scaled kobold's color) it lists the choices.</li>
             <li>A race that flies (strix, syrinx, wyvaran, gathlain) shows its <b>fly speed</b> and maneuverability beside Speed on the
               Character tab, changed by alternate traits such as a strix's Wing-Clipped.</li>
             <li>Choose armor and a shield, and their <b>Quality</b> (masterwork or +1 to +5). AC, Dex limit, check penalty, spell
               failure and speed update for you, with warnings if you aren't proficient.</li>
             <li><b>Upgrading</b>: each <b>Quality</b> and <b>Material</b> choice (in the card's Details and in the armor's popup) shows
               what it adds to the price of what you wear now, or takes off: from a plain chain shirt, +1 says (+1,150 gp). Choose it
-              and you pay the difference: it comes off Gold left on the Equipment tab. Tick <b>Upgrade for free</b> first (a gift,
+              and you pay the difference: it comes off Gold left on the Equipment tab. Check <b>Upgrade for free</b> first (a gift,
               or the GM's say-so), on the Quality line, the Material line or both, and that new quality or material costs nothing: that part comes off its price, while special
               abilities bought later still cost their price.</li>
             <li><b>Material</b> makes it mithral, adamantine, darkwood, dragonhide and so on (only the ones that item can be made
@@ -1095,7 +1093,7 @@
               <b>Add to my weapons</b>: you go back to the list (where you were) to add the next. <b>Make a custom weapon</b> at the bottom
               makes a weapon the list doesn't have: its name, proficiency (simple, martial, exotic), kind (light,
               one-handed, two-handed, ranged), Medium damage (Small and Large are worked out), threat range, critical multiplier,
-              damage type, range, price, weight, and whether it can be thrown or used with Weapon Finesse; tick <b>I'm proficient
+              damage type, range, price, weight, and whether it can be thrown or used with Weapon Finesse; check <b>I'm proficient
               with it</b> if you are, and <b>Free</b> if it cost nothing. It joins My weapons and works like any other (attacks,
               criticals, magic, selling); <b>change this custom weapon</b> under its ? changes or deletes it.</li>
             <li><b>Remove</b> at the end of a weapon's line takes it off your list (a weapon your class gives, such as a black
@@ -1130,7 +1128,7 @@
               that size's damage dice, gives −2 on attacks per size step, and changes how many hands it needs (a Large longsword is
               two-handed for a Medium character); a Large weapon costs and weighs twice as much. The <b>Titan Mauler</b> (barbarian)
               and <b>Titan Fighter</b> archetypes' big-weapon abilities are applied (Massive Weapons, Jotungrip, Giant Weapon Wielder,
-              Incredible Heft); a Titan Mauler gets a Jotungrip tick box on two-handed weapons.</li>
+              Incredible Heft); a Titan Mauler gets a Jotungrip check box on two-handed weapons.</li>
             <li>One-handed piercing or slashing melee weapons have an <b>Effortless lace</b> box (Giant Hunter's Handbook,
               2,500 gp, added to the weapon's price): at your size the weapon counts as light for Weapon Finesse; a weapon made
               for a bigger creature has 2 less penalty.</li>
@@ -1138,7 +1136,7 @@
               and <b>Details</b> shows what it does, its price, aura, caster level and what making it needs, with an Add button.</li>
             <li><b>Quality</b> sets masterwork or +1 to +5, and <b>Material</b> adamantine, cold iron, silver...; beside each choice is
               what it adds to the weapon's price now (or takes off), so you can see what an upgrade costs: you pay the difference
-              (a weapon marked Free pays nothing). Tick <b>Upgrade for free</b> on the Quality or Material line first and that new quality or material costs nothing.
+              (a weapon marked Free pays nothing). Check <b>Upgrade for free</b> on the Quality or Material line first and that new quality or material costs nothing.
               <b>Special abilities</b> (flaming, keen, holy...) add their damage
               automatically. Situational ones (holy against evil) get their own Roll button.</li>
             <li><b>Monk switches</b> (Character tab, with the attack switches and in Defense): the ki pool's swift actions (<b>Ki: extra
@@ -1168,7 +1166,7 @@
               main-hand weapon from Combat options, otherwise your black blade or kensai weapon, otherwise your first melee weapon.</li>
             <li>With the <b>Close Range</b> magus arcana, ray spells (ranged touch) get the Spellstrike line too (one ray, delivered
               as a melee touch through your weapon).</li>
-            <li><b>Intensified Spell</b> (the feat): each spell it can raise has an <b>Intensified</b> box in your spell list. Ticked,
+            <li><b>Intensified Spell</b> (the feat): each spell it can raise has an <b>Intensified</b> box in your spell list. Checked,
               its damage dice cap rises by 5 caster levels (shocking grasp: up to 10d6, once your caster level passes 5), in its
               numbers and its Spellstrike line, and it says which slot it uses: one level higher, or its own level if it's the
               spell you chose for the <b>Magical Lineage</b> trait (pick it under the trait on the Feats tab).</li>
@@ -1207,7 +1205,7 @@
             <li><b>Add a spell</b> opens with a button for each spell level (cantrips first). Each says how many spells are left to
               choose there (a spontaneous caster's spells known from the class table) or, for a caster who prepares spells, how many
               you've chosen; levels you can't cast yet say <b>not yet</b>. Tap a level to see its spells A to Z, and <b>All spell
-              levels</b> to go back. Typing in the search box searches every level at once. Spells you have are ticked. Under each name:
+              levels</b> to go back. Typing in the search box searches every level at once. Spells you have are checked. Under each name:
               its school (and prohibited, for a wizard's opposition school). With several spellcasting classes, choose whose list at
               the top. <b>Every spell</b> lists all spells A to Z instead (150 at a time: search to narrow it). Tap a spell to read it
               and <b>Add to my spells</b> (or Remove); you go back to the list to add the next one, or <b>Back to the list</b>.
@@ -1221,8 +1219,8 @@
             <li><b>Prepared today</b> (wizards, clerics, druids, magi and other casters who prepare spells): one slot for each spell
               you can cast today at each level (bonus spells, and a wizard's school or a cleric's domain slot, included). Pick a
               spell for each slot (wizards and other spellbook casters from My spells; clerics and druids from their whole list,
-              My spells first; a lower-level spell can go in a higher slot), tick <b>cast</b> when you use it, and press
-              <b>New day</b> after resting to clear the ticks. <b>About</b> opens the spell. The choices are saved with the
+              My spells first; a lower-level spell can go in a higher slot), check <b>cast</b> when you use it, and press
+              <b>New day</b> after resting to clear the checks. <b>About</b> opens the spell. The choices are saved with the
               character.</li>
             <li>Under each class in Spells per day, a line gives your caster level, concentration, save DC and spell resistance
               check; its <b>Details</b> shows how each is worked out. In <b>My spells</b>, the <b>?</b> beside a level shows how many of
@@ -1241,7 +1239,7 @@
           <ul>
             <li>The list has about 4,000 magic items: the core rulebooks' and those of later Paizo books (Player Companions,
               Campaign Setting books, Occult Adventures, Ultimate Intrigue...). Each shows its book in Details.</li>
-            <li>The box at the start of each item's line is ticked while you wear it: its bonuses count in Active effects on the
+            <li>The box at the start of each item's line is checked while you wear it: its bonuses count in Active effects on the
               Build tab (the same switch as there). The line's <b>Details</b> shows what it gives, with a box for each bonus
               that applies only sometimes; <b>About it</b> opens what it gives, whether each bonus counts, and its description.</li>
             <li>Every item's popup shows <b>What it gives</b>: the bonuses the builder counts, for each
@@ -1249,7 +1247,7 @@
             <li>In <b>My magic items</b>, each item is one line (slot, how many, cost, weight); <b>Details</b> opens how many, the
               cost breakdown and the item itself. An item with versions (a cloak of resistance +1 to +5, a belt +2 / +4 / +6) has a
               <b>Version</b> choice there to upgrade it: beside each version, what it adds to the price (or takes off); choose one and
-              you pay the difference (a crafted item at the cost to make), and its bonuses change to match. Tick <b>Upgrade for free</b>
+              you pay the difference (a crafted item at the cost to make), and its bonuses change to match. Check <b>Upgrade for free</b>
               first (a gift, or the GM's say-so) and the new version costs nothing: the item keeps counting at what it cost.</li>
             <li>In <b>My magic items</b>, <b>Details</b> beside an item opens it (with One more and Remove); beside a potion, scroll
               or wand it shows how it's used, its caster level, save DC and price. <b>Details</b> beside the count shows which body
@@ -1263,13 +1261,13 @@
               (wondrous item, ring, rod, staff, specific weapon or armor, artifact...), slot and price under the name; tap one to read it,
               then add it (you go back to the list where you were) or craft it. An item from the list (a staff, a ring, a wondrous item...) has its Add buttons in its popup, with a <b>Buy for free</b> box (found or a gift: no gold). An item with charges (a staff's 10, a ring of the ram's 50...) also has a <b>Charges</b> box: buy it with fewer and the price drops in proportion (Core Rulebook); a wand's Charges box is in the Potion, scroll or wand maker. In My magic items each shows its charges left, with <b>Use 1</b> (and − / + under its ? to fix the count); selling it gets half of what its charges left are worth.</li>
             <li>A custom item's <b>?</b> in My magic items has a choice for each power's bonus (+1 to +5 resistance, +2 / +4 / +6 to an
-              ability...): beside each, what it adds to the price (or takes off); choose one and you pay the difference, or tick
+              ability...): beside each, what it adds to the price (or takes off); choose one and you pay the difference, or check
               <b>Upgrade for free</b> first. (Custom armor and weapons upgrade with their Quality and Material like any other.)</li>
             <li><b>Make a custom item</b> (at the bottom of the Add a magic item list) makes your own magic item: a name, its slot and caster level, and what it does (an ability score
               bonus, armor, deflection, natural armor or other AC bonus, a resistance or other save bonus, a skill bonus, spell
               resistance, or a spell effect with how it's used and how often). Its price is worked out with the Core Rulebook's
-              rules for new items (each extra power ×1.5, slotless ×2); tick <b>Crafted</b> for half the price, or <b>Free</b>; <b>Clear</b> starts over and <b>Cancel</b> closes it.
-              It goes in My magic items, where <b>Change it</b>, Sell and Remove are under its ?, and while it's worn (ticked)
+              rules for new items (each extra power ×1.5, slotless ×2); check <b>Crafted</b> for half the price, or <b>Free</b>; <b>Clear</b> starts over and <b>Cancel</b> closes it.
+              It goes in My magic items, where <b>Change it</b>, Sell and Remove are under its ?, and while it's worn (checked)
               its bonuses count in your numbers; spell resistance and spell effects show as notes on the Defense card.</li>
             <li><b>My magic items</b> lists what you own, with − / + for quantities; <b>Details</b> shows how each cost is worked out (market price, or the cost to make for crafted items).</li>
           </ul>
@@ -1282,7 +1280,7 @@
               ranks in one), an item creation feat (Brew Potion, Scribe Scroll, Craft Wondrous Item...), an artificer archetype, an
               alchemist or investigator, or something still being made there.</li>
             <li><b>Craft</b> (the top card) makes non-magical things with your Craft skill (Core Rulebook): choose a weapon, armor or
-              shield, or equipment and alchemical items (search narrows the list), tick <b>Masterwork</b> for a weapon, armor or shield,
+              shield, or equipment and alchemical items (search narrows the list), check <b>Masterwork</b> for a weapon, armor or shield,
               and the Craft skill (the one that fits is picked: weapons, bows, armor, alchemy). It shows the DC, the raw materials (a
               third of the price) and how many weeks taking 10 takes; <b>Faster</b> adds 10 to the DC for more progress. <b>Start</b>
               pays for the materials. Then each <b>Roll a week</b>, <b>Roll a day</b> or <b>Take 10</b> adds your check × the DC in silver
@@ -1299,7 +1297,7 @@
             <li><b>Wondrous item</b> in <b>What to make</b>: type part of a name in <b>Search</b> (the list narrows as you type) or
               pick a <b>Slot</b> (belt, head, neck... or slotless), then choose the <b>Item</b>; <b>Details</b> shows its full text.
               Items that come in versions (a cloak of resistance +1 to +5) have a <b>Version</b> list.</li>
-            <li>It checks the feat you need and each requirement (✓ / ✗; tick "I meet this" for ones it can't judge), and shows the
+            <li>It checks the feat you need and each requirement (✓ / ✗; check "I meet this" for ones it can't judge), and shows the
               Spellcraft DC, your Spellcraft with a Roll button, the cost (half the price) and the time. <b>Rush it</b> halves the time for +5 DC.
               <b>Details</b> beside the price, cost, time and DC shows how each is worked out.</li>
           </ul>
@@ -1319,7 +1317,7 @@
               price filled in (the Core Rulebook's rate); haggled for a better deal? change the amount (− and +, or type it). <b>Sell</b> takes it off your list and adds that gold to Left, whether you bought it, found it or made it.</li>
             <li><b>Upgrading gear</b>: an item with versions (a common or masterwork backpack, a chest from small to huge, mithral
               cookware...) has a <b>Version</b> choice under its <b>?</b> in the Inventory: beside each version, what it adds to the
-              price (or takes off); choose one and you pay the difference. Tick <b>Upgrade for free</b> on that line first (a gift, or the
+              price (or takes off); choose one and you pay the difference. Check <b>Upgrade for free</b> on that line first (a gift, or the
               GM's say-so) and the new version costs nothing.</li>
             <li><b>Gold left now</b>: everything you buy is taken from Gold in <b>Left</b>. If you've already paid for your gear,
               type the gold you really have (0 if none) and Gold is set so Left matches it; buying more still takes from it.</li>
@@ -1357,7 +1355,7 @@
     <input id="trait-search" class="pick-search" type="search" placeholder="Search traits by name, category or race/region" autocomplete="off">
     <p id="trait-picker-count" class="hint"></p>
     <div id="trait-list" class="pick-column"></div>
-    <p class="hint">Tap a trait to read it and choose it. Greyed: you already have a trait of its category (one from each).
+    <p class="hint">Tap a trait to read it and choose it. Grayed: you already have a trait of its category (one from each).
       Not here (a third-party or homebrew trait)? Make your own:</p>
     <div class="line-controls"><button type="button" id="trait-custom-new">Make a custom trait</button></div>
   </dialog>

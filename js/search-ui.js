@@ -29,7 +29,7 @@ function entries(app) {
 function run(app) {
   const query = $('global-search').value;
   index ??= buildIndex(entries(app));
-  // A third-party class shows only on a character with the 3rd Party house rule and its book ticked (Build tab).
+  // A third-party class shows only on a character with the 3rd Party house rule and its book checked (Build tab).
   const hidden = new Set(app.data.classes.filter(c => c.third_party && !(app.state.houseRules?.thirdParty && app.state.books?.[c.third_party])).map(c => c.id));
   const bookOn = b => !!(app.state.houseRules?.thirdParty && app.state.books?.[b]);
   const hits = search(index, query).filter(h => !(h.type === 'class' && hidden.has(h.id)) && !(h.book && !bookOn(h.book)));

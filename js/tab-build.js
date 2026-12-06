@@ -1,7 +1,7 @@
 // Build tab: the whole character on one page, for play. Everything comes from the other tabs' numbers (computeView);
 // here it's laid out compactly, with a small d20 to roll and a small + for Details (the same popups as the other tabs),
-// daily uses to tick off (a running total beside each; the popup marks them and starts a new day), and the player's
-// notes. Sections show only when the character has something for them; Actions holds the attacks, class abilities and spells.
+// daily uses to check off (a running total beside each; the popup marks them and starts a new day), and the player's
+// notes. Sections show only when the character has something for them; Actions holds the attacks, spells and class abilities.
 import { $, esc, signed, paragraphs } from './dom.js';
 import { rollButton } from './roll-ui.js';
 import { ABILITIES, formatBab, combatManeuvers, initiative, currentHp, channelEnergy, layOnHands, smite, SIZE_AC, xpProgress, spellsPerDay } from './rules.js';
@@ -94,7 +94,7 @@ export function renderBuild(app, view, parts) {
     ...fromFx.filter(x => x.absorb).map(r => `${r.type}: absorbs 12/caster level (max 120) (${r.from})`)];
   // AC and HP: in the highlighted row at the top, beside who the character is.
   // HP first and biggest (the most used number in a fight): Damage and Heal ask for the amount; Full restores it.
-  // Its colour warns when it's low (half or less) and when it's 0 or below.
+  // Its color warns when it's low (half or less) and when it's 0 or below.
   const hpState = hp <= 0 ? ' b-hp-down' : hp * 2 <= stats.hp ? ' b-hp-low' : '';
   // A kineticist's burn deals nonlethal damage (character level per point) that can't be healed until the burn goes:
   // shown under the number, staggered when it equals the hit points left and unconscious when it's more.
@@ -165,9 +165,9 @@ export function renderBuild(app, view, parts) {
     <button type="button" data-b-timers>Timers</button>
     ${ended.length && state.round ? `<span class="b-ended">Ended: ${esc(ended.join(', '))}</span>` : ''}</div>`;
 
-  // Daily uses: a running total beside each; tapping opens the popup to tick them off.
+  // Daily uses: a running total beside each; tapping opens the popup to check them off.
   const daily = dailyUses(view, { spellTables: parts.spontaneous, bladebound: parts.bladebound, powers: parts.powers, items: parts.itemUses });
-  // An ability's uses: a box to tick for each one (up to 12), or for a bigger pool its uses left and a Use button (one
+  // An ability's uses: a box to check for each one (up to 12), or for a bigger pool its uses left and a Use button (one
   // use, round or point spent). The count opens Daily uses to change it.
   const useDaily = name => {
     const d = daily.find(x => x.name === name);
@@ -283,8 +283,9 @@ export function renderBuild(app, view, parts) {
     + (atk ? `<table class="b-table"><thead><tr><th>Weapon</th><th>Attack</th><th>Damage</th><th>Critical</th><th></th></tr></thead><tbody>${atk}</tbody></table>` : '')
     + kiWeaponsHtml + bondsHtml
     + (classAtk || powerAtk || powers ? `<table class="b-table b-class-table"><tbody class="b-class-attacks">${classAtk}${powerAtk}${powers}</tbody></table>` : '')
-    + burnHtml
-    + (abilities ? `<h4 class="b-sub">Class abilities</h4><div class="b-feats">${abilities}</div>` : '');
+    + burnHtml;
+  // (Class abilities come after the spells: Actions is ordered by how often each part is used at the table.)
+  const abilitiesHtml = abilities ? `<h4 class="b-sub">Class abilities</h4><div class="b-feats">${abilities}</div>` : '';
 
   // Defense: the defensive switches, armor a class feature gives, and situational notes (the worn armor's numbers are
   // on the Armor tab; AC is in the highlighted row).
@@ -358,7 +359,7 @@ export function renderBuild(app, view, parts) {
     ${racial.length ? `<h4 class="b-sub">Racial traits</h4><div class="b-feats">${racial.map(t => row(t.name, '', 'racial', t.name)).join('')}</div>` : ''}`;
 
   // Skills: every skill you can use, in its own column on the right (no scrolling); ones with ranks or a bonus beyond the
-  // ability modifier stand out, the rest are greyed.
+  // ability modifier stand out, the rest are grayed.
   // Trained-only skills without ranks (Knowledge, Handle Animal, Profession...) are left out, even the ones with a small
   // untrained use (Knowledge checks of DC 10 or less); a class feature that opens them (bardic knowledge...) keeps them.
   const usable = parts.skills.filter(s => s.usable && !s.limited);
@@ -375,9 +376,9 @@ export function renderBuild(app, view, parts) {
   const gearRow = (name, note, kind, arg) => `<div class="b-feat"><span>${esc(name)}${note ? ` <small class="muted">${esc(note)}</small>` : ''}</span>${kind ? plus(kind, arg, name) : ''}</div>`;
   const list = (title, rows) => (rows.length ? `<h4 class="b-sub">${title}</h4><div class="b-feats">${rows.join('')}</div>` : '');
   const fromClass = parts.classGear.map((g, i) => gearRow(g.name, g.note, 'classgear', String(i)));
-  // Magic items: worn or not (tick), what each gives, its sometimes-bonuses and Details, as in Active effects.
+  // Magic items: worn or not (check), what each gives, its sometimes-bonuses and Details, as in Active effects.
   // Under each: a box for each of its uses a day (item-uses.js; New day clears them) and for each charge it has that
-  // doesn't come back (a staff's, a ring of the ram's: ticked as they're spent, unticked to put one back).
+  // doesn't come back (a staff's, a ring of the ram's: checked as they're spent, unchecked to put one back).
   const itemUsesHtml = src => {
     const e = src.entry;
     const pre = `item-${e.id}${e.option ? `-${e.option}` : ''}-`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -451,8 +452,9 @@ export function renderBuild(app, view, parts) {
   const gearHtml = `${list('Armor and shield', worn)}${list('Weapons', weaponRows)}${list('From your class', fromClass)}${magic.length ? `<h4 class="b-sub">Magic items</h4><ul class="b-item-list">${magic.join('')}</ul>` : ''}${consumables ? `<h4 class="b-sub">Consumables</h4>${consumables}` : ''}${list('Equipment', carried)}`
     || '<p class="muted">Nothing yet: buy gear on the Equipment, Armor, Weapons and Magic Items tabs.</p>';
 
-  // Actions: the attacks and class abilities, then the spells.
-  const actions = attacks + (spells ? `<h4 class="b-sub">Spells</h4>${spells}` : '')
+  // Actions, in the order they're used most at the table: the attacks, the spells, the other class abilities with daily
+  // uses, then the consumables.
+  const actions = attacks + (spells ? `<h4 class="b-sub">Spells</h4>${spells}` : '') + abilitiesHtml
     + (consumables ? `<h4 class="b-sub">Consumables</h4>${consumables}` : '');
   // Tap anywhere on a card (not on a roll, ? or switch) to open it larger.
   bigCards.abilities = { title: 'Abilities', html: core };
@@ -476,8 +478,9 @@ export function renderBuild(app, view, parts) {
     ${detRows.length ? `<dl>${detRows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
     ${det.story ? paragraphs(det.story) : ''}</section>` : '';
   const notesCard = aboutCard + card('Notes', `<textarea id="b-notes" rows="5" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>`, tap('notes'));
-  // Everything on the left, in the order it was; every skill on the right, in full (no scrolling).
-  // The highlighted row's extras: initiative, hero points, the class's main pools (what's left; tap to tick them off),
+  // On the left, by how often each is used at the table: Actions, companions, Defense, Gear, class features, then About
+  // and Notes; every skill on the right, in full (no scrolling), then feats and traits.
+  // The highlighted row's extras: initiative, hero points, the class's main pools (what's left; tap to check them off),
   // each caster's spell DC and concentration, and the Daily uses popup / New day.
   const MAIN_POOL = /^(Rage|Bloodrage|Bardic performance|Raging song|Ki pool|Grit|Panache|Arcane pool|Arcane reservoir|Phrenic pool|Inspiration|Bombs|Blessings|Fervor|Channel|Lay on hands|Touch of corruption|Smite|Judgment|Challenge|Wild shape)/i;
   const pools = daily.filter(d => MAIN_POOL.test(d.name)).map(d => `<span class="b-pool"><button type="button" class="link" data-b-uses="${esc(d.key)}">${esc(d.name)}</button>
@@ -496,11 +499,11 @@ export function renderBuild(app, view, parts) {
     : `<button type="button" class="b-portrait" data-b-portrait aria-label="Add a character portrait" title="Add a portrait">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="23" r="12"/><path d="M10 60c2-14 11-21 22-21s20 7 22 21z"/></svg>
       <span>${esc(initials)}</span></button>`;
-  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab">${abilityRows}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerRes}${bannerFx}${bannerCond}${bannerRound}</div></div></div>
+  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab">${abilityRows}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRound}${bannerRes}</div></div></div>
     <div class="b-main">
-      <div>${left[1]}${left[2]}
-        ${features ? card('Class features and choices', featureSummary, tap('features')) : ''}${comps}
-        ${card('Gear', gearHtml, tap('gear'))}${notesCard}</div>
+      <div>${left[1]}${comps}${left[2]}
+        ${card('Gear', gearHtml, tap('gear'))}
+        ${features ? card('Class features and choices', featureSummary, tap('features')) : ''}${notesCard}</div>
       <div>${card('Skills', skills, tap('skills'))}${card('Feats and traits', featList, tap('feats'))}</div>
     </div>`;
   fitCards(box, true);
@@ -543,7 +546,7 @@ function fitCards(box, force = false) {
 
 // Spells: for each casting class, its caster level, concentration and DCs, then each spell level: a preparer's slots
 // with a cast box, or a spontaneous caster's spells known (spells a day are in Daily uses).
-// useDaily: the tick boxes for a daily use by name (a spontaneous caster's spells of each level).
+// useDaily: the check boxes for a daily use by name (a spontaneous caster's spells of each level).
 function renderSpells(app, view, parts, useDaily = () => '') {
   const { state, data } = app;
   if (!view.casting.casting.length) return '';
@@ -589,8 +592,8 @@ function renderSpells(app, view, parts, useDaily = () => '') {
     const head = `<p><b>${esc(c.cls.name)}</b> · caster level ${c.effectiveLevel} · concentration ${signed(c.effectiveLevel + mod)}${roll(check(`${c.cls.name} concentration`, c.effectiveLevel + mod), 'concentration')} · save DC 10 + spell level ${signed(mod)}</p>`;
     const prep = parts.prepared(cid);
     if (prep) {
-      // Each prepared spell on its own line: a box to tick when cast, its name, and a ? for its details.
-      // One column per spell level: each prepared spell with its box to tick when cast.
+      // Each prepared spell on its own line: a box to check when cast, its name, and a ? for its details.
+      // One column per spell level: each prepared spell with its box to check when cast.
       const levels = prep.map(({ lv, slots }) => `<div class="b-spell-level"><h4 class="b-sub">${lv === 0 ? 'Cantrips' : `${ORD(lv)} level`}</h4>
         <div class="b-spell-list">${slots.map((x, i) => (x.id ? `<div class="b-feat${x.cast ? ' b-spent' : ''}"><span class="b-cast"><input type="checkbox" data-b-cast="${esc(`${cid}|${lv}|${i}`)}"${x.cast ? ' checked' : ''}${lv === 0 ? ' disabled' : ''} aria-label="${esc(byId.get(x.id)?.name || 'spell')} cast">
           ${byId.get(x.id) ? name(byId.get(x.id), lv) : esc(x.id)}</span></div>` : '<div class="b-feat"><span class="muted">(empty)</span></div>')).join('')}</div></div>`).join('');
@@ -600,7 +603,7 @@ function renderSpells(app, view, parts, useDaily = () => '') {
     const known = [...state.spells.filter(id => !freeIds.has(id)).map(id => byId.get(id)).filter(s => s && s.levels[cid] !== undefined).map(s => ({ s, lv: s.levels[cid] })),
       ...free.map(f => ({ s: f.spell, lv: f.level, free: true }))];
     const lvls = [...new Set(known.map(k => k.lv))].sort((a, b) => a - b);
-    // One column per spell level, cantrips at the far left: the day's tick boxes under the heading, then the spells.
+    // One column per spell level, cantrips at the far left: the day's check boxes under the heading, then the spells.
     const cols = lvls.map(lv => `<div class="b-spell-level"><h4 class="b-sub">${lv === 0 ? 'Cantrips' : `${ORD(lv)} level`}</h4>${lv ? useDaily(`${c.cls.name} ${ORD(lv)}-level spells`) : ''}<div class="b-spell-list">${known.filter(k => k.lv === lv)
       .sort((a, b) => a.s.name.localeCompare(b.s.name)).map(({ s, free: f }) => `<div class="b-feat">${name(s, lv, f ? ' <small class="muted">free</small>' : '')}</div>`).join('')}</div></div>`).join('');
     return head + (cols ? `<div class="spell-cols">${cols}</div>` : '<p class="muted">No spells chosen yet (Spells tab).</p>') + spontLine;
@@ -654,7 +657,7 @@ export function popDailyUses(app, view, parts, focus = '') {
       <td class="b-ticks">${control}</td><td class="num"><b>${d.max - used}</b> of ${d.max} ${esc(d.unit)} left</td></tr>`;
   }).join('');
   app.openDetail('Daily uses', `<div class="b-daily"><table class="skill-why"><tbody>${rows || '<tr><td>No limited abilities.</td></tr>'}</tbody></table>
-    <p class="hint">Tick a box for each use (rounds of rage or performance, points from a pool, spells cast). New day clears them all,
+    <p class="hint">Check a box for each use (rounds of rage or performance, points from a pool, spells cast). New day clears them all,
       and the cast boxes of prepared spells.</p></div>`,
     [{ label: 'New day', run: () => app.update({ daily: {}, prepared: newDayPrepared(state.prepared), burn: 0, defenseBurn: 0 }) }]);
 }

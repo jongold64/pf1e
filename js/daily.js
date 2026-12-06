@@ -1,4 +1,4 @@
-// Daily uses (Build tab): every limited ability a character has, with its uses a day, so the player can tick them off
+// Daily uses (Build tab): every limited ability a character has, with its uses a day, so the player can check them off
 // as they're spent and start a new day. state.daily = { key: uses spent }. No page code here.
 import { channelEnergy, layOnHands, smite } from './rules.js';
 import { featureHandling } from './feature-coverage.js';

@@ -85,7 +85,7 @@ export function givesHtml(item, entry = null, counted = new Set()) {
       for (const id of ids) {
         const buff = buffById.get(id);
         const label = `${options.length > 1 && option ? `${option}: ` : ''}${buff.group === 'item' ? (r.choices ? buff.name : 'Bonus') : buff.name}`;
-        const status = !entry ? '' : e.off ? 'not worn' : !rowOn(r, e) ? 'off: tick it when it applies' : counted.has(buff.id) ? 'counted' : 'already on in your effects';
+        const status = !entry ? '' : e.off ? 'not worn' : !rowOn(r, e) ? 'off: check it when it applies' : counted.has(buff.id) ? 'counted' : 'already on in your effects';
         rows.push(`<tr><td>${esc(label)}${r.when ? ` <small class="muted">(${esc(r.when)})</small>` : ''}</td>
           <td>${esc(buffSummary(buff, itemAmount(buff, item, option)))}${buff.note ? `<br><small class="muted">Not counted: ${esc(buff.note)}</small>` : ''}</td>${entry ? `<td>${esc(status)}</td>` : ''}</tr>`);
       }

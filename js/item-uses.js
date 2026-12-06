@@ -1,6 +1,6 @@
 // Daily uses of magic items (pure functions, no page code): what an item's text says it can do so many times a day
 // ("once per day", "three times per day", "3/day"), for so many rounds or minutes a day ("up to 10 rounds each day"), or
-// with charges that come back each day ("has 5 charges, renewed each day"). These get tick boxes on the Character tab
+// with charges that come back each day ("has 5 charges, renewed each day"). These get check boxes on the Character tab
 // that New day clears. (Charges that don't come back, a staff's or a ring of the ram's, are equipment.js maxCharges.)
 
 const WORDS = { once: 1, twice: 2, thrice: 3, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
@@ -18,7 +18,7 @@ const CHARGES = new RegExp(`\\b(?:has|holds|contains|possesses|stores|with)\\s+$
 // the dimension door spell", "the benefits of heroism".
 const CUE = /(?:\bas(?: per| with| though| if)?|\bcast(?:s|ing)?|\buse|\bbenefits? of|\beffects? of|\bmagic of|\bduplicates?|\bimposes?|\bcreates?|\bproduces?)\s+(?:the\s+|an?\s+)?$/i;
 
-// The sentence around a match: from the last full stop (or semicolon) before it to the next after it.
+// The sentence around a match: from the last period (or semicolon) before it to the next after it.
 function sentenceAt(text, start, end) {
   const before = Math.max(text.lastIndexOf('. ', start), text.lastIndexOf('; ', start));
   const after = text.slice(end).search(/[.;](\s|$)/);
@@ -72,7 +72,7 @@ export function itemDailyUses(item, spellNames = []) {
 // The daily uses of the items a character owns, each named for its item (and its spell, or a number, when the item has
 // more than one): [{ key, name, max, unit, note, text, item, power }]. power: what the use does, to show beside its
 // boxes (its spell, or for an item with more than one, its sentence). owned: [{ id, name, item, qty, where }] (where: the armor or
-// weapon an ability is on). key: kept the same whatever the label, so ticks stay when the spell names load.
+// weapon an ability is on). key: kept the same whatever the label, so checks stay when the spell names load.
 export function ownedItemUses(owned, spellNames = []) {
   const out = [];
   for (const { id, name, item, qty = 1, where = '' } of owned) {

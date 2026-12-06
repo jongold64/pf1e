@@ -1,12 +1,12 @@
-// Tick boxes for consumables on the Character tab (pure functions, no page code): a box for each potion, scroll,
-// alchemical item or piece of ammunition (a wand: each charge), ticked as they're used. Using one takes it off what's
-// left and counts it as used, so its box stays ticked; unticking a box puts it back.
+// Check boxes for consumables on the Character tab (pure functions, no page code): a box for each potion, scroll,
+// alchemical item or piece of ammunition (a wand: each charge), checked as they're used. Using one takes it off what's
+// left and counts it as used, so its box stays checked; unchecking a box puts it back.
 
 // More boxes than this and the popup shows the count with Use instead.
 export const MAX_BOXES = 200;
 
-// Box n (1 = the first) ticked (on) or unticked: on means n are used, off means n - 1 are. left: how many are left;
-// used: how many boxes are ticked now. Returns the new left and used, and delta: how many more are used (less if negative).
+// Box n (1 = the first) checked (on) or unchecked: on means n are used, off means n - 1 are. left: how many are left;
+// used: how many boxes are checked now. Returns the new left and used, and delta: how many more are used (less if negative).
 export function tickUsed(left, used, n, on) {
   const want = on ? n : n - 1;
   const delta = Math.max(-used, Math.min(left, want - used));

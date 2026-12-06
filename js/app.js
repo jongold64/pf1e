@@ -168,7 +168,7 @@ const state = {
   heroPoints: null,          // Action Points house rule: hero points now; null until first counted (then starts at 1)
   antihero: false,           // Action Points house rule: no hero points, a bonus feat at 1st level instead
   houseRules: {},            // house rules switched on: encumbrance, maxHealing, actionPoints, flaws, extraTrait
-  books: {},                 // third-party books ticked (data/third-party.json books[].id: true); count with the 3rd Party house rule
+  books: {},                 // third-party books checked (data/third-party.json books[].id: true); count with the 3rd Party house rule
   race: 'human',
   classLevels: [],           // class id at each character level, 1st level first (a new character has none yet)
   favoredClass: '',          // favored class id; '' means the first class
@@ -247,7 +247,7 @@ const state = {
   healingSpells: {},
   prepared: {},    // today's prepared spells: { class id: { spell level: [{ id ('' for an empty slot), cast }] } }
   // [{ id, option, qty }] from data/magic-items.json; option is e.g. '+2'. Its effects in Active effects (item-effects.js):
-  // off: true = unticked (not worn), on: [effect ids] = the ones that apply only sometimes switched on, pick: the chosen effect.
+  // off: true = unchecked (not worn), on: [effect ids] = the ones that apply only sometimes switched on, pick: the chosen effect.
   magicItems: [],
   weapons: [],     // [{ id, enh, masterwork, focus, greaterFocus, spec, greaterSpec, proficient }] from data/weapons.json
   // Combat options on the Weapons tab: Power Attack / Deadly Aim / Rapid Shot switched on, and the weapons used
@@ -566,7 +566,7 @@ function load(saved) {
       : { id: e.id, ...(typeof e.variant === 'string' ? { variant: e.variant } : {}), qty: e.qty, ...(e.free === true ? { free: true } : {}),
           // Upgraded to another version for free: the gp that came off its price (each).
           ...(Number.isFinite(e.off) && e.off > 0 ? { off: e.off } : {}),
-          // How many have been used (ticked boxes on the Character tab).
+          // How many have been used (checked boxes on the Character tab).
           ...(Number.isInteger(e.used) && e.used > 0 ? { used: Math.min(9999, e.used) } : {}) }));
   state.spells = [...new Set((Array.isArray(state.spells) ? state.spells : []).filter(id => typeof id === 'string'))];
   const prep = state.prepared && typeof state.prepared === 'object' && !Array.isArray(state.prepared) ? state.prepared : {};
@@ -621,7 +621,7 @@ function load(saved) {
     .filter(e => e && ['potion', 'scroll', 'wand'].includes(e.kind) && typeof e.spellId === 'string' && typeof e.spellName === 'string'
       && Number.isInteger(e.spellLevel) && Number.isInteger(e.cl) && e.cl > 0 && Number.isInteger(e.qty) && e.qty > 0)
     .map(({ kind, spellId, spellName, spellLevel, cl, qty, bought, free, charges, startCharges, used }) => ({ kind, spellId, spellName, spellLevel, cl, qty,
-                                                                          // Potions and scrolls used (ticked boxes on the Character tab).
+                                                                          // Potions and scrolls used (checked boxes on the Character tab).
                                                                           ...(kind !== 'wand' && Number.isInteger(used) && used > 0 ? { used: Math.min(9999, used) } : {}),
                                                                           ...(kind === 'wand' && Number.isInteger(startCharges) && startCharges > 0 && startCharges < 50 ? { startCharges } : {}),
                                                                           ...(bought === true ? { bought: true } : {}),
@@ -666,7 +666,7 @@ function syncClassWeapons() {
   const weapons = marked.filter(w => !w.classGear || gear.has(w.classGear)).map(w => {
     if (!w.classGear) return w;
     const g = gear.get(w.classGear);
-    // Same weapon: keep its own extras (abilities, size, feats ticked); a different one starts afresh.
+    // Same weapon: keep its own extras (abilities, size, feats checked); a different one starts afresh.
     if (w.id !== g.weapon) return made(g);
     const { masterwork: _m, material: _x, ...rest } = w;
     return { ...rest, ...made(g) };
@@ -1213,9 +1213,9 @@ function initBuild() {
   });
   box.addEventListener('change', e => {
     const t = e.target;
-    // A daily use's tick box (Actions: channel energy, ki, a day's spells...): ticking the nth marks n used.
+    // A daily use's check box (Actions: channel energy, ki, a day's spells...): checking the nth marks n used.
     if (t.dataset.bTickLine !== undefined) { tickDaily(t); return; }
-    // A charge box on a magic item (a staff, a ring of the ram): ticking the nth marks n spent; unticking puts it back.
+    // A charge box on a magic item (a staff, a ring of the ram): checking the nth marks n spent; unchecking puts it back.
     if (t.dataset.bItemCharge !== undefined) {
       const i = Number(t.dataset.bItemCharge);
       const max = maxCharges(data.itemsById?.get(state.magicItems[i]?.id));
@@ -1223,7 +1223,7 @@ function initBuild() {
       if (max) update({ magicItems: state.magicItems.map((x, j) => (j === i ? { ...x, charges: Math.max(0, max - (t.checked ? n : n - 1)) } : x)) });
       return;
     }
-    // (The shield's switch reads "in hand": ticked means not put away.)
+    // (The shield's switch reads "in hand": checked means not put away.)
     if (t.dataset.bCombat) update({ combat: setCombatSwitch(state.combat, t.dataset.bCombat, switchValue(t)) });
     // A magic item worn or not, or one of its sometimes-bonuses (item-rows.js).
     if (itemRowChange(app, t)) return;
@@ -1304,7 +1304,7 @@ function initBuild() {
     }
     // A level chosen: the XP at the start of that level.
   });
-  // Intensified Spell ticked or unticked on a spell (Character tab).
+  // Intensified Spell checked or unchecked on a spell (Character tab).
   $('build').addEventListener('change', e => {
     const b = e.target.closest('[data-b-intensify]');
     if (!b) return;
@@ -1320,7 +1320,7 @@ function initBuild() {
     update({ languages: t.checked ? [...rest, t.dataset.lang] : rest });
     popLanguages();
   });
-  // The daily uses popup (in the shared details window): a box ticks that many uses; −/+ for long lists.
+  // The daily uses popup (in the shared details window): a box checks that many uses; −/+ for long lists.
   $('detail-body').addEventListener('change', e => {
     const t = e.target.closest('[data-b-tick]');
     if (!t) return;
@@ -1530,7 +1530,7 @@ function squarePicture(file, size) {
 }
 
 // Using a potion or scroll (one fewer; gone at none) or a wand (a charge: a wand has 50; a used-up wand is gone).
-// A daily use's tick box (data-b-tick-line, data-n): ticking box n marks n used, unticking it n - 1.
+// A daily use's check box (data-b-tick-line, data-n): checking box n marks n used, unchecking it n - 1.
 // The ? of the row whose name was tapped (Character tab: a spell, potion, piece of gear, weapon, feat or ability), so a
 // tap on the name opens the same details; null when the tap wasn't on a name.
 function nameDetail(target) {
@@ -1544,7 +1544,7 @@ function tickDaily(t) {
 }
 // One potion or scroll used, or a wand's charge (its last charge uses the wand up). What a used-up one cost stays spent
 // (usedUpGold), unless magic items are set to cost nothing.
-// usedUp: a wand's charges all used at once (its last box ticked).
+// usedUp: a wand's charges all used at once (its last box checked).
 function useCraftedItem(i, usedUp = false) {
   const e = state.craftedItems[i];
   if (!e) return;
@@ -1566,7 +1566,7 @@ function useGearItem(i) {
 }
 
 // A consumable on the Character tab, in a popup: a box for each one (a wand: each charge; ammunition in groups the size
-// it's sold in), ticked as they're used, with Use; the spell's numbers and rolls at the item's caster level; then the
+// it's sold in), checked as they're used, with Use; the spell's numbers and rolls at the item's caster level; then the
 // spell's (or the item's) text. arg: "c|index" (a potion, scroll or wand), "g|index" (an inventory item) or
 // "a|index" (a weapon's ammunition). from: the larger card it was opened from (Back to it).
 function consumableNow(arg) {
@@ -1594,8 +1594,8 @@ function consumableNow(arg) {
   return ammo ? { k, i, e: w, ammo, name: `${ammo.name}${w.ammo.enh ? ` +${w.ammo.enh}` : ''}`, left: w.ammo.count, used: w.ammo.used || 0, per: ammo.per || 10,
                   note: `${w.ammo.count} left${(ammo.per || 1) > 1 ? ` (sold in ${ammo.per}s)` : ''}` } : null;
 }
-// Box n ticked or unticked (Use: the next box): the item's count and used count change, and what a used-up one cost
-// stays spent (usedUpGold: gold comes off as one is used, and back as a box is unticked), unless that kind of gear is set
+// Box n checked or unchecked (Use: the next box): the item's count and used count change, and what a used-up one cost
+// stays spent (usedUpGold: gold comes off as one is used, and back as a box is unchecked), unless that kind of gear is set
 // to cost nothing. A wand's last charge uses the wand up. Returns false when there are none left (the popup closes).
 function consTick(arg, n, on) {
   const c = consumableNow(arg);
@@ -1641,8 +1641,8 @@ function popConsumable(arg, from = $('detail-dialog').open ? $('detail-body').qu
 }
 let consUse = null;
 
-// A spell on the Character tab, in a popup: Use (one of the day's spells of its level ticked off, or a prepared copy marked
-// cast) with the boxes it ticks, its numbers and rolls, then its full text. arg: "class|spell|level", plus "|s" for a
+// A spell on the Character tab, in a popup: Use (one of the day's spells of its level checked off, or a prepared copy marked
+// cast) with the boxes it checks, its numbers and rolls, then its full text. arg: "class|spell|level", plus "|s" for a
 // cleric's or warpriest's spontaneous cure or inflict spell. from: the larger card it was opened from (Back to it).
 function popCastSpell(arg, from = $('detail-dialog').open ? $('detail-body').querySelector('[data-big-pop]')?.dataset.bigPop : null) {
   const [cid, id, lvText, spont] = arg.split('|');
@@ -1655,7 +1655,7 @@ function popCastSpell(arg, from = $('detail-dialog').open ? $('detail-body').que
   let use = '';
   castUse = null;
   const prep = buildParts().prepared(cid);
-  if (spont) use = '<p class="hint">Spontaneous casting: lose a prepared spell of this level or higher to cast it (tick that spell’s box).</p>';
+  if (spont) use = '<p class="hint">Spontaneous casting: lose a prepared spell of this level or higher to cast it (check that spell’s box).</p>';
   else if (lv === 0) use = '<p class="hint">Cantrips can be cast any number of times a day.</p>';
   else if (prep) {
     // A prepared caster: this spell's copies at this level, each with its cast box.
@@ -1679,7 +1679,7 @@ function popCastSpell(arg, from = $('detail-dialog').open ? $('detail-body').que
   // A spell its text names opens in this window.
   $('detail-body').querySelectorAll('[data-spell-ref]').forEach(b => b.addEventListener('click', () => popSpell(app, b.dataset.spellRef)));
 }
-// The open spell popup's Use: ticks the next box.
+// The open spell popup's Use: checks the next box.
 let castUse = null;
 function setCast(cid, lv, i, on) {
   const prep = structuredClone(state.prepared);
@@ -1838,7 +1838,7 @@ function groupedOptions(items, groups) {
   }).join('');
 }
 
-// Play mode: only the Character tab shows (with All tabs and the colours button beside it). A finished character (a
+// Play mode: only the Character tab shows (with All tabs and the colors button beside it). A finished character (a
 // class, and nothing left to do on any tab but Spells) opens this way; one still being built opens on the tabs. Not
 // saved: it's decided each time a character opens. (Spells to choose don't count: they're known only once the spell
 // list loads, and are often picked in play; All tabs is tinted while they're left.)
@@ -1861,7 +1861,7 @@ function markPlayTodo() {
   b.title = !play ? 'Play: show only the Character tab' : left.length ? `Still to do: ${left.join('; ')}` : 'Show every tab, to change the build';
 }
 
-// Colours: Auto (the device's light or dark), Light or Dark, kept on this device (index.html sets it before drawing).
+// Colors: Auto (the device's light or dark), Light or Dark, kept on this device (index.html sets it before drawing).
 const THEME_KEY = 'pf1e-builder-theme';
 const THEMES = { auto: '◐ Auto', light: '☀ Light', dark: '☾ Dark' };
 function showTheme() {
@@ -1872,7 +1872,7 @@ function showTheme() {
   else document.documentElement.dataset.theme = t;
   const b = $('theme-toggle');
   b.textContent = THEMES[t];
-  b.title = `Colours: ${t === 'auto' ? 'Auto follows the device' : t}. Tap for ${{ auto: 'Light', light: 'Dark', dark: 'Auto' }[t]}.`;
+  b.title = `Colors: ${t === 'auto' ? 'Auto follows the device' : t}. Tap for ${{ auto: 'Light', light: 'Dark', dark: 'Auto' }[t]}.`;
   return t;
 }
 function nextTheme() {
@@ -1955,12 +1955,12 @@ function buildControls() {
     const b = e.target.closest('[data-deity-pop]');
     if (b) popDeity(b.dataset.deityPop);
   });
-  // Alternate racial traits: a tick box each.
+  // Alternate racial traits: a check box each.
   // Details on an alternate racial trait: what it gives and what it takes away, with Take / Remove.
   $('race-alternates').addEventListener('click', e => {
     const pop = e.target.closest('[data-alt-pop]');
     if (!pop) return;
-    e.preventDefault();  // inside the checkbox's label: don't tick it
+    e.preventDefault();  // inside the checkbox's label: don't check it
     const race = data.races.find(r => r.id === state.race);
     const a = (race.alternate_traits || []).find(x => x.name === pop.dataset.altPop);
     if (!a) return;
@@ -2542,7 +2542,7 @@ function featPickRows(q) {
   list.sort((a, b) => (s ? b.f.name.toLowerCase().startsWith(s) - a.f.name.toLowerCase().startsWith(s) : 0) || a.f.name.localeCompare(b.f.name));
   const kinds = f => [...(f.types || []), ...(f.custom ? ['Custom'] : [])].join(', ');
   return { count: `${list.length > FEAT_POP_LIMIT ? `Showing ${FEAT_POP_LIMIT} of ${list.length} feats: search to narrow the list.` : `${list.length} feat${list.length === 1 ? '' : 's'}.`}`
-      + (hidden ? ` ${hidden} more you don't qualify for yet${featOnlyQualified ? ' (untick the box to see them)' : ''}.` : ''),
+      + (hidden ? ` ${hidden} more you don't qualify for yet${featOnlyQualified ? ' (uncheck the box to see them)' : ''}.` : ''),
     html: list.slice(0, FEAT_POP_LIMIT).map(({ f, st }) => `<button type="button" data-feat-result="${esc(f.id)}"><b>${esc(f.name)}</b>
       <small>${STATUS_ICON[st]} ${esc([kinds(f), (f.prerequisites_text || '').slice(0, 90)].filter(Boolean).join(' · '))}</small></button>`).join('') };
 }
@@ -3074,7 +3074,7 @@ function computeView() {
   }
   const stats = statsWith(gear);
   stats.channelFrom = channelGrants(counts);
-  // The magic items worn (not unticked), for the ones that change channel energy (rules.js channelEnergy).
+  // The magic items worn (not unchecked), for the ones that change channel energy (rules.js channelEnergy).
   stats.channelItems = state.magicItems.filter(e => !e.off).map(e => e.id);
   // Feat prerequisites use the scores without temporary effects.
   const plainScores = statsWith(gear, null).scores;
@@ -3152,7 +3152,7 @@ function computeView() {
   return {
     race, cls, classLevels, counts, classes, favoredClassId, favoredPicks, flexibleChoice, casting, level: classLevels.length,
     // Languages: the race's, bonus ones for Intelligence (without temporary effects) and Linguistics ranks.
-    // Spells cast intensified (Intensified Spell; ticked on the Character tab).
+    // Spells cast intensified (Intensified Spell; checked on the Character tab).
     intensified: new Set(haveFeats.includes('Intensified Spell') ? Object.keys(state.metamagic).filter(id => state.metamagic[id]?.intensified) : []),
     // The spell Magical Lineage was taken for (metamagic on it uses a slot one level lower).
     lineageSpell: state.traits.includes('magical-lineage') ? state.traitPicks['magical-lineage']?.spell || '' : '',
@@ -3212,8 +3212,8 @@ function prestigeCheck(prestige, before, race, ctx) {
 
 const STATUS_WORD = { met: 'met', unmet: 'not met', unknown: 'some can\'t be checked' };
 
-// Alternate racial traits (Race card): a tick box for each, what it replaces, and its text. One that replaces a
-// trait another chosen alternate already replaces can't be ticked. Redrawn only when the race or the choices change,
+// Alternate racial traits (Race card): a check box for each, what it replaces, and its text. One that replaces a
+// trait another chosen alternate already replaces can't be checked. Redrawn only when the race or the choices change,
 // keeping the list open or closed as it was.
 // Racial bonus feats that need a choice (race-options.js RACE_FEATS): a list for each, under the alternate traits.
 function renderRaceFeats() {
@@ -3535,7 +3535,7 @@ function choicesLeft(cls, level) {
 }
 
 // A class's one-time choices (Classes card): a list for each, Details for the chosen one, its powers by level (the ones
-// not reached yet greyed), every option with its own Details, and a specialist wizard's two opposition schools.
+// not reached yet grayed), every option with its own Details, and a specialist wizard's two opposition schools.
 function pathPicker(cls, level, openFeatures) {
   const cross = isCrossblooded(cls.id);
   return pathsFor(cls.id).map(({ rule, path }) => {
@@ -3748,8 +3748,8 @@ function renderDetails() {
   const row = detailsRow();
   const range = row && heightRange(row);
   const age = ageRoll();
-  // Age, hair, eyes and skin end with a dice button: a random age from the table, a random colour.
-  const dice = k => k === 'age' ? (age ? 'Roll a starting age' : '') : k === 'hair' ? 'Random hair colour' : k === 'eyes' ? 'Random eye colour'
+  // Age, hair, eyes and skin end with a dice button: a random age from the table, a random color.
+  const dice = k => k === 'age' ? (age ? 'Roll a starting age' : '') : k === 'hair' ? 'Random hair color' : k === 'eyes' ? 'Random eye color'
     : k === 'skin' ? 'Random skin tone' : '';
   const text = ([k, l]) => `<label>${l}<span class="detail-input"><input type="text" data-detail="${k}" value="${esc(d[k] || '')}" maxlength="80" autocomplete="off"
       ${REMEMBERED.includes(k) ? 'placeholder="Remembered" title="Remembered for your next character"' : ''}>${dice(k)
@@ -3826,7 +3826,7 @@ function initDetails() {
     }
     if (rnd === 'hair' || rnd === 'eyes' || rnd === 'skin') {
       const list = rnd === 'hair' ? HAIR : rnd === 'eyes' ? EYES : SKIN;
-      // Never the same colour twice in a row.
+      // Never the same color twice in a row.
       const pick = pickOne(list.filter(x => x !== state.details?.[rnd]));
       const { ageRolled, rolled } = state.details || {};
       update({ details: { ...tidyDetails({ ...state.details, [rnd]: pick }), ...(ageRolled ? { ageRolled } : {}), ...(rolled ? { rolled } : {}) } });
@@ -3979,7 +3979,7 @@ function talentPicker(cls, level, openFeatures) {
 }
 
 // Every option of a rule (the oracle's curse, revelations) as a list, each with Details. Choose in the popup fills the
-// first empty pick it fits (its level); a chosen one is ticked, and its popup has Change and Remove.
+// first empty pick it fits (its level); a chosen one is checked, and its popup has Change and Remove.
 function browseTalents(cls, rule, slots, openFeatures) {
   const last = slots[slots.length - 1];
   const mysteryList = rule.needs === 'mystery' ? data.mysteryByName.get(state.mystery) : null;
@@ -4007,7 +4007,7 @@ function browseTalents(cls, rule, slots, openFeatures) {
 }
 
 // The list to choose a class option for one slot, in the details window: a search box, then every option that fits
-// (ones that can't be taken yet are greyed out with the reason); each has its text in a fold-out and a Choose button.
+// (ones that can't be taken yet are grayed out with the reason); each has its text in a fold-out and a Choose button.
 function openTalentPicker(slotId, search = '') {
   const [cid, key, lv] = slotId.split('|');
   const cls = view.classes.find(c => c.id === cid);
@@ -4127,7 +4127,7 @@ function deityPicker(cls) {
 }
 
 // A warpriest's two blessings: each with its minor power (1st level) and major power (10th), the uses a day, and a list
-// of the others (greyed when they aren't the deity's), each with Details.
+// of the others (grayed when they aren't the deity's), each with Details.
 function blessingPicker(cls, level, openFeatures) {
   if (cls.id !== 'warpriest') return '';
   const deity = data.deitiesById.get(state.deity) || null;
@@ -4325,15 +4325,15 @@ function archetypePicker(cls, level, openFeatures) {
       }).join('')}</ul></details></div>`;
 }
 
-// A third-party book counts when the 3rd Party house rule is on and the book is ticked in the Third-party books card.
+// A third-party book counts when the 3rd Party house rule is on and the book is checked in the Third-party books card.
 const bookOn = id => !!state.houseRules.thirdParty && !!state.books[id];
 
-// The races the race picker offers: a third-party race only when its book is ticked, or when it's the character's.
+// The races the race picker offers: a third-party race only when its book is checked, or when it's the character's.
 function offeredRaces() {
   return data.races.filter(r => !r.third_party || bookOn(r.third_party) || r.id === state.race);
 }
 
-// The classes the class pickers offer: a third-party class only when its book is ticked (Third-party books, Build tab)
+// The classes the class pickers offer: a third-party class only when its book is checked (Third-party books, Build tab)
 // or the character already has levels in it.
 function offeredClasses(classLevels = []) {
   return data.classes.filter(c => !c.third_party || bookOn(c.third_party) || classLevels.some(x => x.id === c.id));
@@ -4453,7 +4453,7 @@ function renderClasses(view) {
         for (const x of replacedEntries(baseCls, { features: [f] })) replacedBy.set(`${x.level}|${x.name}`, `${f.name} (${a.name})`);
       }
     }
-    // How the builder handles a feature (feature-coverage.js): a coloured dot on it, and a line at the top of its text.
+    // How the builder handles a feature (feature-coverage.js): a colored dot on it, and a line at the top of its text.
     const howOf = s => featureHandling(e.cls.id, String(s).replace(/\s*\(.*?\)\s*$/, '').replace(/[\s+\-]*\d.*$/, '').trim() || s);
     const term = (label, title, text, cls = '', how = null) => {
       classItems.push({ title, text: [...(how ? [`How the builder uses it: ${HANDLING[how]}.`] : []), ...String(text || '').split(/\n{2,}/).filter(Boolean)] });
@@ -4644,7 +4644,7 @@ function render() {
       <span class="yn">${on ? 'Y' : 'N'}</span></button>`;
   }).join('');
   $('house-rules-note').textContent = HOUSE_RULES.filter(([k]) => state.houseRules[k]).map(([, , note]) => note).join(' ');
-  // Third-party books: a Y/N button for each; ticked, its classes join the class lists.
+  // Third-party books: a Y/N button for each; checked, its classes join the class lists.
   const tpBooks = data.thirdParty?.books || [];
   $('third-party-card').hidden = !tpBooks.length || !state.houseRules.thirdParty;
   $('third-party-books').innerHTML = tpBooks.map(b => {
@@ -5599,7 +5599,7 @@ function costRulesHtml(m) {
   const kinds = [['armor', 'Armor and shield'], ['gear', 'Equipment'], ['weapons', 'Weapons'], ['magic', 'Magic items']];
   void kinds;
   return `<h3>Costs and adjustments</h3>
-    <p class="hint">Something given to you? Tick its own <b>Free</b> box (under its ? on its tab), or <b>Buy for free</b> when adding it.
+    <p class="hint">Something given to you? Check its own <b>Free</b> box (under its ? on its tab), or <b>Buy for free</b> when adding it.
       Gold you didn't really spend, or spent on something not on your lists, goes here:</p>
     ${state.costAdjust.length ? `<table class="skill-why"><tbody>${state.costAdjust.map((a, i) => `<tr><td>${esc(a.note || (a.gp > 0 ? 'Gold back' : 'Extra cost'))}</td>
       <td class="num">${a.gp > 0 ? '+' : '−'} ${esc(formatGp(Math.abs(a.gp)))}</td><td><button type="button" class="link" data-adjust-remove="${i}">remove</button></td></tr>`).join('')}</tbody></table>` : ''}
@@ -5925,7 +5925,7 @@ function renderPicker() {
   $('picker-count').textContent = matches.length > PICKER_LIMIT
     ? `Showing ${PICKER_LIMIT} of ${matches.length} feats. Search to narrow the list.`
     : `${matches.length} feat${matches.length === 1 ? '' : 's'}`
-      + (hidden && search ? ` · ${hidden} more match${hidden === 1 ? 'es' : ''} that you don't qualify for yet: untick "Hide feats I don't qualify for" to see ${hidden === 1 ? 'it' : 'them'}.` : '');
+      + (hidden && search ? ` · ${hidden} more match${hidden === 1 ? 'es' : ''} that you don't qualify for yet: uncheck "Hide feats I don't qualify for" to see ${hidden === 1 ? 'it' : 'them'}.` : '');
   $('feat-list').innerHTML = matches.slice(0, PICKER_LIMIT).map(({ f, check, already }) => `
     <details class="feat-item${already ? ' feat-taken' : ''}" data-feat="${esc(f.id)}">
       <summary>${STATUS_ICON[check.status]} <span class="feat-name">${esc(f.name)}</span>
@@ -6188,11 +6188,11 @@ async function start() {
       // Random starting ages (build_ages.py); without it, Age has no dice button.
       fetch('data/ages.json').then(r => r.json()).catch(() => null),
     ]);
-    // Third-party books (only offered on a character that ticks the book). A missing file just means none.
+    // Third-party books (only offered on a character that checks the book). A missing file just means none.
     data.thirdParty = await fetch('data/third-party.json').then(r => r.json()).catch(() => ({ books: [], classes: [], talents: [] }));
     data.classes.push(...data.thirdParty.classes);
     data.talents.push(...data.thirdParty.talents);
-    // Path of War: its feats join the feat list (offered only with the book ticked), its maneuvers and disciplines.
+    // Path of War: its feats join the feat list (offered only with the book checked), its maneuvers and disciplines.
     data.feats.push(...(data.thirdParty.feats || []));
     data.races.push(...(data.thirdParty.races || []));
     // Their height and weight tables and starting ages (Freeport's azhar).
@@ -6277,7 +6277,7 @@ async function start() {
     if (e.target.closest('.b-big')) itemRowClick(app, e);
   });
   $('detail-body').addEventListener('change', e => {
-    // A consumable's popup: a box ticked uses one (unticked puts it back).
+    // A consumable's popup: a box checked uses one (unchecked puts it back).
     const cb = e.target.closest('[data-cons-pop] [data-cons-n]');
     if (cb) {
       const pop = cb.closest('[data-cons-pop]');
@@ -6286,7 +6286,7 @@ async function start() {
       else if (pop.dataset.from) openBigCard(pop.dataset.from); else $('detail-dialog').close();
       return;
     }
-    // A spell's popup (Character tab): its tick boxes, cast boxes and Intensified switch change at once.
+    // A spell's popup (Character tab): its check boxes, cast boxes and Intensified switch change at once.
     const cp = e.target.closest('[data-cast-pop]');
     if (cp) {
       const t = e.target;

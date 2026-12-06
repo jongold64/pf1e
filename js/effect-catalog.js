@@ -322,7 +322,7 @@ export const MORE_BUFFS = [
 
   // More items with plain bonuses (the item's own name, so its row in Active effects finds it). `when`: the bonus only
   // applies sometimes (in a terrain, against one kind of attack, while the item is used): on the item's row in Active
-  // effects it starts switched off, to tick when it applies.
+  // effects it starts switched off, to check when it applies.
   ...[
     // Abilities, AC, saves, initiative, speed.
     ['Belt of Mighty Hurling, Lesser', [b('str', 'enhancement', 2)], { note: 'Strength on thrown weapon attack rolls; +10 ft. range increment' }],

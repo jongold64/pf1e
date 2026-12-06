@@ -348,7 +348,7 @@ function craftInfo(app, c, key) {
   if (key === 'reqs') {
     app.openDetail('Requirements', `<p>Each requirement you don't meet adds +5 to the Spellcraft DC, but you can still try. Two
       can't be skipped: the item creation feat, and (for potions, scrolls and wands) the spell itself, which you must be able to
-      cast. Requirements the app checks are marked ✓ or ✗; tick "I meet this" for the ones it can't check, and count any others
+      cast. Requirements the app checks are marked ✓ or ✗; check "I meet this" for the ones it can't check, and count any others
       with − / +.</p>`);
   }
   // The weapon, armor or spell itself, in a popup here (the Craft tab stays open).

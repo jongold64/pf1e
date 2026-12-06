@@ -68,12 +68,12 @@ export function rollAge(row, group, rng = Math.random) {
   return { dice: row[group], rolls, age: row.adulthood + rolls.reduce((n, x) => n + x, 0) };
 }
 
-// Hair and eye colours to pick from at random (no Paizo table: plain words).
+// Hair and eye colors to pick from at random (no Paizo table: plain words).
 export const HAIR = ['black', 'dark brown', 'brown', 'chestnut', 'auburn', 'red', 'copper', 'strawberry blond', 'blond',
-  'golden', 'ash blond', 'platinum', 'white', 'silver', 'grey', 'salt and pepper', 'bald'];
-export const EYES = ['brown', 'dark brown', 'hazel', 'amber', 'green', 'grey', 'blue', 'pale blue', 'violet', 'black',
+  'golden', 'ash blond', 'platinum', 'white', 'silver', 'gray', 'salt and pepper', 'bald'];
+export const EYES = ['brown', 'dark brown', 'hazel', 'amber', 'green', 'gray', 'blue', 'pale blue', 'violet', 'black',
   'golden', 'silver', 'one blue and one green'];
-// Skin tones to pick from at random (plain words; a race's own colours, a tiefling's red or an ifrit's flame-red, are
+// Skin tones to pick from at random (plain words; a race's own colors, a tiefling's red or an ifrit's flame-red, are
 // typed in).
 export const SKIN = ['pale', 'fair', 'light', 'ruddy', 'freckled', 'olive', 'tan', 'golden', 'bronze', 'light brown', 'brown',
   'dark brown', 'ebony', 'weathered'];

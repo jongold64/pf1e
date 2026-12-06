@@ -68,7 +68,7 @@ lists pass/fail. There is no command-line test runner (Node is not installed).
   enhancement; Weapon Focus/Greater; −4 non-proficient; `armorAttackPenalty` from armor.js) and damage (size
   dice; `strToDamage`: ×1.5 two-handed, bows penalty-only unless composite, none for crossbows/firearms/tech;
   enhancement; Weapon Specialization/Greater). Feat bonuses only count when the character has the feat AND
-  the weapon entry's flag is ticked. `state.weapons` entries are `{ id, enh, masterwork, focus, greaterFocus,
+  the weapon entry's flag is checked. `state.weapons` entries are `{ id, enh, masterwork, focus, greaterFocus,
   spec, greaterSpec, proficient }`; `weaponCost` = price + 300 masterwork + enh² × 2,000 (counted on the
   Equipment tab).
 - Combat options (Weapons tab, `state.combat`): Power Attack / Deadly Aim / Rapid Shot switches (count only with
@@ -120,7 +120,7 @@ lists pass/fail. There is no command-line test runner (Node is not installed).
 - Feat choices: `CHOICE_FEATS` (feats.js) are taken for a weapon, skill or school. `state.featChoices[slotId]` is
   `{ feat: feat id, value }` (ignored once the slot holds a different feat); `view.featChoices` lists them. Skill
   Focus reaches skills as the name "Skill Focus (Stealth)"; weapon feats with a chosen weapon apply to it
-  automatically on the Weapons tab (`flagsFor` in tab-weapons.js; the per-weapon tick boxes remain for feats with
+  automatically on the Weapons tab (`flagsFor` in tab-weapons.js; the per-weapon check boxes remain for feats with
   no weapon chosen), and Exotic/Martial Weapon Proficiency give proficiency with the chosen weapon.
 - Feats: `js/feats.js` holds feat logic (pure functions, tested alongside `rules.js`). `featSlots`
   derives slots from odd levels, the race's "Bonus Feat" trait and class-table entries like "Bonus
@@ -250,7 +250,7 @@ lists pass/fail. There is no command-line test runner (Node is not installed).
   (belt of physical might), from catalog entries with `ref.item` = the item's name (ioun stones by the option's color), the
   core items' `CORE` map, and `SPELLS` (bracers of falcon's aim -> aspect of the falcon; boots of speed -> haste...). A row with
   `when` (catalog `when`, or a SPELLS `when`) applies only sometimes and starts off. `state.magicItems` entries carry `off`
-  (unticked), `on` (when-row keys switched on), `pick`. computeView: `itemBuffs` -> buffs with a `label` (activeBonuses uses it
+  (unchecked), `on` (when-row keys switched on), `pick`. computeView: `itemBuffs` -> buffs with a `label` (activeBonuses uses it
   as the source), skipping ids you switched on yourself -> `view.buffs` (use it, not `state.buffs`, for any bonus list) and
   `view.fromItems`. The card's "From your magic items" (tab-effects.js `magicItemsHtml`, `popMagicItem`); the Magic Items tab
   line has the same worn box. Catalog `mi-*` entries are the later items with plain bonuses (effect-catalog.js), and armor,
@@ -289,7 +289,7 @@ lists pass/fail. There is no command-line test runner (Node is not installed).
   `TALENT_RULES` = class id -> rules { key, label, plural, kinds, levels, later: [{ from, kinds }], needs: 'mystery',
   classOnly, choices }, hand-entered from the class tables; `choices` is a fixed list (Perform types, favored enemies
   and terrains, weapon groups, rogue's edge skills, rage prophet spells). `state.talents` = { "class|key|classLevel":
-  talent id or a `choices` key }; `state.mystery` filters oracle revelations. `talentOptions` greys out taken (unless
+  talent id or a `choices` key }; `state.mystery` filters oracle revelations. `talentOptions` grays out taken (unless
   `repeatable`) and too-high-level options, hides "(Unchained)" options from core classes (and the core twin from
   unchained ones). `archetypeEffects` reads the chosen archetypes' "replaces ..." sentences: named levels ("gained at
   4th, 8th, and 12th levels", "the 1st-level", "at second level"), numbered picks ("weapon training 3 and 4", "second
@@ -353,7 +353,7 @@ lists pass/fail. There is no command-line test runner (Node is not installed).
   book's notice is known (`find_notices`). Features are "<b>Name</b>: text" paragraphs split on double `<br>`, read by
   `feature_record` (level, replaces/alters, class skills, proficiency). Records carry `"origin": "aonprd"`.
 - Unchained barbarian, rogue, monk and summoner: `UNCHAINED_FROM` also offers the original class's archetypes
-  (`archetypesFor`); `unchainedGaps` greys out ones that replace or change a feature the unchained table doesn't have
+  (`archetypesFor`); `unchainedGaps` grays out ones that replace or change a feature the unchained table doesn't have
   (names only, since unchained tables list each feature once without steps), and danger sense counts as trap sense
   (`SAME_AS`, per Pathfinder Unchained). Unnumbered table entries match any step number.
   The user's table ruling for the unchained monk (`KI_POWER_TRADE`): a monk archetype may trade away an ability the
@@ -406,7 +406,7 @@ lists pass/fail. There is no command-line test runner (Node is not installed).
   columns kept as `columns`; sidebars into `additional_rules`; other headings among the features join the feature before;
   `bonus_feats` { levels, waive, combat_from } gives slots ruled by feats.js classList / classListWaived via the slot's
   featList), feats and races (azhar, crag gnome built on the gnome record, serpent people; `races`, `heights` and `ages` lists merged into
-  data.races / data.heights / data.ages.races, a race offered by `offeredRaces` only with its book ticked; a height row's
+  data.races / data.heights / data.ages.races, a race offered by `offeredRaces` only with its book checked; a height row's
   `weight_multiplier` may be dice, "2d4"; RACE_FEATS kind `fixed` grants a set feat): it reads each page column by column from text positions, keeping 9 pt body text and 12 pt+ headings so the 8 pt
   summary tables drop out, and a heading that isn't a feat ends the entry before; feat ids `fp-...`, " (Freeport)" added
   to names a Paizo feat already has): `{ books: [{ id, name, publisher, author, sources, notices, note }], classes, talents,
@@ -642,7 +642,7 @@ check its Section 15 notice is in the license.
   the whole character on one page, drawn when shown and on every render while shown. Small d20 roll buttons (rollButton with
   its text swapped for an SVG) and + Details buttons dispatched to the existing popups. Daily uses: js/daily.js
   `dailyUses(view, { spellTables, bladebound })` (rounds, pools, rules.js channel / lay on hands / smite, every "N/day" class
-  table entry, spontaneous casters' spells a day), state.daily { key: spent }; `popDailyUses` ticks them; New day also clears
+  table entry, spontaneous casters' spells a day), state.daily { key: spent }; `popDailyUses` checks them; New day also clears
   prepared spells' cast boxes. state.notes. weaponSummaries carries `index` and `rolls`. The Guide tab's button is in the header.
   Chosen powers in Daily uses: app.js `dailyPowers()` (paths' and domains' powers reached, not an eidolon's subtype or base
   form; a wizard's bonded object) with daily.js `powerUses(text, level, mod)` reading the limit from the text ("equal to 3 +

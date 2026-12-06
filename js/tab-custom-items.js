@@ -72,7 +72,7 @@ export function renderCustomBuilder(app, skills) {
 }
 
 // The custom items in My magic items: worn box, name, slot, cost, Sell; Edit and Remove under "?".
-// Upgrade for free ticked: a new bonus on a custom item costs nothing. Kept while the page is open.
+// Upgrade for free checked: a new bonus on a custom item costs nothing. Kept while the page is open.
 let freeCustomUpgrade = false;
 const withBonus = (it, n, bonus) => ({ ...it, powers: it.powers.map((q, m) => (m === n ? { ...q, bonus } : q)) });
 // Each power with a choice of bonus (+1 to +5 resistance, +2 / +4 / +6 to an ability...): the bonus to change it to, each

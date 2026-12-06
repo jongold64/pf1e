@@ -177,7 +177,7 @@ function combatContext(app, view) {
     babs: flurryBabs(flurryFrom.cls.id, flurryFrom.level, flurryFrom.cls.progression[flurryFrom.level - 1].bab[0], view.stats.bab[0]),
   } : null;
   // Weapon feats taken for a weapon on the Feats tab ("Weapon Focus (longsword)"). Once a feat has a weapon chosen,
-  // it applies to that weapon automatically; the tick boxes stay for feats with no weapon chosen.
+  // it applies to that weapon automatically; the check boxes stay for feats with no weapon chosen.
   const weaponChoices = view.featChoices.filter(c => c.kind === 'weapon' && c.value);
   const chosenFor = feat => new Set(weaponChoices.filter(c => c.feat === feat).map(c => c.value));
   // A swashbuckler's weapon training (5th) gives the Improved Critical benefit with light or one-handed piercing weapons.
@@ -655,7 +655,7 @@ export function renderMyWeapons(app, view) {
           <option value="">Normal (steel or wood)${up({ material: undefined })}</option>${weaponMaterialsFor(w).map(m => `<option value="${esc(m.id)}"${e.material === m.id ? ' selected' : ''}>${esc(m.name)}${up({ material: m.id })}</option>`).join('')}
         </select></label>
           ${e.classGear || e.free ? '' : `<label class="check-row small free-upgrade" title="A gift, or the GM's say-so: a new material costs no gold"><input type="checkbox" data-weapon-free-upgrade="material"${freeWeaponUpgrade.material ? ' checked' : ''}> Upgrade for free</label>`}</span>` : ''}
-        ${e.classGear ? '' : `<p class="hint">Beside each quality and material: what it adds to the price (you pay the difference) or takes off.${e.free ? ' This one is marked Free, so changes to it cost no gold: untick Free to pay for an upgrade.' : ''}
+        ${e.classGear ? '' : `<p class="hint">Beside each quality and material: what it adds to the price (you pay the difference) or takes off.${e.free ? ' This one is marked Free, so changes to it cost no gold: uncheck Free to pay for an upgrade.' : ''}
           ${Number.isFinite(e.off) && !e.free ? `Upgraded for free: ${esc(formatGp(e.off))} comes off its price, so it counts at ${esc(formatGp(weaponCost(w, e)))}.` : ''}</p>`}
         ${weaponMaterialById.get(e.material) ? `<p class="hint">${esc(weaponMaterialById.get(e.material).name)}: ${esc(weaponMaterialById.get(e.material).notes)}${weaponMaterialById.get(e.material).mw ? ' Always masterwork (+1 on attacks).' : ''}</p>` : ''}
         ${ammoControls(app, w, e, i)}
@@ -951,7 +951,7 @@ function newEntry(app, w) {
   return { id: w.id, enh: 0, ...(isComposite(w) ? { strRating: Math.max(0, app.view.stats.mod.str) } : {}) };
 }
 
-// Upgrade for free ticked: a weapon's new quality or material costs nothing; it keeps counting at what it cost.
+// Upgrade for free checked: a weapon's new quality or material costs nothing; it keeps counting at what it cost.
 const freeWeaponUpgrade = { quality: false, material: false };
 // A weapon changed to another quality or material (changes: { enh, masterwork } or { material }; material '' for none).
 // Upgraded for free, the change comes off its price (entry.off); paid for, you pay the difference.
@@ -1136,7 +1136,7 @@ function initCombat(app) {
       if (d) { e.preventDefault(); showDefenseWhy(app, d.dataset.defenseWhy); return; }
       const b = e.target.closest('[data-combat-why]');
       if (!b) return;
-      e.preventDefault();  // inside a label: don't tick the box
+      e.preventDefault();  // inside a label: don't check the box
       showCombatWhy(app, b.dataset.combatWhy);
     });
   }

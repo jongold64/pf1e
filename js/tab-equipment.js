@@ -101,7 +101,7 @@ function renderGearCustom() {
 
 
 // Money, weight and the inventory table. Needs the equipment data, so it waits for it on first use.
-// A "Free" tick box: found, a gift or from a class feature, so it costs no gold.
+// A "Free" check box: found, a gift or from a class feature, so it costs no gold.
 // The gold entered (or the class's starting gold, with traits, when none is).
 export function goldNow(app) {
   const { state, data, view } = app;
@@ -387,7 +387,7 @@ export async function renderEquipment(app, view) {
   requestAnimationFrame(() => fitLines($('inventory-rows')));
 }
 
-// Upgrade for free ticked: a new version of a piece of gear costs nothing. Kept while the page is open.
+// Upgrade for free checked: a new version of a piece of gear costs nothing. Kept while the page is open.
 let freeGearUpgrade = false;
 // A piece of gear with versions (a common or masterwork backpack, a chest from small to huge): the Version choice, each
 // version saying what it adds to the price of one (or takes off), with Upgrade for free on the same line.

@@ -165,7 +165,7 @@ function showTraitDetails(app, i) {
       ${classSkills.length ? `<p>Class skill: ${esc(classSkills.join(', '))} (counted on the Skills tab).</p>` : ''}
       ${e.gold ? `<p>${esc(goldText(e.gold)[0].toUpperCase() + goldText(e.gold).slice(1))}: counted in the starting gold on the Equipment tab.</p>` : ''}
       ${(e.combat || []).some(c => !c.weapon) ? `<p>${esc(combatText(e.combat.filter(c => !c.weapon)))}: only in the situation the trait names, so it's a switch in
-        Active effects (Build tab or the Character tab's Active effects): tick it when it applies and it counts.</p>` : ''}
+        Active effects (Build tab or the Character tab's Active effects): check it when it applies and it counts.</p>` : ''}
       ${(e.combat || []).some(c => c.weapon) ? `<p>${esc(combatText(e.combat.filter(c => c.weapon)))}: counted with the weapons it names, on the
         Weapons tab and the Character tab's Actions (Details on a weapon shows it).</p>` : ''}
       ${TRAIT_PICKS[t.id] ? `<p>Choose its weapon (and benefit) in the trait's slot on the Feats tab.</p>` : ''}
