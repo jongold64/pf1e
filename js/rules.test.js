@@ -2674,6 +2674,17 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { tidyPlaces, placeToOpen } = await import('./place.js');
+    const tabs = ['character', 'feats', 'build'];
+    const pl = tidyPlaces({ a: { tab: 'feats', play: false, scroll: 812.6 }, b: { tab: 'nope' }, gone: { tab: 'build' }, c: { tab: 'build', play: true, scroll: -5 } }, ['a', 'b', 'c'], tabs);
+    check('place: kept for characters on the list with a real tab', Object.keys(pl).join(), 'a,c');
+    check('place: scroll a whole number, never below 0', `${pl.a.scroll} ${pl.c.scroll}`, '813 0');
+    check('place: nothing saved, the usual start', placeToOpen(undefined, ''), null);
+    check('place: the saved tab and scroll', JSON.stringify(placeToOpen(pl.a, '')), JSON.stringify(pl.a));
+    check('place: a tab in the address wins, from the top', JSON.stringify(placeToOpen(pl.a, 'build')), JSON.stringify({ tab: 'build', play: false, scroll: 0 }));
+    check('place: the same tab in the address keeps the scroll', placeToOpen(pl.a, 'feats').scroll, 813);
+  }
+  {
     const { yourTurn, TURN_RULES } = await import('./turn-help.js');
     const yt = o => Object.fromEntries(yourTurn(o));
     const fighter = yt({ speed: 30, bab: [8, 3], dex: 3, feats: ['Combat Reflexes', 'Improved Trip', 'Improved Disarm', 'Run'] });

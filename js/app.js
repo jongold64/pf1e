@@ -90,6 +90,7 @@ import { spellContext } from './spell-math.js';
 import { HERO_POINT_USES, heroPointMax, heroPointsAfter, clampHeroPoints, spendHeroPoint } from './hero-points.js';
 import { randomDie, rollDamage } from './dice.js';
 import { yourTurn, TURN_RULES } from './turn-help.js';
+import { PLACE_KEY, tidyPlaces, placeToOpen } from './place.js';
 import { HP_LOG_MAX, hpDiff, logHp, takeBackHp, hpLogWords } from './hp-log.js';
 import { weaponSummaries } from './tab-weapons.js';
 import { ALIGNMENTS, ALIGNMENT_NAMES, alignmentProblems } from './alignment.js';
@@ -284,6 +285,32 @@ const DEFAULTS = structuredClone(state);
 // The saved characters (see storage.js) and which one is open.
 let roster = null;
 let currentId = null;
+
+// Pick up where you left off (place.js): each character's tab, play mode and scroll, saved as they change and used when
+// the app opens or that character is switched back to. Nothing is saved until the place has been put back (or the
+// opening tab's scroll of 0 would overwrite it).
+let places = {};
+let placeReady = false;
+function rememberPlace() {
+  if (!placeReady || !currentId) return;
+  places = { ...places, [currentId]: { tab, play, scroll: Math.round(scrollY) } };
+  try { localStorage.setItem(PLACE_KEY, JSON.stringify(tidyPlaces(places, roster.characters.map(c => c.id), TABS))); } catch { /* not saved */ }
+}
+// Opens the current character where it was left: its tab (or play mode) and scroll; with no saved place, play mode
+// for a finished character, else the tab in the address. The scroll is tried again a moment later, as a tab's long
+// lists (spells) can arrive after it's drawn, unless the page was scrolled since.
+function goToPlace(hashTab = '') {
+  placeReady = false;
+  const p = placeToOpen(places[currentId], TABS.includes(hashTab) ? hashTab : '');
+  if (!p) setPlay(finished() && hashTab !== 'guide');
+  else if (p.play) setPlay(true);
+  else { setPlay(false); showTab(p.tab); }
+  const y = p?.scroll || 0;
+  scrollTo({ top: y });
+  const first = scrollY;
+  placeReady = true;
+  if (y) setTimeout(() => { if (Math.abs(scrollY - first) < 2 && scrollY < y) scrollTo({ top: y }); }, 600);
+}
 
 // Shared with the tab modules.
 const app = {
@@ -754,6 +781,7 @@ function renderCharacterBar() {
 }
 
 function switchCharacter(id, character = undefined) {
+  rememberPlace();
   currentId = id;
   roster.current = id;
   saveRoster(roster);
@@ -761,8 +789,8 @@ function switchCharacter(id, character = undefined) {
   save(false);
   pickerSlotId = null;
   render();
-  // A finished character opens in play mode; one still being built on the tab that was open.
-  setPlay(finished());
+  // Where that character was left; a new one (or a finished one never opened here) as usual.
+  goToPlace();
 }
 
 // changed: the date to show (an imported file's export date); now by default.
@@ -1981,6 +2009,7 @@ function setPlay(on) {
   b.setAttribute('aria-pressed', String(on));
   markPlayTodo();
   if (on) showTab('build');
+  rememberPlace();
 }
 // What's next: shown while a choice is left; goes to its tab (bringing all the tabs back in play mode) and scrolls to
 // the card it's on, below the tab bar; the line under the tabs says what's left there.
@@ -2044,6 +2073,7 @@ function showTab(name) {
   if (name === 'weapons') renderWeaponsTab(app);
   if (name === 'build') drawBuild();
   requestAnimationFrame(() => fitLines());
+  rememberPlace();
 }
 
 function buildControls() {
@@ -6520,9 +6550,15 @@ async function start() {
   $('app').hidden = false;
   $('char-buttons').hidden = false;
   render();
-  // A finished character opens in play mode (unless the Guide was open); else the tab in the address.
-  if (finished() && location.hash !== '#guide') setPlay(true);
-  else showTab(location.hash.slice(1));
+  // Where this character was left (place.js); else a finished character opens in play mode (unless the Guide was
+  // open), and others on the tab in the address.
+  try { places = tidyPlaces(JSON.parse(localStorage.getItem(PLACE_KEY)), roster.characters.map(c => c.id), TABS); } catch { places = {}; }
+  goToPlace(location.hash.slice(1));
+  // Kept as it changes: scrolling (a moment after it stops), and when the app is put away.
+  let scrollWait = null;
+  addEventListener('scroll', () => { clearTimeout(scrollWait); scrollWait = setTimeout(rememberPlace, 300); }, { passive: true });
+  addEventListener('pagehide', rememberPlace);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) rememberPlace(); });
 }
 
 start();
