@@ -4,7 +4,7 @@
 // notes. Sections show only when the character has something for them; Actions holds the attacks, class abilities and spells.
 import { $, esc, signed, paragraphs } from './dom.js';
 import { rollButton } from './roll-ui.js';
-import { ABILITIES, formatBab, combatManeuvers, initiative, currentHp, channelEnergy, layOnHands, smite, SIZE_AC, xpProgress } from './rules.js';
+import { ABILITIES, formatBab, combatManeuvers, initiative, currentHp, channelEnergy, layOnHands, smite, SIZE_AC, xpProgress, spellsPerDay } from './rules.js';
 import { moneyNow } from './tab-equipment.js';
 import { formatGp } from './equipment.js';
 import { powerByKind } from './custom-items.js';
@@ -14,7 +14,7 @@ import { kiWeaponsCost, kiWeaponsText } from './talented-monk.js';
 import { bondCost, bondText } from './weapon-bonds.js';
 import { weaponLabel } from './weapons.js';
 import { magicPrefix } from './crafting.js';
-import { spellNumbersHtml, itemSpellNumbersHtml } from './tab-spells.js';
+import { spellNumbersHtml, itemSpellNumbersHtml, freeSpellsFor } from './tab-spells.js';
 import { intensifiable } from './spell-math.js';
 import { ownedSources, itemRowHtml } from './item-rows.js';
 import { defenseSwitchesHtml } from './tab-armor.js';
@@ -510,6 +510,13 @@ function renderSpells(app, view, parts) {
       const h = spell ? spellNumbersHtml(view, c.cls, c.effectiveLevel, spell, strike) + intenseBox(spell) : '';
       return h ? `<div class="b-spell-nums">${h}</div>` : '';
     };
+    // Spells the class gets for free (an oracle's cure or inflict and mystery spells) and spontaneous ones (a cleric's
+    // or warpriest's cure or inflict spells), up to the highest level it can cast.
+    const rows = spellsPerDay({ cls: c.cls, level: c.effectiveLevel, scores: view.stats.scores })?.rows || [];
+    const castable = rows.filter(r => r.canCast && ((r.total ?? 0) > 0 || (r.known ?? 0) > 0));
+    const { heal, free, spontaneous } = freeSpellsFor(app, view, c.cls, castable.length ? Math.max(...castable.map(r => r.spellLevel)) : -1);
+    const spontLine = spontaneous.length ? `<div class="b-spell-level"><h4 class="b-sub">Spontaneous ${esc(heal.kind)} spells <small class="muted">(lose a prepared spell of the same level or higher)</small></h4>
+      <div class="b-spell-list">${spontaneous.map(s => `<div class="b-feat"><span>${esc(s.name)} <small class="muted">${ORD(s.levels[cid])}</small></span>${plus('spell', s.id, s.name)}${nums(s)}</div>`).join('')}</div></div>` : '';
     const head = `<p><b>${esc(c.cls.name)}</b> · caster level ${c.effectiveLevel} · concentration ${signed(c.effectiveLevel + mod)}${roll(check(`${c.cls.name} concentration`, c.effectiveLevel + mod), 'concentration')} · save DC 10 + spell level ${signed(mod)}</p>`;
     const prep = parts.prepared(cid);
     if (prep) {
@@ -517,14 +524,15 @@ function renderSpells(app, view, parts) {
       const levels = prep.map(({ lv, slots }) => `<div class="b-spell-level"><h4 class="b-sub">${lv === 0 ? 'Cantrips' : `${ORD(lv)} level`}</h4>
         <div class="b-spell-list">${slots.map((x, i) => (x.id ? `<div class="b-feat${x.cast ? ' b-spent' : ''}"><label class="b-cast"><input type="checkbox" data-b-cast="${esc(`${cid}|${lv}|${i}`)}"${x.cast ? ' checked' : ''}${lv === 0 ? ' disabled' : ''}>
           ${esc(byId.get(x.id)?.name || x.id)}</label>${plus('spell', x.id, byId.get(x.id)?.name || 'spell')}${nums(byId.get(x.id))}</div>` : '<div class="b-feat"><span class="muted">(empty)</span></div>')).join('')}</div></div>`).join('');
-      return head + (levels || '<p class="muted">Nothing prepared yet: prepare today\'s spells on the Spells tab.</p>');
+      return head + (levels || '<p class="muted">Nothing prepared yet: prepare today\'s spells on the Spells tab.</p>') + spontLine;
     }
-    const known = state.spells.map(id => byId.get(id)).filter(s => s && s.levels[cid] !== undefined);
-    const lvls = [...new Set(known.map(s => s.levels[cid]))].sort((a, b) => a - b);
-    // Spells known: each on its own line with a ?.
-    return head + (lvls.map(lv => `<div class="b-spell-level"><h4 class="b-sub">${lv === 0 ? 'Cantrips' : `${ORD(lv)} level`}</h4><div class="b-spell-list">${known.filter(s => s.levels[cid] === lv)
-      .sort((a, b) => a.name.localeCompare(b.name)).map(s => `<div class="b-feat"><span>${esc(s.name)}</span>${plus('spell', s.id, s.name)}${nums(s)}</div>`).join('')}</div></div>`).join('')
-      || '<p class="muted">No spells chosen yet (Spells tab).</p>');
+    // Spells known (chosen, and an oracle's free ones at the level she casts them): each on its own line with a ?.
+    const known = [...state.spells.map(id => byId.get(id)).filter(s => s && s.levels[cid] !== undefined).map(s => ({ s, lv: s.levels[cid] })),
+      ...free.map(f => ({ s: f.spell, lv: f.level, free: true }))];
+    const lvls = [...new Set(known.map(k => k.lv))].sort((a, b) => a - b);
+    return head + (lvls.map(lv => `<div class="b-spell-level"><h4 class="b-sub">${lv === 0 ? 'Cantrips' : `${ORD(lv)} level`}</h4><div class="b-spell-list">${known.filter(k => k.lv === lv)
+      .sort((a, b) => a.s.name.localeCompare(b.s.name)).map(({ s, free: f }) => `<div class="b-feat"><span>${esc(s.name)}${f ? ' <small class="muted">free</small>' : ''}</span>${plus('spell', s.id, s.name)}${nums(s)}</div>`).join('')}</div></div>`).join('')
+      || '<p class="muted">No spells chosen yet (Spells tab).</p>') + spontLine;
   }).join('');
 }
 

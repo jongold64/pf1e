@@ -238,6 +238,9 @@ const state = {
   gold: null,      // gold the character has; null means the class's average starting gold
   inventory: [],   // [{ id, variant, qty }] from data/equipment.json; variant is e.g. 'Masterwork'
   spells: [],      // ids of the character's chosen spells (known spells or spellbook) from data/spells.json
+  // Cure or inflict spells, where the class may choose (free-spells.js healingKind): { oracle: 'inflict' }; missing means
+  // by alignment (evil: inflict, any other: cure).
+  healingSpells: {},
   prepared: {},    // today's prepared spells: { class id: { spell level: [{ id ('' for an empty slot), cast }] } }
   // [{ id, option, qty }] from data/magic-items.json; option is e.g. '+2'. Its effects in Active effects (item-effects.js):
   // off: true = unticked (not worn), on: [effect ids] = the ones that apply only sometimes switched on, pick: the chosen effect.
@@ -326,6 +329,8 @@ function load(saved) {
   state.customArmor = tidyCustomArmor(state.customArmor);
   state.customFeats = tidyCustomFeats(state.customFeats, FEAT_BONUS_TARGETS.map(([k]) => k), BONUS_TYPES);
   state.customTraits = tidyCustomTraits(state.customTraits, SKILLS.map(s => s.name));
+  const hs = state.healingSpells && typeof state.healingSpells === 'object' ? state.healingSpells : {};
+  state.healingSpells = Object.fromEntries(Object.entries(hs).filter(([c, k]) => ['oracle', 'cleric', 'warpriest'].includes(c) && ['cure', 'inflict'].includes(k)));
   state.metamagic = Object.fromEntries(Object.entries(state.metamagic && typeof state.metamagic === 'object' ? state.metamagic : {})
     .filter(([id, m]) => typeof id === 'string' && m?.intensified === true).map(([id]) => [id, { intensified: true }]));
   state.costAdjust = tidyAdjustments(state.costAdjust);

@@ -7,6 +7,22 @@ import { spellContext, spellLines, srCheck, spellstrikeRoll } from './spell-math
 import { SCHOOLS as CS_SCHOOLS, DIE_SIZES as CS_DIE_SIZES, SCALINGS as CS_SCALINGS } from './custom-spells.js';
 import { CASTING_ABILITY } from './rules.js';
 import { rollButton } from './roll-ui.js';
+import { HEALING_CLASSES, healingKind, healingSpells, oracleFreeSpells } from './free-spells.js';
+
+// The spells a class gets without choosing them, for My spells and the Character tab (free-spells.js): an oracle's cure
+// or inflict spells and mystery spells ([{ spell, level, why }], none she chose herself), and a cleric's or warpriest's
+// spontaneous cure or inflict spells. heal: { kind, canChoose } for a class with these, else null.
+export function freeSpellsFor(app, view, cls, maxLevel) {
+  const { state, data } = app;
+  if (!HEALING_CLASSES[cls.id] || !data.spells) return { heal: null, free: [], spontaneous: [] };
+  const heal = healingKind(cls.id, state.alignment, state.healingSpells);
+  const free = cls.id === 'oracle'
+    ? oracleFreeSpells(data.spells, { classLevel: view.counts.find(e => e.cls.id === 'oracle')?.level || 0, maxLevel, kind: heal.kind,
+        mystery: state.mystery, mysteryText: data.mysteryByName?.get(state.mystery)?.bonus_spells }).filter(f => !state.spells.includes(f.spell.id))
+    : [];
+  const spontaneous = HEALING_CLASSES[cls.id] === 'spontaneous' ? healingSpells(data.spells, cls.id, heal.kind).filter(s => s.levels[cls.id] <= maxLevel) : [];
+  return { heal, free, spontaneous };
+}
 
 // The numbers behind each spell line shown in My spells, by key, for its Details popup.
 const lineDetails = new Map();
@@ -152,7 +168,8 @@ function renderMySpells(app, view) {
   const ctx = spellContext({ cls, effectiveLevel: level, stats: view.stats, size: view.size, featChoices: view.featChoices,
                              flawMelee: view.flawFx.melee, flawRanged: view.flawFx.ranged,
                              haveFeats: view.haveFeats, schoolBonus: view.schoolBonus });
-  const row = s => {
+  // why: a spell the class gets for free (no remove; it doesn't count against spells known).
+  const row = (s, why = '', tag = 'free') => {
     const lines = spellLines(s, ctx);
     const sr = srCheck(s, ctx);
     const numbers = lines.map((l, i) => {
@@ -168,31 +185,49 @@ function renderMySpells(app, view) {
     const open = openLines.has(key);
     const main = lines[0];
     return `<li class="line-card"><div class="fit-line spell-one">
-        <button type="button" class="link item-link line-name" data-show-spell="${esc(s.id)}">${esc(s.name)}</button>
+        <button type="button" class="link item-link line-name" data-show-spell="${esc(s.id)}">${esc(s.name)}</button>${why ? ` <small class="muted">${tag}</small>` : ''}
         ${main ? `<span class="wl-part">${main.label ? `<span class="wl-k">${esc(main.label)}</span> ` : ''}<b>${esc(main.text)}</b>${main.roll ? ` ${spellRollButtons(main.roll)}` : ''}</span>`
           : `<span class="wl-k">${esc(s.school || '')}${s.duration ? ` · ${esc(s.duration)}` : ''}</span>`}
         ${lines.length > 1 ? `<span class="wl-k">+${lines.length - 1} more</span>` : ''}
         <button type="button" class="skill-details q-details wl-more${open ? ' on' : ''}" data-line-more="${esc(key)}" aria-expanded="${open}" aria-label="Everything about ${esc(s.name)}" title="Details">?</button></div>
       <div class="line-more"${open ? '' : ' hidden'}>
         <span class="spell-row"><button type="button" class="skill-details" data-spell-pop="${esc(s.id)}" aria-label="${esc(s.name)} in a popup">About ${esc(s.name)}</button>
-          <button type="button" class="link" data-remove-spell="${esc(s.id)}">remove</button></span>
+          ${why ? `<span class="hint small">${tag === 'free' ? 'Free' : 'Spontaneous'}: ${esc(why)}.</span>` : `<button type="button" class="link" data-remove-spell="${esc(s.id)}">remove</button>`}</span>
         ${numbers.length ? `<span class="spell-numbers">${numbers.join('')}</span>` : '<p class="hint">No attack, save or damage to work out.</p>'}
       </div></li>`;
   };
+  const { heal, free, spontaneous: spont } = freeSpellsFor(app, view, cls, maxLevel);
   const groups = [];
+  // Cure or inflict: chosen here where the class may choose (an oracle; a neutral cleric or warpriest), else by alignment.
+  if (heal) {
+    const kindHint = cls.id === 'oracle' ? 'every cure or inflict spell is added to your spells known as soon as you can cast it (chosen at 1st level)'
+      : 'you can lose a prepared spell to cast one of these instead (spontaneous casting)';
+    groups.push(`<p class="healing-kind">${heal.canChoose
+      ? `<label>${cls.id === 'oracle' ? 'Oracle' : esc(cls.name)} healing spells <select data-healing-kind="${esc(cls.id)}">
+          ${['cure', 'inflict'].map(k => `<option value="${k}"${k === heal.kind ? ' selected' : ''}>${k === 'cure' ? 'Cure spells' : 'Inflict spells'}</option>`).join('')}</select></label>`
+      : `<b>${heal.kind === 'cure' ? 'Cure spells' : 'Inflict spells'}</b> (${heal.kind === 'cure' ? 'not evil' : 'evil'})`}
+      <span class="hint">: ${kindHint}.</span></p>`);
+  }
   for (let lv = 0; lv <= 9; lv++) {
     const spells = chosen.filter(s => s.levels[cls.id] === lv).sort((a, b) => a.name.localeCompare(b.name));
+    const freeHere = free.filter(f => f.level === lv).sort((a, b) => a.spell.name.localeCompare(b.spell.name));
     const limit = known.get(lv);
-    if (!spells.length && limit === undefined) continue;
+    if (!spells.length && !freeHere.length && limit === undefined) continue;
     const over = limit !== undefined && spells.length > limit;
-    const count = limit !== undefined ? `${spells.length} of ${limit} known` : `${spells.length}`;
+    const count = (limit !== undefined ? `${spells.length} of ${limit} known` : `${spells.length}`) + (freeHere.length ? ` + ${freeHere.length} free` : '');
     const notYet = lv > maxLevel && spells.length ? ' · can\'t cast yet' : '';
     groups.push(`<div class="my-spell-level">
       <h3>${LEVEL_NAMES[lv]} <span class="count${over ? ' over' : ''}">${count}${notYet}</span>
         <button type="button" class="skill-details q-details" data-spell-level-why="${lv}" aria-label="How many spells of this level" title="Details">?</button></h3>
-      ${spells.length ? `<ul class="my-spell-rows">${spells.map(row).join('')}</ul>`
+      ${spells.length || freeHere.length ? `<ul class="my-spell-rows">${spells.map(s => row(s)).join('')}${freeHere.map(f => row(f.spell, f.why)).join('')}</ul>`
         : '<p class="hint">None chosen yet.</p>'}
     </div>`);
+  }
+  // A cleric's or warpriest's spontaneous cure (or inflict) spells, up to the highest level it can cast.
+  if (spont.length) {
+    groups.push(`<div class="my-spell-level"><h3>Spontaneous casting <span class="count">${heal.kind} spells</span></h3>
+      <p class="hint">Lose any prepared spell (not an orison${cls.id === 'cleric' ? ' or domain spell' : ''}) to cast one of these of the same level or lower.</p>
+      <ul class="my-spell-rows">${spont.map(s => row(s, `${cls.name.toLowerCase()} spontaneous casting (level ${s.levels[cls.id]})`, 'spontaneous')).join('')}</ul></div>`);
   }
   // Spells that aren't on this class's list (e.g. chosen before changing class).
   const off = chosen.filter(s => s.levels[cls.id] === undefined);
@@ -200,8 +235,9 @@ function renderMySpells(app, view) {
     groups.push(`<div class="my-spell-level"><h3>Not on the ${esc(cls.name.toLowerCase())} list <span class="count over">${off.length}</span></h3>
       <ul class="my-spell-rows">${off.map(row).join('')}</ul></div>`);
   }
-  $('my-spells').innerHTML = groups.join('') ||
-    '<p class="hint">No spells yet. Choose a spell below, then "Add to my spells".</p>';
+  // (The cure-or-inflict line stays even before any spell is chosen.)
+  $('my-spells').innerHTML = groups.join('') + (groups.length > (heal ? 1 : 0) ? ''
+    : '<p class="hint">No spells yet. Choose a spell below, then "Add to my spells".</p>');
   requestAnimationFrame(() => fitLines($('my-spells')));
 }
 
@@ -344,6 +380,11 @@ function showLineDetails(app, key) {
 
 export function initSpellList(app) {
   initPrepared(app);
+  // Cure or inflict spells (an oracle; a neutral cleric or warpriest).
+  $('my-spells').addEventListener('change', e => {
+    const k = e.target.closest('[data-healing-kind]');
+    if (k) app.update({ healingSpells: { ...app.state.healingSpells, [k.dataset.healingKind]: k.value } });
+  });
   // Add a spell opens the list popup.
   $('spell-add-buttons').addEventListener('click', e => { if (e.target.closest('[data-spell-choose]')) popSpellPicker(app); });
   const csBox = $('spell-custom-wrap');

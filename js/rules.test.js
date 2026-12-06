@@ -1135,6 +1135,19 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
         'Total damage: 9 (3 × 1d4+1) | 	#1 damage 1d4 (1) + 1 = 2 | 	#2 damage 1d4 (2) + 1 = 3 | 	#3 damage 1d4 (3) + 1 = 4');
   const wizard = characterStats({ race: race('human'), cls: cls('wizard'), level: 5, baseScores: scores(10, 14, 10, 16, 10, 10), flexibleChoice: 'int' });
   const spells2 = await fetch('data/spells.json').then(r => r.json());
+  // Free spells (free-spells.js): an oracle 5 of Life (casts up to 2nd level) knows cure light and cure moderate wounds,
+  // plus detect undead (2nd) and lesser restoration (4th); a cleric's spontaneous spells follow alignment.
+  const FS = await import('./free-spells.js');
+  const lifeText = 'detect undead (2nd), lesser restoration (4th), neutralize poison (6th), restoration (8th)';
+  check('oracle 5 of Life, cure: free spells',
+    FS.oracleFreeSpells(spells2, { classLevel: 5, maxLevel: 2, kind: 'cure', mystery: 'Life', mysteryText: lifeText }).map(f => `${f.spell.name}:${f.level}`).join(', '),
+    'Cure Light Wounds:1, Cure Moderate Wounds:2, Detect Undead:1, Restoration, Lesser:2');
+  check('oracle 3, inflict: inflict light and moderate wounds',
+    FS.oracleFreeSpells(spells2, { classLevel: 3, maxLevel: 1, kind: 'inflict' }).map(f => f.spell.name).join(', '), 'Inflict Light Wounds');
+  check('cleric: good cure (no choice), evil inflict, neutral chooses',
+    [FS.healingKind('cleric', 'LG'), FS.healingKind('cleric', 'CE'), FS.healingKind('cleric', 'N', { cleric: 'inflict' }), FS.healingKind('oracle', 'LG', { oracle: 'inflict' })]
+      .map(h => `${h.kind}${h.canChoose ? '?' : ''}`).join(), 'cure,inflict,inflict?,inflict?');
+  check('warpriest spontaneous cure spells to 2nd level', FS.healingSpells(spells2, 'warpriest', 'cure').filter(s => s.levels.warpriest <= 2).length, 2);
   const fireball = spells2.find(s => s.name === 'Fireball');
   check('SR check: caster level 5', srCheck(fireball, spellContext({ cls: cls('wizard'), effectiveLevel: 5, stats: wizard, size: 'Medium' })).bonus, 5);
   check('SR check with Spell Penetration', srCheck(fireball, spellContext({ cls: cls('wizard'), effectiveLevel: 5, stats: wizard, size: 'Medium',
