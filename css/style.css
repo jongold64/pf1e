@@ -1543,3 +1543,6 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
   max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .undo-btn[hidden] { display: none; }
 @media print { .undo-btn { display: none !important; } }
+/* Turn help popup: the action's name in a narrow column, what it does beside it. */
+.turn-help th { text-align: left; vertical-align: top; width: 34%; font-weight: 600; padding-right: .6rem; }
+.turn-help td { text-align: left; }

@@ -2674,6 +2674,18 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { yourTurn, TURN_RULES } = await import('./turn-help.js');
+    const yt = o => Object.fromEntries(yourTurn(o));
+    const fighter = yt({ speed: 30, bab: [8, 3], dex: 3, feats: ['Combat Reflexes', 'Improved Trip', 'Improved Disarm', 'Run'] });
+    check('turn help: speed 30 with Run moves 30, 60, runs 150 (120 in heavy armor)', fighter.Move.startsWith('30 ft. a move action; 60 ft. with both actions; run 150 ft.') && fighter.Move.includes('120 ft. in heavy armor'), true);
+    check('turn help: full attack +8/+3', fighter['Full attack'].startsWith('+8/+3'), true);
+    check('turn help: Combat Reflexes with Dex +3 gives 4 attacks of opportunity', fighter['Attacks of opportunity'], '4 a round');
+    check('turn help: Improved Trip and Disarm don’t provoke', fighter['No attack of opportunity'], 'Disarm or Trip (Improved feats)');
+    const plain = yt({ speed: 20, bab: [0], dex: 2, feats: [] });
+    check('turn help: no feats, 1 attack of opportunity and runs 4× (80 ft.)', `${plain['Attacks of opportunity']} ${plain.Move.includes('run 80 ft.')} ${'Quick Draw' in plain}`, '1 a round true false');
+    check('turn help: every section has lines', TURN_RULES.every(s => s.items.length > 0), true);
+  }
+  {
     const { hpDiff, logHp, takeBackHp, hpLogWords, HP_LOG_MAX } = await import('./hp-log.js');
     const { applyHp: ah } = await import('./rules.js');
     const before = { current: 20, temps: [{ id: 'aid', name: 'Aid', amount: 5 }] };

@@ -89,6 +89,7 @@ import { initRolls, rollButton, setRollOptions } from './roll-ui.js';
 import { spellContext } from './spell-math.js';
 import { HERO_POINT_USES, heroPointMax, heroPointsAfter, clampHeroPoints, spendHeroPoint } from './hero-points.js';
 import { randomDie, rollDamage } from './dice.js';
+import { yourTurn, TURN_RULES } from './turn-help.js';
 import { HP_LOG_MAX, hpDiff, logHp, takeBackHp, hpLogWords } from './hp-log.js';
 import { weaponSummaries } from './tab-weapons.js';
 import { ALIGNMENTS, ALIGNMENT_NAMES, alignmentProblems } from './alignment.js';
@@ -1217,6 +1218,7 @@ function initBuild() {
     if (e.target.closest('[data-b-next-round]')) { nextRoundNow(); return; }
     if (e.target.closest('[data-b-end-fight]')) { roundEnded = []; update({ round: 0 }); return; }
     if (e.target.closest('[data-b-timers]')) { popTimers(); return; }
+    if (e.target.closest('[data-b-turn-help]')) { popTurnHelp(); return; }
     // A condition switched on or off with one tap; More… lists them all.
     const cond = e.target.closest('[data-b-cond]');
     if (cond) { update({ buffs: toggleCondition(state.buffs, cond.dataset.bCond) }); return; }
@@ -1777,6 +1779,15 @@ async function restNow(bedRest) {
     </ul>
     <p class="hint">Ability damage isn't tracked here: it heals 1 point a night (2 after bed rest), so raise a damaged score
       yourself. Undo takes the whole rest back.</p>`);
+}
+
+// The turn cheat sheet: this character's moves, full attack, attacks of opportunity and action feats, then what each
+// kind of action covers and the numbers that come up in a fight (turn-help.js).
+function popTurnHelp() {
+  const table = (title, items) => `<h4>${esc(title)}</h4><table class="skill-why turn-help"><tbody>${items.map(([k, v]) =>
+    `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+  openDetail('Turn help', table('Yours', yourTurn({ speed: view.speed, bab: view.stats.bab, dex: view.stats.mod.dex, feats: view.haveFeats }))
+    + TURN_RULES.map(s => table(s.title, s.items)).join(''));
 }
 
 // Timers: every effect that's on with its rounds left, − and + to change them (an effect with no countdown can be given

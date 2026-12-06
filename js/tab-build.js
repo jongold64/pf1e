@@ -168,6 +168,7 @@ export function renderBuild(app, view, parts) {
     <button type="button" class="primary" data-b-next-round>${state.round ? 'Next round' : 'Start round 1'}</button>
     ${state.round ? '<button type="button" data-b-end-fight>End fight</button>' : ''}
     <button type="button" data-b-timers>Timers</button>
+    <button type="button" data-b-turn-help>Turn help</button>
     ${ended.length && state.round ? `<span class="b-ended">Ended: ${esc(ended.join(', '))}</span>` : ''}</div>`;
 
   // Daily uses: a running total beside each; tapping opens the popup to check them off.
