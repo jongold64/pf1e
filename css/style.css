@@ -28,26 +28,26 @@
 
 * { box-sizing: border-box; }
 
-/* Everything 10% smaller than the browser default (rem sizes follow this). */
-html { font-size: 90%; }
+/* The browser's own text size (rem sizes follow this): easy to read on a tablet at arm's length. */
+html { font-size: 100%; }
 body {
   margin: 0;
   padding: 16px;
   background: var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  font-size: 15.3px;
+  font-size: 17px;
   line-height: 1.4;
 }
 
 /* The title with the character buttons on its line (the race and class show in the Character field below). The buttons share what's left of the
-   line, their text shrinking with the screen so all seven fit; on a phone-narrow screen they wrap below the title. */
+   line, their text a readable size; when they don't all fit they wrap onto a second row. */
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; max-width: 900px; margin: 0 auto 12px; }
 h1 { margin: 0; font-size: 1.5rem; color: var(--accent); white-space: nowrap; flex: none; }
-header .char-buttons { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: nowrap; gap: 4px; }
+header .char-buttons { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
 header .char-buttons[hidden] { display: none; }
 header .char-buttons button { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 0 4px; white-space: nowrap;
-  overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.68rem, 1.3vw, 0.9rem); }
+  overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.85rem, 1.3vw, 1rem); }
 /* Export's 📁 folder button (the folder's name is in its tooltip). */
 header .char-buttons .char-folder { flex: 0 0 auto; padding: 0 6px; }
 @media (max-width: 640px) {
@@ -227,7 +227,7 @@ table.skills { width: 100%; border-collapse: collapse; }
 .skills .base button { height: 30px; }
 .skills tr.specialty td:first-child { padding-left: 20px; }
 .breakdown { color: var(--muted); font-size: 0.85rem; }
-.tag { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 1px 6px; margin-left: 4px;
+.tag { display: inline-block; font-size: 0.85rem; font-weight: 600; padding: 1px 6px; margin-left: 4px;
   border-radius: 999px; background: var(--accent); color: #fff; vertical-align: middle; }
 .tag.muted { background: var(--border); color: var(--text); }
 .muted { color: var(--muted); }
@@ -241,16 +241,18 @@ button.link { border: 0; background: none; color: var(--accent); min-height: 0; 
 /* Tabs */
 .tabs {
   position: sticky; top: 0; z-index: 5;
-  /* The labels' size follows the bar's width (cqi = 1% of it), so a tablet keeps every tab on one row; only a phone
-     wraps onto a second row (rather than scrolling sideways). */
-  display: flex; flex-wrap: wrap; gap: 4px; container-type: inline-size;
+  /* The labels' size follows the bar's width (cqi = 1% of it) but never gets small: a tablet in portrait takes two rows
+     of readable tabs rather than one row of tiny ones (and never scrolls sideways). */
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(6.6em, 1fr)); gap: 4px; container-type: inline-size;
   max-width: 900px; margin: 0 auto 16px; padding: 6px;
   background: var(--card); border: 1px solid var(--border); border-radius: 10px;
 }
 .tabs button {
-  flex: 1 0 auto; border: 0; background: none; color: var(--text); font-weight: 600;
-  padding: 0 0.5em; white-space: nowrap; font-size: 1rem; font-size: clamp(0.72rem, 1.5cqi, 15.3px);
+  border: 0; background: none; color: var(--text); font-weight: 600;
+  padding: 0 0.4em; white-space: nowrap; font-size: 1rem; font-size: clamp(0.95rem, 1.5cqi, 1.05rem);
 }
+/* (Tablet and laptop: two even rows of six and five.) */
+@media (min-width: 700px) { .tabs { grid-template-columns: repeat(6, 1fr); } }
 .tabs button.todo { background: var(--todo-bg); }
 .tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
 .tabs button.todo[aria-selected="true"] { box-shadow: inset 0 -4px 0 var(--todo-bg); }
@@ -275,7 +277,7 @@ button.link { border: 0; background: none; color: var(--accent); min-height: 0; 
 .search-results button:hover, .pick-list button:hover { background: var(--bg); }
 .search-results .tag { min-width: 6.5em; text-align: center; }
 .result-name { font-weight: 600; }
-.search-results small, .pick-list small { color: var(--muted); margin-left: auto; padding-left: 8px; font-size: 0.8rem; }
+.search-results small, .pick-list small { color: var(--muted); margin-left: auto; padding-left: 8px; font-size: 0.88rem; }
 .tag.type-race, .tag.type-class, .tag.type-archetype { background: #5b4a8a; }
 .tag.type-feat, .tag.type-trait { background: #2f6f73; }
 .tag.type-skill { background: #6b6b2a; }
@@ -528,7 +530,7 @@ dialog .roll-panel { position: sticky; right: auto; bottom: 6vh; width: auto; ma
 .hp-now > .hp-label { color: var(--text); font-weight: 700; font-size: 1.3rem; }
 .hp-now b { font-size: 2rem; line-height: 1; }
 .hp-now b.hurt { color: var(--bad); }
-.hp-now #hp-status { font-weight: 700; text-transform: uppercase; }
+.hp-now #hp-status { font-weight: 700; }
 .hp-change { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .hp-change .base { display: inline-flex; align-items: center; gap: 6px; }
 .hp-change .base button { width: 40px; padding: 0; font-size: 1.3rem; }
@@ -550,7 +552,7 @@ dialog .roll-panel { position: sticky; right: auto; bottom: 6vh; width: auto; ma
 .defense-ac .cmb-box span, .defense-ac .cmd-box span { display: inline; }
 .defense-ac .cmb-box .roll-button { display: inline-block; margin: 0; }
 .channel-row { border-top: 1px solid var(--border); margin-top: 6px; padding-top: 8px; }
-.channel-row small { display: block; color: var(--muted); font-size: 0.8rem; }
+.channel-row small { display: block; color: var(--muted); font-size: 0.88rem; }
 
 /* House rules: Y/N buttons */
 /* The buttons' text follows the card's width (cqi = 1% of it), so on a tablet the row shrinks a little to stay on one
@@ -558,7 +560,7 @@ dialog .roll-panel { position: sticky; right: auto; bottom: 6vh; width: auto; ma
 .house-rules { container-type: inline-size; }
 .house-rule-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 button.house-rule { display: inline-flex; align-items: center; gap: 0.55em; border-radius: 22px; padding: 0 0.35em 0 0.85em;
-  white-space: nowrap; font-size: 1rem; font-size: clamp(0.72rem, 1.56cqi, 15.3px); }
+  white-space: nowrap; font-size: 1rem; font-size: clamp(0.9rem, 1.56cqi, 1rem); }
 button.house-rule .yn { display: inline-grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%;
   background: var(--border); font-weight: 700; }
 button.house-rule.on { border-color: var(--accent); color: var(--accent); }
@@ -676,7 +678,7 @@ ol.features li > b { min-width: 1.4em; padding-top: 5px; }
 #companion .companion-tricks { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
 #companion .row-label select { width: auto; margin: 0 6px 6px 0; }
 #companion details summary { cursor: pointer; padding: 4px 0; }
-#companion .defense-row small { display: block; color: var(--muted); font-size: 0.8rem; }
+#companion .defense-row small { display: block; color: var(--muted); font-size: 0.88rem; }
 
 /* Build tab: the Race card, the Character card and House rules, each the full width. */
 .abilities-card table.abilities th, .abilities-card table.abilities td { padding: 6px 1px; }
@@ -690,16 +692,16 @@ table.skill-why { width: 100%; border-collapse: collapse; }
 table.skill-why td { padding: 6px 4px; border-bottom: 1px solid var(--border); }
 table.skill-why td.num { text-align: right; white-space: nowrap; }
 table.skill-why tfoot td { border-bottom: 0; }
-.defense-ac button.skill-details { display: block; margin: 4px auto 0; font-size: 0.8rem; min-height: 28px; padding: 1px 8px; }
+.defense-ac button.skill-details { display: block; margin: 4px auto 0; font-size: 0.88rem; min-height: 32px; padding: 1px 8px; }
 .defense-ac .cmb-box button.skill-details, .defense-ac .cmd-box button.skill-details { display: inline-block; margin: 0; }
 table.skill-why th { text-align: left; font-weight: 600; padding: 4px; border-bottom: 1px solid var(--border); }
 table.skill-why th.num { text-align: right; }
 /* Slim skill rows (after the general Roll/Details button rules so these win). */
-.skills td.total button.roll-button, .skills td.total button.skill-details { min-height: 28px; padding-top: 0; padding-bottom: 0; }
-#companion button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 28px; padding: 0 8px; margin-left: 6px; }
-.wide-facts button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 28px; padding: 0 8px; margin-left: 8px; }
-#my-items-card button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 28px; padding: 0 8px; margin-left: 6px; }
-#tab-armor button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 28px; padding: 0 8px; margin-left: 6px; }
+.skills td.total button.roll-button, .skills td.total button.skill-details { min-height: 32px; padding-top: 0; padding-bottom: 0; }
+#companion button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 6px; }
+.wide-facts button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 8px; }
+#my-items-card button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 6px; }
+#tab-armor button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 6px; }
 /* Classes card: one line per class, opening to the choices made at each of its levels. */
 .class-lines { list-style: none; padding: 0; margin: 0 0 8px; }
 .class-lines > li { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 6px; }
@@ -717,7 +719,7 @@ table.skill-why th.num { text-align: right; }
 .class-line summary small { margin-left: 4px; }
 #feat-slots button.skill-details { font-weight: 400; font-size: 0.85rem; }
 #trait-slots button.skill-details { font-weight: 400; font-size: 0.85rem; }
-#spells-tables button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 0 8px; margin-left: 6px; }
+#spells-tables button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 6px; }
 /* Temporary hit points beside the current hit points, and the Xtra-HP popup. */
 .hp-temp { color: var(--good); font-weight: 600; }
 .xtra-list { list-style: none; padding: 0; margin: 0; }
@@ -728,20 +730,20 @@ table.skill-why th.num { text-align: right; }
 .xtra-row input[data-temp-amount] { width: 7.5em; }
 .xtra-row input[type="text"] { flex: 1 1 140px; min-width: 0; font: inherit; min-height: 40px; border: 1px solid var(--border);
   border-radius: 8px; background: var(--bg); color: var(--text); padding: 0 10px; }
-#craft-card button.skill-details, #buy-card button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 0 8px; margin-left: 6px; }
-.results button.skill-details { font-size: 0.8rem; min-height: 26px; padding: 0 8px; margin-left: 6px; vertical-align: middle; }
-#combat-card button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 0 8px; margin-left: 6px; }
-#inventory-rows button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 0 8px; margin-left: 6px; }
+#craft-card button.skill-details, #buy-card button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 6px; }
+.results button.skill-details { font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 6px; vertical-align: middle; }
+#combat-card button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 6px; }
+#inventory-rows button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 6px; }
 /* Magic Items list: a Details button at the end of each row. */
 .pick-list li.with-details { display: flex; align-items: center; }
 .pick-list li.with-details > button[data-item] { flex: 1; min-width: 0; }
-.pick-list button.skill-details { width: auto; flex: none; min-height: 28px; padding: 0 8px; margin: 0 4px; font-size: 0.8rem;
+.pick-list button.skill-details { width: auto; flex: none; min-height: 32px; padding: 0 8px; margin: 0 4px; font-size: 0.88rem;
   border: 1px solid var(--border); border-radius: 8px; background: var(--bg); align-items: center; justify-content: center; }
-#trait-list summary button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 0 8px; margin-left: 8px; }
-#feat-list summary button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 0 8px; margin-left: 8px; }
+#trait-list summary button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 8px; }
+#feat-list summary button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 8px; }
 /* Classes card: browse list of a class's archetypes, and Details on taken ones. */
 .arch-browse .pick-list { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 6px; }
-.arch-head button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 28px; padding: 0 8px; }
+.arch-head button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; }
 .arch-pop-features > li { border-top: 1px solid var(--border); padding: 6px 0; }
 /* A card that folds up: its heading is the summary. */
 .card-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; }
@@ -751,18 +753,18 @@ table.skill-why th.num { text-align: right; }
 .card-fold > summary h2 { margin: 0; }
 .pop-armor-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .pop-armor-choices select { width: auto; }
-.alt-list button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 0 8px; margin-left: auto; }
-.craft-abilities button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 0 8px; }
+.alt-list button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: auto; }
+.craft-abilities button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; }
 .ability-browse .pick-list { max-height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 6px; }
 .flaw-details { margin: 6px 0 4px; padding: 6px 10px; border-left: 3px solid var(--border); }
 .flaw-details p { margin: 4px 0; }
 #drawback-row select, #flaw-rows select { width: auto; max-width: 100%; }
 .flaw-browse { margin-top: 8px; }
 .flaw-browse .pick-list { max-height: 320px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; margin-top: 6px; }
-#drawback-row button.skill-details, .flaw-row button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 28px; padding: 0 8px; margin-left: 6px; }
-#companion .companion-pick button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 28px; padding: 0 8px; }
-#effects button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 0 8px; margin-left: auto; }
-#companion .companion-tricks button.skill-details { font-weight: 400; font-size: 0.75rem; min-height: 24px; padding: 0 6px; margin-left: auto; }
+#drawback-row button.skill-details, .flaw-row button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: 6px; }
+#companion .companion-pick button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; }
+#effects button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 0 8px; margin-left: auto; }
+#companion .companion-tricks button.skill-details { font-weight: 400; font-size: 0.85rem; min-height: 32px; padding: 0 6px; margin-left: auto; }
 #companion .companion-tricks { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 /* A custom effect with several bonuses: a heading line, then one line per bonus. */
 #effects .custom-effect { display: block; border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
@@ -790,17 +792,17 @@ table.skill-why th.num { text-align: right; }
 .talent-notes ul { margin: 4px 0; padding-left: 18px; }
 .talent-list .talent-option .talent-buttons { flex: none; display: flex; gap: 6px; align-items: center; }
 .mystery-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.abilities-card .abilities button.skill-details { width: auto; padding: 2px 8px; font-size: 0.8rem; min-height: 30px; }
+.abilities-card .abilities button.skill-details { width: auto; padding: 2px 8px; font-size: 0.88rem; min-height: 30px; }
 /* Class Details: the level table (your levels shaded). */
 .table-scroll { overflow-x: auto; }
 table.class-table td, table.class-table th { font-size: 0.85rem; vertical-align: top; }
 table.class-table tr.mine td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.class-line summary button.skill-details, .class-block summary button.skill-details { font-weight: 400; font-size: 0.8rem; min-height: 28px; padding: 1px 8px; margin-left: 6px; }
+.class-line summary button.skill-details, .class-block summary button.skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 1px 8px; margin-left: 6px; }
 /* Craft / Perform / Profession: an Add button in the row; the choices open in a popup. */
 .add-specialty-button { display: inline-block; margin-left: 6px; font-size: 0.85rem; min-height: 30px; padding: 2px 10px; font-weight: 400; }
 .specialty-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-height: 50vh; overflow-y: auto; margin-bottom: 10px; }
 .specialty-picker .add-specialty { display: flex; gap: 8px; }
-#feats-card h2 .skill-details, #traits-card h2 .skill-details, #skills-card h2 .skill-details { font-weight: 400; font-size: 0.8rem; min-height: 28px; padding: 1px 8px; margin-left: 6px; }
+#feats-card h2 .skill-details, #traits-card h2 .skill-details, #skills-card h2 .skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 1px 8px; margin-left: 6px; }
 .granted-feats { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; margin: 8px 0; }
 .granted-feats:empty { display: none; }
 .granted-feats button.link { font-size: inherit; padding: 0 2px; }
@@ -816,16 +818,16 @@ table.skill-why tr.changed td, table.skill-why tr.mine td { background: color-mi
 /* Feats tab: the chosen feats, one line each, above the search. */
 .feat-chosen { list-style: none; padding: 0; margin: 0 0 10px; }
 .feat-chosen li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 5px 0; border-bottom: 1px solid var(--border); }
-.feat-chosen li .skill-details { margin-left: auto; font-size: 0.8rem; min-height: 28px; padding: 1px 8px; }
+.feat-chosen li .skill-details { margin-left: auto; font-size: 0.88rem; min-height: 32px; padding: 1px 8px; }
 /* Weapons tab: a Details button beside a weapon card's controls. */
 .control-with-details { display: inline-flex; align-items: center; gap: 4px; }
-.weapon-head .skill-details, .weapon-card dd .skill-details, .weapon-controls .skill-details { font-size: 0.8rem; min-height: 28px; padding: 1px 8px; font-weight: 400; }
+.weapon-head .skill-details, .weapon-card dd .skill-details, .weapon-controls .skill-details { font-size: 0.88rem; min-height: 32px; padding: 1px 8px; font-weight: 400; }
 .weapon-title { display: inline-flex; align-items: center; gap: 8px; }
 /* Spells tab: the casting summary line, and Details beside chosen spells and level counts. */
 .cast-line { margin: 4px 0 8px; }
-.cast-line .skill-details, .my-spell-level h3 .skill-details, .spell-row .skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 1px 8px; margin-left: 6px; }
+.cast-line .skill-details, .my-spell-level h3 .skill-details, .spell-row .skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 1px 8px; margin-left: 6px; }
 /* Magic Items tab: Details beside owned items and the count. */
-#my-items-rows .skill-details, #my-items-card h2 .skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 1px 8px; margin-left: 6px; }
+#my-items-rows .skill-details, #my-items-card h2 .skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 1px 8px; margin-left: 6px; }
 table.skill-why tr.over td { background: color-mix(in srgb, var(--danger, #b42318) 10%, transparent); }
 /* Weapons tab: each weapon on one line (name, Attack, Damage, Critical with Roll buttons, Details); its size shrinks to fit
    (fitWeaponLines), so the buttons are sized in em. Details opens the rest below. */
@@ -857,9 +859,9 @@ table.skill-why tr.over td { background: color-mix(in srgb, var(--danger, #b4231
 .my-spell-rows li.line-card, .my-spell-rows li.line-card:last-child { display: block; border: 1px solid var(--border); padding: 7px 10px; }
 .fit-line .skill-details.wl-more { margin-left: auto !important; }
 /* Craft card: Details beside its choices. */
-#craft-body .skill-details, #buy-body .skill-details { font-weight: 400; font-size: 0.8rem; min-height: 28px; padding: 1px 8px; margin: 4px 0 4px 4px; }
+#craft-body .skill-details, #buy-body .skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 1px 8px; margin: 4px 0 4px 4px; }
 /* Guide: a Details button on each section heading; the section in a popup. */
-.guide summary .skill-details { font-weight: 400; font-size: 0.8rem; min-height: 26px; padding: 1px 8px; margin-left: 8px; }
+.guide summary .skill-details { font-weight: 400; font-size: 0.88rem; min-height: 32px; padding: 1px 8px; margin-left: 8px; }
 .guide-pop ul { padding-left: 20px; }
 .guide-pop li { margin-bottom: 6px; }
 /* A skill's SRD text in its Details popup. */
@@ -890,10 +892,10 @@ table.srd-table caption { text-align: left; font-weight: 600; padding: 4px 0; }
 .how-legend .how { margin: 0 2px 0 0; }
 
 /* ---------------- Build tab: the whole character on one page (tab-build.js) ---------------- */
-.build { font-size: 0.82rem; line-height: 1.35; }
+.build { font-size: 0.88rem; line-height: 1.35; }
 .build h3 { font-size: 0.9rem; margin: 0 0 6px; color: var(--accent); }
 .build p { margin: 4px 0; }
-.build .small { font-size: 0.78rem; }
+.build .small { font-size: 0.85rem; }
 .b-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 8px; }
 .b-name { font-size: 1.1rem; }
 .b-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
@@ -906,9 +908,9 @@ table.srd-table caption { text-align: left; font-weight: 600; padding: 4px 0; }
 .b-ac b, .b-hp b { font-size: 1.6rem; line-height: 1.1; min-width: 2.2ch; }
 .b-ac > span:first-child, .b-hp > span:first-child { font-size: 1.05rem; font-weight: 700; min-width: 32px; }
 .b-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
-.b-skills > div { display: flex; align-items: center; gap: 4px; min-height: 26px; }
+.b-skills > div { display: flex; align-items: center; gap: 4px; min-height: 32px; }
 /* Numbers card rows on one grid: label, value, d20, ?, note; abilities split the value into score and modifier. */
-.b-stat, .b-ab { display: grid; grid-template-columns: 42px 28px 34px 30px 30px auto; align-items: center; justify-items: start; column-gap: 4px; min-height: 28px; }
+.b-stat, .b-ab { display: grid; grid-template-columns: 42px 28px 34px 30px 30px auto; align-items: center; justify-items: start; column-gap: 4px; min-height: 32px; }
 .b-stat > b { grid-column: span 2; white-space: nowrap; }
 .b-stat > b, .b-ab > b { font-size: 0.95rem; }
 .b-stat > .muted, .b-ab > .muted { white-space: nowrap; }
@@ -917,7 +919,7 @@ table.srd-table caption { text-align: left; font-weight: 600; padding: 4px 0; }
 .b-hp { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; white-space: nowrap; }
 .b-hp button { padding: 2px 6px; min-height: 0; height: 26px; }
 .b-hp input { width: 3.2em; min-height: 0; height: 26px; padding: 2px 4px; font-size: 0.85rem; }
-.build button:not(.link):not(.b-term) { padding: 2px 8px; font-size: 0.8rem; min-height: 26px; }
+.build button:not(.link):not(.b-term) { padding: 2px 8px; font-size: 0.88rem; min-height: 32px; }
 .b-abilities { display: flex; flex-direction: column; gap: 2px; }
 /* Nothing beside the ability scores (no DR, resistance or SR): they take the whole card, Str/Dex/Con then Int/Wis/Cha. */
 .b-split.b-solo, .b-big .b-split.b-solo { grid-template-columns: 1fr; }
@@ -926,7 +928,7 @@ table.srd-table caption { text-align: left; font-weight: 600; padding: 4px 0; }
 .b-skills { display: grid; grid-template-columns: 1fr; gap: 0; font-size: 1.02rem; }
 @media (max-width: 520px) { .b-top { grid-template-columns: 1fr; } }
 /* The small d20 (Roll) and + (Details) buttons. */
-.build .roll-button { padding: 0 3px !important; min-height: 22px !important; border-radius: 6px; line-height: 0; background: transparent; }
+.build .roll-button { padding: 0 3px !important; min-height: 32px !important; border-radius: 6px; line-height: 0; background: transparent; }
 .build .roll-button .d20 { width: 18px; height: 18px; color: var(--accent); }
 .b-table { width: 100%; border-collapse: collapse; }
 .b-table th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border); padding: 2px 4px; }
@@ -948,11 +950,11 @@ table.srd-table caption { text-align: left; font-weight: 600; padding: 4px 0; }
 .b-chips .link { padding: 0 4px; }
 .b-notes { margin: 4px 0; padding-left: 16px; }
 .b-uses { list-style: none; padding: 0; margin: 0 0 6px; display: grid; grid-template-columns: 1fr; }
-.b-uses li { display: flex; gap: 6px; align-items: center; min-height: 28px; border-bottom: 1px solid var(--border); }
+.b-uses li { display: flex; gap: 6px; align-items: center; min-height: 32px; border-bottom: 1px solid var(--border); }
 .b-uses li:last-child { border-bottom: 0; }
 .b-uses li .link { flex: 1; text-align: left; }
 .b-terms { display: flex; flex-wrap: wrap; gap: 3px; margin: 3px 0; }
-.b-term { border: 1px solid var(--border); border-radius: 10px; padding: 1px 7px; font-size: 0.78rem; background: var(--card); color: var(--text); min-height: 0; }
+.b-term { border: 1px solid var(--border); border-radius: 10px; padding: 1px 7px; font-size: 0.85rem; background: var(--card); color: var(--text); min-height: 0; }
 .b-class { margin-bottom: 6px; }
 .b-spell-level { margin: 3px 0; }
 .b-cast { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; }
@@ -972,7 +974,7 @@ button.roll-button:active .d20 { color: #fff; }
 button.skill-details.q-details { min-width: 28px; padding-left: 6px; padding-right: 6px; font-weight: 700; color: var(--details); border-color: var(--details);
   border-radius: 50%; text-align: center; }
 button.skill-details.q-details.on, button.skill-details.q-details[aria-expanded="true"] { background: var(--details); color: #fff; }
-.build button.skill-details.q-details { min-width: 22px; min-height: 22px !important; padding: 0 4px !important; font-size: 0.8rem; }
+.build button.skill-details.q-details { min-width: 32px; min-height: 32px !important; padding: 0 4px !important; font-size: 0.88rem; }
 
 /* Build tab: every skill in a scrolling box. */
 .b-scroll { max-height: 520px; overflow-y: auto; padding-right: 4px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
@@ -1002,9 +1004,10 @@ button.skill-details.q-details.on, button.skill-details.q-details[aria-expanded=
 /* The Character tab may use more of a wide screen than the other tabs, so its cards' rows fit on one line. */
 #tab-build.tab-panel { max-width: 1160px; }
 /* Build tab feats and traits: one a line, with a ?. */
-.b-sub { margin: 6px 0 2px; font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+/* Section headings in a Character tab card: plain words (not capitals), bold. */
+.b-sub { margin: 8px 0 3px; font-size: 0.95rem; font-weight: 700; color: var(--text); }
 .b-feats { display: flex; flex-direction: column; }
-.b-feat { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 28px; font-size: 0.95rem; border-bottom: 1px solid var(--border); }
+.b-feat { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 32px; font-size: 0.95rem; border-bottom: 1px solid var(--border); }
 .b-feat:last-child { border-bottom: 0; }
 /* Build tab spells: one a line, in columns when there's room. */
 .b-spell-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); column-gap: 18px; }
@@ -1142,9 +1145,9 @@ button.skill-details.q-details.on, button.skill-details.q-details[aria-expanded=
 .b-big .b-skills > div { min-height: 40px; }
 /* Character tab spells: each spell's numbers and rolls under its name. */
 .b-spell-list .b-feat { flex-wrap: wrap; }
-.b-spell-nums { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 0 0 4px 24px; font-size: 0.82rem; }
+.b-spell-nums { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 0 0 4px 24px; font-size: 0.88rem; }
 .b-spell-num { display: inline-flex; align-items: center; gap: 4px; }
-.b-spell-num .roll-button:not(.roll-icon) { padding: 1px 6px !important; font-size: 0.75rem; min-height: 0 !important; }
+.b-spell-num .roll-button:not(.roll-icon) { padding: 1px 6px !important; font-size: 0.85rem; min-height: 0 !important; }
 .b-spell-num .roll-button .d20 { width: 16px; height: 16px; }
 .b-spell-list { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
 /* Spells with numbers and rolls: one to a row, so each of their lines fits on one line. */
@@ -1157,7 +1160,7 @@ button.skill-details.q-details.on, button.skill-details.q-details[aria-expanded=
 .b-use { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
 /* Actions: an ability's uses left and its Use button. */
 .b-use-left { display: inline-flex; align-items: center; gap: 6px; margin-left: 8px; white-space: nowrap; color: var(--text); }
-.b-use-left button:not(.link) { padding: 1px 10px; min-height: 26px; }
+.b-use-left button:not(.link) { padding: 1px 10px; min-height: 32px; }
 .b-feat.b-action .b-use-left { margin-left: auto; }
 .b-big .b-use-left button:not(.link) { min-height: 40px; padding: 0 16px; font-size: 1rem; }
 /* Burn (kineticist): − count / max, + Accept burn, Rest, ?; what it costs and gives on the line under. */
@@ -1182,7 +1185,7 @@ button.skill-details.q-details.on, button.skill-details.q-details[aria-expanded=
 .drop-hint[hidden] { display: none; }
 .drop-hint span { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 12px 18px; font-size: 1.1rem; }
 .b-big .b-burn-count button { min-height: 40px; padding: 0 16px; font-size: 1rem; }
-.b-use button:not(.q-details) { padding: 1px 10px; min-height: 26px; }
+.b-use button:not(.q-details) { padding: 1px 10px; min-height: 32px; }
 .b-item-list { list-style: none; padding: 0; margin: 0; }
 .b-item-list > li { border-bottom: 1px solid var(--border); padding: 2px 0; }
 .b-item-list .check-row { min-height: 0; margin: 0; gap: 6px; }
@@ -1409,7 +1412,7 @@ dialog .pick-back { margin-bottom: 8px; }
    than fit wrap to a second row, still in order. */
 .spell-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 16px; align-items: start; }
 .spell-cols .my-spell-level { border-bottom: 0; padding: 4px 0; }
-.spell-cols .my-spell-level h3 .count { display: block; font-weight: 400; font-size: 0.82rem; color: var(--muted); }
+.spell-cols .my-spell-level h3 .count { display: block; font-weight: 400; font-size: 0.88rem; color: var(--muted); }
 .spell-cols .my-spell-level h3 .count.over { color: var(--bad); font-weight: 600; }
 .spell-cols .my-spell-rows li, .spell-flow li { display: block; border-bottom: 0; padding: 3px 0; }
 .spell-cols .my-spell-rows .item-link, .spell-flow .item-link { text-align: left; min-height: 32px; }
@@ -1455,7 +1458,7 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 .b-ticks-line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .b-ticks-line input[type="checkbox"], .b-daily .b-ticks input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
 .b-big .b-ticks-line input[type="checkbox"] { width: 26px; height: 26px; }
-.b-sub .b-ticks-line { margin-left: 8px; font-size: 0.9rem; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.b-sub .b-ticks-line { margin-left: 8px; font-size: 0.9rem; font-weight: 400; }
 /* Actions in its larger window: one spell, potion, scroll or wand a line: its name, its main numbers with their roll,
    then its buttons (the rest of its numbers are under its ?). */
 .b-big .b-spell-list { grid-template-columns: 1fr; }

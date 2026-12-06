@@ -5534,7 +5534,7 @@ function popFlaw(id, slot = -1) {
   const featSlot = mine ? view.slots.find(s => s.id === `flaw-${at + 1}`) : null;
   const feat = featSlot && data.featsById.get(state.feats[featSlot.id]);
   const free = slot >= 0 ? slot : [0, 1].find(j => !state.flaws[j]?.id);
-  openDetail(f.name, `<p class="hint">Flaw · Unearthed Arcana (d20 SRD)</p><p><i>${esc(f.flavor)}</i></p>
+  openDetail(f.name, `<p class="hint">Flaw · Unearthed Arcana (d20 SRD)</p><p class="flavor">${esc(f.flavor)}</p>
     <p><b>Effect:</b> ${esc(f.effect)}</p>${f.special ? `<p><b>Special:</b> ${esc(f.special)}</p>` : ''}
     <h3>In the app</h3>${applied.length ? `<ul class="plain-list">${applied.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
       <p class="hint">Counted in your numbers and rolls (each Details popup lists it).</p>` : '<p>Not counted automatically: roll the miss chance twice in play.</p>'}
@@ -5574,7 +5574,7 @@ function renderFlaws() {
     const known = flawById.get(f.id);
     const choice = known?.choice ? `<label>Ability <select data-flaw="${i}" data-flaw-field="choice">${ABILITIES.map(a =>
       `<option value="${a}"${f.choice === a ? ' selected' : ''}>${ABILITY_NAMES[a]}</option>`).join('')}</select></label>` : '';
-    const details = known ? `<div class="flaw-details"><p><i>${esc(known.flavor)}</i></p><p><b>Effect:</b> ${esc(known.effect)}</p>
+    const details = known ? `<div class="flaw-details"><p class="flavor">${esc(known.flavor)}</p><p><b>Effect:</b> ${esc(known.effect)}</p>
         ${known.special ? `<p><b>Special:</b> ${esc(known.special)}</p>` : ''}
         <p class="hint">${known.id === 'murky-eyed' ? 'Not counted automatically: roll the miss chance twice in play.' : 'Applied to your numbers and rolls.'}</p></div>`
       : f.id === 'other' ? `<label>Name <input type="text" data-flaw="${i}" data-flaw-field="name" maxlength="60" value="${esc(f.name)}" placeholder="Flaw name"></label>
