@@ -746,6 +746,8 @@ function switchCharacter(id, character = undefined) {
   save(false);
   pickerSlotId = null;
   render();
+  // A finished character opens in play mode; one still being built on the tab that was open.
+  setPlay(finished());
 }
 
 // changed: the date to show (an imported file's export date); now by default.
@@ -1836,9 +1838,54 @@ function groupedOptions(items, groups) {
   }).join('');
 }
 
+// Play mode: only the Character tab shows (with All tabs and the colours button beside it). A finished character (a
+// class, and nothing left to do on any tab but Spells) opens this way; one still being built opens on the tabs. Not
+// saved: it's decided each time a character opens. (Spells to choose don't count: they're known only once the spell
+// list loads, and are often picked in play; All tabs is tinted while they're left.)
+let play = false;
+const finished = () => state.classLevels.length > 0 && Object.keys(tabTodo).every(t => t === 'spells');
+function setPlay(on) {
+  play = on;
+  document.body.classList.toggle('play', on);
+  const b = $('play-toggle');
+  b.textContent = on ? '☰ All tabs' : '▶ Play';
+  b.setAttribute('aria-pressed', String(on));
+  markPlayTodo();
+  if (on) showTab('build');
+}
+// In play mode, All tabs is tinted when a tab has something to do (a level reached, say), with what in its tooltip.
+function markPlayTodo() {
+  const left = Object.values(tabTodo);
+  const b = $('play-toggle');
+  b.classList.toggle('todo', play && left.length > 0);
+  b.title = !play ? 'Play: show only the Character tab' : left.length ? `Still to do: ${left.join('; ')}` : 'Show every tab, to change the build';
+}
+
+// Colours: Auto (the device's light or dark), Light or Dark, kept on this device (index.html sets it before drawing).
+const THEME_KEY = 'pf1e-builder-theme';
+const THEMES = { auto: '◐ Auto', light: '☀ Light', dark: '☾ Dark' };
+function showTheme() {
+  let t = 'auto';
+  try { t = localStorage.getItem(THEME_KEY) || 'auto'; } catch { /* blocked */ }
+  if (!THEMES[t]) t = 'auto';
+  if (t === 'auto') delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t;
+  const b = $('theme-toggle');
+  b.textContent = THEMES[t];
+  b.title = `Colours: ${t === 'auto' ? 'Auto follows the device' : t}. Tap for ${{ auto: 'Light', light: 'Dark', dark: 'Auto' }[t]}.`;
+  return t;
+}
+function nextTheme() {
+  const t = { auto: 'light', light: 'dark', dark: 'auto' }[showTheme()];
+  try { if (t === 'auto') localStorage.removeItem(THEME_KEY); else localStorage.setItem(THEME_KEY, t); } catch { /* blocked */ }
+  showTheme();
+}
+
 // Tabs. The open tab is in the address (#feats), so reloading or the back button keeps it.
 function showTab(name) {
   if (!TABS.includes(name)) name = 'character';
+  // (Going to a build tab from a popup, Go to Feats..., brings back all the tabs.)
+  if (play && name !== 'build' && name !== 'guide') setPlay(false);
   tab = name;
   for (const t of TABS) $(`tab-${t}`).hidden = t !== name;
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
@@ -1889,6 +1936,9 @@ function buildControls() {
   state.race = $('race').value;
 
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  $('play-toggle').addEventListener('click', () => setPlay(!play));
+  $('theme-toggle').addEventListener('click', nextTheme);
+  showTheme();
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
 
   // A new race drops the old one's alternate traits (favored class options that don't exist fall back to +1 HP).
@@ -4683,6 +4733,7 @@ function renderTabTodo() {
   });
   tabTodo = todo;
   showTabTodo();
+  markPlayTodo();
   for (const b of document.querySelectorAll('.tabs [data-tab]')) {
     const why = todo[b.dataset.tab];
     b.classList.toggle('todo', !!why);
@@ -6281,7 +6332,9 @@ async function start() {
   $('app').hidden = false;
   $('char-buttons').hidden = false;
   render();
-  showTab(location.hash.slice(1));
+  // A finished character opens in play mode (unless the Guide was open); else the tab in the address.
+  if (finished() && location.hash !== '#guide') setPlay(true);
+  else showTab(location.hash.slice(1));
 }
 
 start();

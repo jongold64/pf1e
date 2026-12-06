@@ -13,6 +13,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="PF1e Builder">
   <link rel="stylesheet" href="css/style.css">
+  <!-- Light or dark colours as chosen on this device (the button above the tabs), set before the page draws so it
+       doesn't flash; none chosen (Auto) follows the device. -->
+  <script>try { const t = localStorage.getItem('pf1e-builder-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 </head>
 <body>
   <header>
@@ -56,6 +59,10 @@
       <button type="button" role="tab" data-tab="craft">Craft</button>
       <button type="button" role="tab" data-tab="equipment">Equipment</button>
       <button type="button" role="tab" data-tab="build">Character</button>
+      <!-- Play mode: only the Character tab (a finished character opens this way); All tabs brings the rest back. -->
+      <button type="button" class="tab-tool" id="play-toggle" aria-pressed="false">▶ Play</button>
+      <!-- Colours: Auto (follows the device), Light or Dark, kept on this device. -->
+      <button type="button" class="tab-tool" id="theme-toggle">◐ Auto</button>
     </nav>
     <!-- What the open tab still needs (its tab is tinted light red), set by renderTabTodo. -->
     <p id="tab-todo-note" class="tab-todo-note" hidden></p>
@@ -420,6 +427,20 @@
           close): class sections, feats and traits in their lists, rules text, Browse all lists. <b>Details</b> buttons open a window
           with the full text and what adds to a number. Names of race traits and class features (in colour) open their text when
           tapped. Any window (Details, Search, a list to choose from, a roll) closes when you tap outside it.</p>
+
+        <details>
+          <summary>Play mode and light or dark colours</summary>
+          <ul>
+            <li><b>Play mode</b> shows only the <b>Character</b> tab, for the table. A finished character (one with a class and
+              nothing left to choose on any tab, spells aside) opens this way; one still being built opens on the tabs. Tap
+              <b>▶ Play</b> at the end of the tabs to switch it on, and <b>☰ All tabs</b> to bring every tab back. All tabs turns red
+              when something is left to do (a level to add, a spell to choose: its tooltip says what), and going to another tab
+              from a window (Go to Feats...) brings the tabs back by itself.</li>
+            <li><b>Colours</b>: the button beside Play switches between <b>◐ Auto</b> (light or dark, following the iPad or computer,
+              which may change with the time of day), <b>☀ Light</b> and <b>☾ Dark</b>. Each device remembers its own choice, for
+              every character.</li>
+          </ul>
+        </details>
 
         <details>
           <summary>Install it as an app (works without internet)</summary>
