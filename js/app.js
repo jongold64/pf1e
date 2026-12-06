@@ -85,7 +85,7 @@ import { initTraits, renderTraits } from './tab-traits.js';
 import { openRoster, saveRoster, loadCharacter, saveCharacter, removeCharacter, setArchived, nextCharacter, newId, exportData, importData, exportedDate, shortDate, exportFileName } from './storage.js';
 import { folderSaveSupported, savedFolder, chooseFolder, saveToFolder } from './folder-save.js';
 import { buildSheet } from './sheet.js';
-import { initRolls, rollButton, setRollOptions } from './roll-ui.js';
+import { initRolls, rollButton, setRollOptions, setRollWho, rollHistory, clearRolls, rollLinesHtml, rollWhen } from './roll-ui.js';
 import { spellContext } from './spell-math.js';
 import { HERO_POINT_USES, heroPointMax, heroPointsAfter, clampHeroPoints, spendHeroPoint } from './hero-points.js';
 import { randomDie, rollDamage } from './dice.js';
@@ -1265,6 +1265,7 @@ function initBuild() {
     if (e.target.closest('[data-b-end-fight]')) { roundEnded = []; update({ round: 0 }); return; }
     if (e.target.closest('[data-b-timers]')) { popTimers(); return; }
     if (e.target.closest('[data-b-turn-help]')) { popTurnHelp(); return; }
+    if (e.target.closest('[data-b-rolls]')) { popRolls(); return; }
     // A condition switched on or off with one tap; More… lists them all.
     const cond = e.target.closest('[data-b-cond]');
     if (cond) { update({ buffs: toggleCondition(state.buffs, cond.dataset.bCond) }); return; }
@@ -1825,6 +1826,19 @@ async function restNow(bedRest) {
     </ul>
     <p class="hint">Ability damage isn't tracked here: it heals 1 point a night (2 after bed rest), so raise a damaged score
       yourself. Undo takes the whole rest back.</p>`);
+}
+
+// The roll history (roll-ui.js): the last 20 rolls on this device, newest first, each with who rolled it and when, its
+// lines as the roll panel showed them, and Roll again.
+function popRolls() {
+  const rolls = rollHistory();
+  openDetail('Roll history', rolls.length ? `<p class="hint">The last ${rolls.length === 1 ? 'roll' : `${rolls.length} rolls`} on this device, newest first.</p>
+    ${rolls.map(r => `<div class="roll-hist"><div class="roll-hist-head"><b>${esc(r.title)}</b>
+      <span class="muted">${r.who ? `${esc(r.who)} · ` : ''}${esc(rollWhen(r.at))}</span>${r.spec ? rollButton(r.spec, 'Roll again') : ''}</div>
+      ${rollLinesHtml(r)}</div>`).join('')}
+    <div class="line-controls"><button type="button" data-rolls-clear>Clear the history</button></div>`
+    : '<p class="muted">No rolls yet. Tap any die to roll; the last 20 rolls are kept here.</p>');
+  $('detail-body').querySelector('[data-rolls-clear]')?.addEventListener('click', () => { clearRolls(); popRolls(); });
 }
 
 // The turn cheat sheet: this character's moves, full attack, attacks of opportunity and action feats, then what each
@@ -6459,6 +6473,7 @@ async function start() {
   buildControls();
   initCharacterBar();
   initRolls();
+  setRollWho(() => characterLabel(state));
   closePopupsOnOutsideClick();
   // A Character tab card opened larger (or On now): a tap on empty space in the window, not on text, a button or a box,
   // closes it.

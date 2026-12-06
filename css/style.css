@@ -1550,3 +1550,8 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 /* Turn help popup: the action's name in a narrow column, what it does beside it. */
 .turn-help th { text-align: left; vertical-align: top; width: 34%; font-weight: 600; padding-right: .6rem; }
 .turn-help td { text-align: left; }
+/* Roll history popup: each roll's name, who and when, Roll again, then its lines. */
+.roll-hist { border-top: 1px solid var(--border); padding: 8px 0; }
+.roll-hist-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.roll-hist-head .roll-button { margin-left: auto; }
+.roll-hist .roll-lines { margin: 4px 0 0; }

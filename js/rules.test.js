@@ -2674,6 +2674,16 @@ It does a thing. More.` });
     check('4 potions: one row', JSON.stringify(boxGroups(4)), '[4]');
   }
   {
+    const { tidyRolls, rollWhen, ROLLS_KEPT } = await import('./roll-ui.js');
+    const at = new Date(2026, 11, 6, 14, 5).getTime();
+    check('roll history: today shows the time', rollWhen(at, new Date(2026, 11, 6, 20, 0).getTime()), '2:05 pm');
+    check('roll history: yesterday', rollWhen(at, new Date(2026, 11, 7, 9, 0).getTime()), 'Yesterday 2:05 pm');
+    check('roll history: older shows the date', rollWhen(at, new Date(2026, 11, 20).getTime()), 'Dec 6, 2:05 pm');
+    const tr = tidyRolls([{ title: 'Attack', lines: ['d20 12 + 5 = 17'], at, who: 'Omicron' }, { title: 'bad' }, null,
+      ...Array.from({ length: 30 }, (_, i) => ({ title: `r${i}`, lines: [], at }))]);
+    check('roll history: broken entries dropped, ' + ROLLS_KEPT + ' kept', `${tr[0].who} ${tr[1].title} ${tr.length}`, `Omicron r0 ${ROLLS_KEPT}`);
+  }
+  {
     const { tidyPlaces, placeToOpen } = await import('./place.js');
     const tabs = ['character', 'feats', 'build'];
     const pl = tidyPlaces({ a: { tab: 'feats', play: false, scroll: 812.6 }, b: { tab: 'nope' }, gone: { tab: 'build' }, c: { tab: 'build', play: true, scroll: -5 } }, ['a', 'b', 'c'], tabs);
