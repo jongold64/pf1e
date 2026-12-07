@@ -2689,6 +2689,15 @@ It does a thing. More.` });
     check('versions: day on the device calendar', V.dayOf(new Date(2026, 0, 2, 23, 30)), '2026-01-02');
   }
   {
+    const { holdText, tipPlace } = await import('./hold-help.js');
+    check('hold help: the tooltip first', holdText({ title: 'Text size 100%', ariaLabel: 'Bigger text', text: 'A+' }), 'Text size 100%');
+    check('hold help: the spoken label when it says more', `${holdText({ ariaLabel: 'Details: Str', text: '?' })} | ${holdText({ title: 'Details', ariaLabel: 'Details: Str', text: '?' })}`, 'Details: Str | Details: Str');
+    check('hold help: nothing when the label only repeats the words', `[${holdText({ ariaLabel: 'Party', text: ' party ' })}] [${holdText({})}]`, '[] []');
+    const view = { width: 820, height: 1180 }, tip = { width: 200, height: 60 };
+    check('hold help: above the button when there is room', JSON.stringify(tipPlace({ left: 300, top: 500, width: 100, height: 40, bottom: 540 }, tip, view)), JSON.stringify({ left: 250, top: 432, below: false }));
+    check('hold help: below near the top, kept on screen', JSON.stringify(tipPlace({ left: 780, top: 20, width: 40, height: 40, bottom: 60 }, tip, view)), JSON.stringify({ left: 612, top: 68, below: true }));
+  }
+  {
     const { swipeDir, tabBeside } = await import('./swipe.js');
     check('swipe: left is the next tab, right the one before', `${swipeDir({ dx: -120, dy: 10, ms: 200 })} ${swipeDir({ dx: 120, dy: -20, ms: 300 })}`, '1 -1');
     check('swipe: too short, too slow or too steep is no swipe', [swipeDir({ dx: -40, dy: 0, ms: 100 }), swipeDir({ dx: -150, dy: 0, ms: 1500 }), swipeDir({ dx: -100, dy: 80, ms: 200 })].join(), '0,0,0');

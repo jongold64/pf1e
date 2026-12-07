@@ -97,6 +97,7 @@ import { numberChanges } from './preview.js';
 import { partyHp, partySaves, partyOrder } from './party.js';
 import { watchForUpdates } from './update-check.js';
 import { swipeDir, tabBeside } from './swipe.js';
+import { HOLD_MS, HOLD_SLOP, holdText, tipPlace } from './hold-help.js';
 import { VERSIONS_KEEP, versionsKey, tidyVersions, addVersion, dayOf, versionDay } from './versions.js';
 import { HP_LOG_MAX, hpDiff, logHp, takeBackHp, hpLogWords } from './hp-log.js';
 import { weaponSummaries } from './tab-weapons.js';
@@ -2354,6 +2355,51 @@ function watchSwipes() {
   }, { passive: true });
 }
 
+// Press-and-hold help (hold-help.js): on a touch screen, holding a finger on something with a tooltip (or a button
+// whose spoken label says more than its picture) shows that explanation in a bubble beside it, and lifting the finger
+// then doesn't press the button. The bubble goes at the next touch, when the page scrolls, or after a few seconds.
+// A mouse keeps its own tooltips.
+function watchHolds() {
+  let timer = 0, start = null, tip = null, swallowUntil = 0, hideTimer = 0;
+  const hide = () => { tip?.remove(); tip = null; clearTimeout(hideTimer); };
+  const cancel = () => { clearTimeout(timer); timer = 0; start = null; };
+  const showTip = (el, text) => {
+    hide();
+    tip = document.createElement('div');
+    tip.className = 'hold-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.textContent = text;
+    // A popup sits above the page, so a bubble for something in it goes inside it.
+    (el.closest('dialog[open]') || document.body).append(tip);
+    const p = tipPlace(el.getBoundingClientRect(), { width: tip.offsetWidth, height: tip.offsetHeight }, { width: innerWidth, height: innerHeight });
+    tip.style.left = `${p.left}px`;
+    tip.style.top = `${p.top}px`;
+    hideTimer = setTimeout(hide, 6000);
+  };
+  document.addEventListener('pointerdown', e => {
+    hide();
+    cancel();
+    if (e.pointerType === 'mouse' || !e.isPrimary) return;
+    const el = e.target.closest?.('[title], button[aria-label], a[aria-label], [role="tab"][aria-label]');
+    if (!el || el.matches('input, textarea, select') || el.closest('[contenteditable]')) return;
+    const text = holdText({ title: el.getAttribute('title'), ariaLabel: el.getAttribute('aria-label'), text: el.textContent });
+    if (!text) return;
+    start = { x: e.clientX, y: e.clientY };
+    timer = setTimeout(() => { timer = 0; showTip(el, text); }, HOLD_MS);
+  });
+  document.addEventListener('pointermove', e => {
+    if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > HOLD_SLOP) cancel();
+  });
+  document.addEventListener('pointerup', () => { if (tip && start) swallowUntil = Date.now() + 700; cancel(); });
+  document.addEventListener('pointercancel', cancel);
+  // The tap that ends a hold isn't a press.
+  document.addEventListener('click', e => {
+    if (Date.now() < swallowUntil) { e.preventDefault(); e.stopPropagation(); swallowUntil = 0; }
+  }, true);
+  document.addEventListener('contextmenu', e => { if (tip || timer) e.preventDefault(); });
+  addEventListener('scroll', () => { cancel(); hide(); }, { passive: true, capture: true });
+}
+
 function buildControls() {
   $('race').innerHTML = groupedOptions(data.races, RACE_GROUPS);
   $('budget').innerHTML = BUDGETS.map(b => `<option value="${b.points}">${b.label}</option>`).join('');
@@ -2406,6 +2452,7 @@ function buildControls() {
   showTheme();
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
   watchSwipes();
+  watchHolds();
 
   // A new race drops the old one's alternate traits (favored class options that don't exist fall back to +1 HP).
   $('race').addEventListener('change', e => update({ race: e.target.value, alternates: [] }));
