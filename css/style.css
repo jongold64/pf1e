@@ -1,47 +1,47 @@
 :root {
-  /* Lemon and navy: a pale butter-yellow page, navy for buttons and the open tab, powder blue for what's left to do. */
-  --bg: #fbf7e3;
-  --card: #fffdf4;
+  /* Harbor: a pale blue-gray page, navy for buttons and the open tab, butter yellow for what's left to do. */
+  --bg: #edf2f8;
+  --card: #f9fbfe;
   --text: #1b2a41;
-  --muted: #66604a;
-  --accent: #23395d;
+  --muted: #5b6b80;
+  --accent: #1f3a5f;
   --on-accent: #ffffff;   /* text on an accent background */
-  --border: #ebe2bd;
+  --border: #d2dce8;
   --good: #1a7f37;
   --bad: #cf222e;
   --warn: #8a5d00;
-  --todo-bg: #dbe9f7;
+  --todo-bg: #fdf1c0;
 }
 
 /* Dark colors: when the device is set to dark (Auto, the default) or the player chose Dark with the colors button
    above the tabs (html data-theme="dark"); Light (data-theme="light") keeps the light ones. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #121a2a;
-    --card: #1b2438;
-    --text: #f2eedb;
-    --muted: #b1ab92;
-    --accent: #f2d36b;
-    --on-accent: #121a2a;
-    --border: #2f3a52;
+    --bg: #101827;
+    --card: #18233a;
+    --text: #e5ecf6;
+    --muted: #99a9c0;
+    --accent: #8fb8e8;
+    --on-accent: #101827;
+    --border: #2b3a56;
     --good: #57c27a;
     --bad: #ff7b72;
     --warn: #e8c65a;
-    --todo-bg: #24395a;
+    --todo-bg: #4a4220;
   }
 }
 :root[data-theme="dark"] {
-    --bg: #121a2a;
-    --card: #1b2438;
-    --text: #f2eedb;
-    --muted: #b1ab92;
-    --accent: #f2d36b;
-    --on-accent: #121a2a;
-    --border: #2f3a52;
+    --bg: #101827;
+    --card: #18233a;
+    --text: #e5ecf6;
+    --muted: #99a9c0;
+    --accent: #8fb8e8;
+    --on-accent: #101827;
+    --border: #2b3a56;
     --good: #57c27a;
     --bad: #ff7b72;
     --warn: #e8c65a;
-    --todo-bg: #24395a;
+    --todo-bg: #4a4220;
 }
 
 * { box-sizing: border-box; }
