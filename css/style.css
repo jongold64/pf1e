@@ -1586,3 +1586,10 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
 .party .party-hp-down { color: var(--bad); }
 /* The update-ready banner: the backup note's look, with the green of good news. */
 .update-note { border-left-color: var(--good); }
+
+/* Swipe between tabs: the new tab slides in a little from the side it came from. */
+@keyframes swipe-in-next { from { transform: translateX(40px); opacity: 0.3; } }
+@keyframes swipe-in-back { from { transform: translateX(-40px); opacity: 0.3; } }
+.swipe-in-next { animation: swipe-in-next 0.2s ease-out; }
+.swipe-in-back { animation: swipe-in-back 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .swipe-in-next, .swipe-in-back { animation: none; } }

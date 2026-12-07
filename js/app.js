@@ -96,6 +96,7 @@ import { TEXT_KEY, TEXT_SIZES, tidyTextSize, stepTextSize } from './text-size.js
 import { numberChanges } from './preview.js';
 import { partyHp, partySaves, partyOrder } from './party.js';
 import { watchForUpdates } from './update-check.js';
+import { swipeDir, tabBeside } from './swipe.js';
 import { VERSIONS_KEEP, versionsKey, tidyVersions, addVersion, dayOf, versionDay } from './versions.js';
 import { HP_LOG_MAX, hpDiff, logHp, takeBackHp, hpLogWords } from './hp-log.js';
 import { weaponSummaries } from './tab-weapons.js';
@@ -2317,6 +2318,42 @@ function showTab(name) {
   rememberPlace();
 }
 
+// Swipe between tabs (swipe.js): one finger, a quick sideways stroke. Not when it starts in a box you type in, a
+// popup, the tab bar, or something that scrolls sideways itself (a wide table), nor while text is being selected. Play
+// mode shows one tab, so it doesn't swipe. The new tab slides in a little from the side it came from.
+function scrollsSideways(el) {
+  for (; el && el !== document.body; el = el.parentElement) {
+    if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+  }
+  return false;
+}
+function watchSwipes() {
+  let start = null;
+  document.addEventListener('touchstart', e => {
+    const t = e.touches[0];
+    start = e.touches.length === 1 && !play && !e.target.closest?.('input, textarea, select, [contenteditable], dialog, .tabs, .no-swipe')
+      && !scrollsSideways(e.target) ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1) start = null; }, { passive: true });
+  document.addEventListener('touchcancel', () => { start = null; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!start || e.touches.length) return;
+    const t = e.changedTouches[0];
+    const dir = swipeDir({ dx: t.clientX - start.x, dy: t.clientY - start.y, ms: e.timeStamp - start.at });
+    start = null;
+    if (!dir || String(getSelection()) || document.querySelector('dialog[open]')) return;
+    const order = [...document.querySelectorAll('.tabs [data-tab]')].filter(b => !b.hidden && b.offsetParent).map(b => b.dataset.tab);
+    const to = tabBeside(order, tab, dir);
+    if (!to) return;
+    showTab(to);
+    const panel = $(`tab-${to}`);
+    panel.classList.remove('swipe-in-next', 'swipe-in-back');
+    void panel.offsetWidth;
+    panel.classList.add(dir > 0 ? 'swipe-in-next' : 'swipe-in-back');
+    panel.addEventListener('animationend', () => panel.classList.remove('swipe-in-next', 'swipe-in-back'), { once: true });
+  }, { passive: true });
+}
+
 function buildControls() {
   $('race').innerHTML = groupedOptions(data.races, RACE_GROUPS);
   $('budget').innerHTML = BUDGETS.map(b => `<option value="${b.points}">${b.label}</option>`).join('');
@@ -2368,6 +2405,7 @@ function buildControls() {
   showTextSize(textSizeNow());
   showTheme();
   window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+  watchSwipes();
 
   // A new race drops the old one's alternate traits (favored class options that don't exist fall back to +1 HP).
   $('race').addEventListener('change', e => update({ race: e.target.value, alternates: [] }));
