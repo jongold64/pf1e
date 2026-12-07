@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#edf2f8",
-  "theme_color": "#1f3a5f",
+  "background_color": "#fbf7e3",
+  "theme_color": "#23395d",
   "file_handlers": [
     { "action": "./", "accept": { "application/json": [".json"] }, "launch_type": "single-client" }
   ],
