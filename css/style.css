@@ -67,8 +67,24 @@ header .char-buttons { flex: 1 1 600px; min-width: 0; display: flex; flex-wrap: 
 header .char-buttons[hidden] { display: none; }
 header .char-buttons button { flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 0 4px; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.85rem, 1.3vw, 1rem); }
+/* The ☰ Character menu: a button like the others; tapped, a list drops down under it (over the page). */
+header .char-menu { position: relative; flex: 1 1 auto; display: flex; margin: 0; }
+header .char-menu > summary { flex: 1 1 auto; list-style: none; display: flex; align-items: center; justify-content: center;
+  min-height: 36px; box-sizing: border-box; padding: 0 12px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent);
+  color: var(--on-accent); font-weight: 600; cursor: pointer; white-space: nowrap; font-size: clamp(0.85rem, 1.3vw, 1rem);
+  -webkit-touch-callout: none; user-select: none; }
+header .char-menu > summary::-webkit-details-marker { display: none; }
+header .char-menu-list { position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; min-width: 220px;
+  display: flex; flex-direction: column; gap: 4px; padding: 8px; background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.25); }
+header .char-buttons .char-menu-list button { flex: none; min-height: 44px; padding: 0 14px; text-align: left; font-size: 1rem; }
+header .char-menu-row { display: flex; gap: 4px; }
+header .char-buttons .char-menu-row #char-export { flex: 1 1 auto; }
+/* Delete: last, set apart and red, so it isn't tapped by mistake. */
+header .char-buttons .char-menu-list .char-menu-delete { margin-top: 6px; background: var(--card); color: var(--bad);
+  border: 1px solid var(--bad); }
 /* Export's 📁 folder button (the folder's name is in its tooltip). */
-header .char-buttons .char-folder { flex: 0 0 auto; padding: 0 6px; }
+header .char-buttons .char-folder { flex: 0 0 auto; padding: 0 12px; }
 @media (max-width: 640px) {
   header .char-buttons { flex-basis: 100%; flex-wrap: wrap; }
   header .char-buttons button { font-size: 0.85rem; padding: 0 8px; }

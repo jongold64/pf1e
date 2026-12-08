@@ -19,7 +19,7 @@ domains, class choices, animal companion), Feats, Skills, Spells (per day + clas
 (browse by category with a details panel), Armor, Weapons (attack bonus and damage per carried weapon),
 and Equipment (inventory + gold + weight; armor and weapons are kept separate from it). Every tab except Character has its own search
 box that looks only through what that tab covers; the global search (`#search-dialog`, a popup opened by the
-Search button beside Print, from any tab) covers everything,
+Search button at the top, beside the ☰ Character menu that holds New, Duplicate, Archive, Export, Import, Send, Print and Delete; from any tab) covers everything,
 hosted on GitHub Pages and used on a laptop and a tablet. The user is new to coding: keep the app
 plain HTML/CSS/JavaScript with ES modules, no framework, no build step and no npm dependencies, and
 explain any new tool before asking them to install it.

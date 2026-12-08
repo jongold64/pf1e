@@ -916,6 +916,11 @@ function initCharacterBar() {
   });
   // Archive: the character moves to the Archived group at the bottom of the list and the next one opens. An archived
   // character, opened from that group, has Unarchive instead.
+  // The ☰ Character menu closes when one of its buttons is chosen, on a tap outside it, and with Escape.
+  const charMenu = $('char-menu');
+  charMenu.querySelector('.char-menu-list').addEventListener('click', e => { if (e.target.closest('button')) charMenu.open = false; });
+  document.addEventListener('pointerdown', e => { if (charMenu.open && !charMenu.contains(e.target)) charMenu.open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && charMenu.open) { charMenu.open = false; charMenu.querySelector('summary').focus(); } });
   $('char-archive').addEventListener('click', () => {
     save();
     if (roster.characters.find(c => c.id === currentId)?.archived) {
