@@ -340,10 +340,11 @@ function rememberPlace() {
 // lists (spells) can arrive after it's drawn, unless the page was scrolled since.
 function goToPlace(hashTab = '') {
   placeReady = false;
+  backTo = null;
   const p = placeToOpen(places[currentId], TABS.includes(hashTab) ? hashTab : '');
   if (!p) setPlay(finished() && hashTab !== 'guide');
   else if (p.play) setPlay(true);
-  else { setPlay(false); showTab(p.tab); }
+  else { setPlay(false); showTab(p.tab, 'plain'); }
   const y = p?.scroll || 0;
   scrollTo({ top: y });
   const first = scrollY;
@@ -2225,12 +2226,13 @@ let play = false;
 const finished = () => state.classLevels.length > 0 && Object.keys(tabTodo).every(t => t === 'spells');
 function setPlay(on) {
   play = on;
+  markBack();
   document.body.classList.toggle('play', on);
   const b = $('play-toggle');
   b.textContent = on ? '☰ All tabs' : '▶ Play';
   b.setAttribute('aria-pressed', String(on));
   markPlayTodo();
-  if (on) showTab('build');
+  if (on) showTab('build', 'plain');
   rememberPlace();
 }
 // What's next: shown while a choice is left; goes to its tab (bringing all the tabs back in play mode) and scrolls to
@@ -2300,11 +2302,17 @@ function nextTheme() {
 }
 
 // Tabs. The open tab is in the address (#feats), so reloading or the back button keeps it.
-function showTab(name) {
+// `how`: 'jump' (Go to Feats..., What's next, a search result, Guide: offers Back), 'tab' (the tab bar: drops Back) or
+// 'plain' (swiping, the address, play mode, reopening: leaves Back as it is).
+function showTab(name, how = 'jump') {
   if (!TABS.includes(name)) name = 'character';
+  const from = { tab, play, y: scrollY };
   // (Going to a build tab from a popup, Go to Feats..., brings back all the tabs.)
   if (play && name !== 'build' && name !== 'guide') setPlay(false);
   tab = name;
+  if (how === 'jump' && from.tab && from.tab !== name && TABS.includes(from.tab)) backTo = from;
+  else if (how === 'tab') backTo = null;
+  markBack();
   for (const t of TABS) $(`tab-${t}`).hidden = t !== name;
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   if (location.hash.slice(1) !== name) history.replaceState(null, '', `#${name}`);
@@ -2317,6 +2325,30 @@ function showTab(name) {
   if (name === 'build') drawBuild();
   requestAnimationFrame(() => fitLines());
   rememberPlace();
+}
+
+// Back after a jump: Go to Feats, What's next, a search result or the Guide button remember the tab (play mode too) and
+// scroll spot they left, and a Back button at the bottom right returns there. Choosing a tab in the tab bar, opening
+// another character or arriving back there by other means drops it.
+let backTo = null;
+function markBack() {
+  const b = $('back-btn');
+  if (!b) return;
+  if (backTo && backTo.tab === tab && backTo.play === play) backTo = null;
+  b.hidden = !backTo;
+  if (!backTo) return;
+  const name = backTo.play ? 'Character' : backTo.tab === 'guide' ? 'Guide'
+    : document.querySelector(`.tabs [data-tab="${backTo.tab}"]`)?.textContent.trim() || backTo.tab;
+  b.textContent = `← Back to ${name}`;
+  b.title = `Go back to the ${name} tab, where you were before`;
+}
+function goBack() {
+  const b = backTo;
+  if (!b) return;
+  backTo = null;
+  if (b.play) setPlay(true);
+  else { if (play) setPlay(false); showTab(b.tab, 'plain'); }
+  requestAnimationFrame(() => scrollTo({ top: b.y }));
 }
 
 // Swipe between tabs (swipe.js): one finger, a quick sideways stroke. Not when it starts in a box you type in, a
@@ -2346,7 +2378,7 @@ function watchSwipes() {
     const order = [...document.querySelectorAll('.tabs [data-tab]')].filter(b => !b.hidden && b.offsetParent).map(b => b.dataset.tab);
     const to = tabBeside(order, tab, dir);
     if (!to) return;
-    showTab(to);
+    showTab(to, 'plain');
     const panel = $(`tab-${to}`);
     panel.classList.remove('swipe-in-next', 'swipe-in-back');
     void panel.offsetWidth;
@@ -2435,7 +2467,8 @@ function buildControls() {
   if (!$('race').value) $('race').selectedIndex = 0;
   state.race = $('race').value;
 
-  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab, 'tab')));
+  $('back-btn').addEventListener('click', goBack);
   $('play-toggle').addEventListener('click', () => setPlay(!play));
   $('next-todo').addEventListener('click', goNextTodo);
   $('undo-btn').addEventListener('click', undo);
@@ -2450,7 +2483,7 @@ function buildControls() {
   $('text-bigger').addEventListener('click', () => stepText(1));
   showTextSize(textSizeNow());
   showTheme();
-  window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+  window.addEventListener('hashchange', () => showTab(location.hash.slice(1), 'plain'));
   watchSwipes();
   watchHolds();
 
@@ -5124,7 +5157,7 @@ function render() {
     itemCreationFeats: data.feats.filter(f => (f.types || []).includes('Item Creation')).map(f => f.name),
     archetypes: Object.values(state.archetypes || {}).flat(), classIds: [...new Set(state.classLevels)], projects: state.craftProjects || [] });
   document.querySelector('.tabs [data-tab="craft"]').hidden = !crafter;
-  if (!crafter && tab === 'craft') showTab('character');
+  if (!crafter && tab === 'craft') showTab('character', 'plain');
 
   // Controls changed from elsewhere (e.g. "Make my character a dwarf" in search) show their new value.
   $('race').value = state.race;

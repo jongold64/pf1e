@@ -1557,6 +1557,9 @@ label.free-upgrade { white-space: nowrap; flex: none !important; font-size: 0.9r
   background: var(--card); color: var(--text); border: 1.5px solid var(--accent); font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
   max-width: calc(100vw - 24px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .undo-btn[hidden] { display: none; }
+/* Back after a jump: like Undo, at the bottom right. */
+.back-btn { left: auto; right: 12px; max-width: calc(50vw - 24px); }
+body:has(#back-btn:not([hidden])) #undo-btn { max-width: calc(50vw - 24px); }
 @media print { .undo-btn { display: none !important; } }
 /* Turn help popup: the action's name in a narrow column, what it does beside it. */
 .turn-help th { text-align: left; vertical-align: top; width: 34%; font-weight: 600; padding-right: .6rem; }

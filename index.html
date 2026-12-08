@@ -450,7 +450,7 @@
           under <b>▶ Full rules text</b>: tap it to read everything.</p>
 
         <details>
-          <summary>Undo, What's next, play mode, picking up where you left off, light or dark colors, and text size</summary>
+          <summary>Undo, Back, What's next, play mode, picking up where you left off, light or dark colors, and text size</summary>
           <ul>
             <li><b>➜ What's next</b>, beside Play, shows while a choice is still to make (its tooltip says which). Tap it to go
               to that tab and the card the choice is on, in the order a character is built: race, ability scores, class,
@@ -460,6 +460,10 @@
               says what it was (Undo hit points, Undo effects, Undo daily uses); tap again to go further back, up to 30 changes.
               Typing a name or notes counts as one change. On a laptop, Ctrl+Z (Cmd+Z on a Mac) does the same when you're not
               typing in a box. The history starts fresh when you open another character or reload the page.</li>
+            <li><b>← Back</b>, at the bottom right: when something takes you to another tab (a Go to Feats button in a window,
+              What's next, a search result, the Guide button), Back says where you came from (← Back to Character) and returns
+              you there, scrolled to the same spot and in play mode if you were in it. It goes away once used, when you choose a
+              tab in the tab bar yourself, or when you open another character.</li>
             <li><b>Press and hold for help</b> (iPad or a touch screen): many buttons explain themselves when a mouse points at
               them. On a touch screen, hold a finger on one for half a second instead: a small dark bubble shows what it does
               (Text size 115%, Details: Str, Still to do: 1 spell to choose...). Lifting the finger then doesn't press the
@@ -1481,6 +1485,7 @@
   <script type="module" src="js/app.js"></script>
   <!-- Undo: takes back the last change (shown once there's one). -->
   <button type="button" id="undo-btn" class="undo-btn" hidden>↶ Undo</button>
+  <button type="button" id="back-btn" class="undo-btn back-btn" hidden>← Back</button>
   <div id="print-sheet" class="print-sheet"></div>
 </body>
 </html>
