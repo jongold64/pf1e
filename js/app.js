@@ -917,6 +917,11 @@ function initCharacterBar() {
   // Archive: the character moves to the Archived group at the bottom of the list and the next one opens. An archived
   // character, opened from that group, has Unarchive instead.
   // The ☰ Character menu closes when one of its buttons is chosen, on a tap outside it, and with Escape.
+  const tabJump = $('tab-jump');
+  tabJump.addEventListener('toggle', () => { if (tabJump.open) fillJump(); });
+  $('tab-jump-list').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b) jumpTo(Number(b.dataset.jump)); });
+  document.addEventListener('pointerdown', e => { if (tabJump.open && !tabJump.contains(e.target)) tabJump.open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && tabJump.open) { tabJump.open = false; tabJump.querySelector('summary').focus(); } });
   const charMenu = $('char-menu');
   charMenu.querySelector('.char-menu-list').addEventListener('click', e => { if (e.target.closest('button')) charMenu.open = false; });
   document.addEventListener('pointerdown', e => { if (charMenu.open && !charMenu.contains(e.target)) charMenu.open = false; });
@@ -2328,8 +2333,48 @@ function showTab(name, how = 'jump') {
   if (name === 'equipment') renderEquipmentTab(app);
   if (name === 'weapons') renderWeaponsTab(app);
   if (name === 'build') drawBuild();
-  requestAnimationFrame(() => fitLines());
+  requestAnimationFrame(() => { fitLines(); markJump(); });
   rememberPlace();
+}
+
+// On this tab: the open tab's cards, by their headings (the Character tab's cards, the Guide's sections), in page order
+// (on the Character tab that's the order of use: the left column, then the right). The button shows with three or more.
+let jumpList = [];
+function jumpTargets() {
+  const p = $(`tab-${tab}`);
+  if (!p || p.hidden) return [];
+  const sel = tab === 'build' ? '.b-card > h3' : tab === 'guide' ? 'details > summary' : '.card > h2, .card > summary > h2';
+  return [...p.querySelectorAll(sel)].filter(h => h.getClientRects().length).map(h => {
+    const c = h.cloneNode(true);
+    c.querySelectorAll('button, .sr-only').forEach(x => x.remove());
+    return { el: h, text: c.textContent.replace(/\s+/g, ' ').trim() };
+  }).filter(t => t.text);
+}
+function markJump() {
+  const d = $('tab-jump');
+  const show = jumpTargets().length >= 3;
+  d.hidden = !show;
+  if (!show) d.open = false;
+}
+function fillJump() {
+  jumpList = jumpTargets();
+  $('tab-jump-list').innerHTML = jumpList.map((t, i) => {
+    const [name, ...more] = t.text.split(/(?<=\S) (?=\d|\()/);
+    return `<button type="button" role="menuitem" data-jump="${i}">${esc(name)}${more.length ? ` <small>${esc(more.join(' '))}</small>` : ''}</button>`;
+  }).join('');
+}
+function jumpTo(i) {
+  const t = jumpList[i];
+  $('tab-jump').open = false;
+  if (!t || !t.el.isConnected) return;
+  const sec = tab === 'guide' ? t.el.parentElement : null;
+  if (sec) sec.open = true;
+  const card = sec || t.el.closest('.card, .b-card') || t.el;
+  const top = card.getBoundingClientRect().top + scrollY - document.querySelector('.tabs').offsetHeight - 12;
+  scrollTo({ top: Math.max(0, top) });
+  card.classList.remove('jump-flash');
+  void card.offsetWidth;
+  card.classList.add('jump-flash');
 }
 
 // Back after a jump: Go to Feats, What's next, a search result or the Guide button remember the tab (play mode too) and
@@ -5154,6 +5199,7 @@ document.addEventListener('click', e => {
 window.addEventListener('resize', () => fitLines());
 
 function render() {
+  requestAnimationFrame(markJump);
   view = computeView();
   showBackupNote();
   const { race, cls, stats } = view;

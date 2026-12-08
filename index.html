@@ -76,6 +76,11 @@
       <button type="button" role="tab" data-tab="build">Character</button>
       <!-- What's next: goes to the next choice still to make (shown only while there is one). -->
       <button type="button" class="tab-tool" id="next-todo" hidden>➜ What's next</button>
+      <!-- On this tab: a list of the open tab's cards (shown when it has three or more); tap one to scroll to it. -->
+      <details class="tab-jump" id="tab-jump" hidden>
+        <summary class="tab-tool" title="Jump to a card on this tab">≡ On this tab</summary>
+        <div class="tab-jump-list" id="tab-jump-list" role="menu"></div>
+      </details>
       <!-- Play mode: only the Character tab (a finished character opens this way); All tabs brings the rest back. -->
       <button type="button" class="tab-tool" id="play-toggle" aria-pressed="false">▶ Play</button>
       <!-- Colors: Auto (follows the device), Light or Dark, kept on this device. -->
@@ -458,7 +463,7 @@
           under <b>▶ Full rules text</b>: tap it to read everything.</p>
 
         <details>
-          <summary>Undo, Back, What's next, play mode, picking up where you left off, light or dark colors, and text size</summary>
+          <summary>Undo, Back, On this tab, What's next, play mode, picking up where you left off, light or dark colors, and text size</summary>
           <ul>
             <li><b>➜ What's next</b>, beside Play, shows while a choice is still to make (its tooltip says which). Tap it to go
               to that tab and the card the choice is on, in the order a character is built: race, ability scores, class,
@@ -472,6 +477,10 @@
               What's next, a search result, the Guide button), Back says where you came from (← Back to Character) and returns
               you there, scrolled to the same spot and in play mode if you were in it. It goes away once used, when you choose a
               tab in the tab bar yourself, or when you open another character.</li>
+            <li><b>≡ On this tab</b>, in the tab bar: on a tab with three or more cards (the Character tab, Feats, Spells, Armor,
+              this Guide...), it lists them in order (Actions, Defense, Class features and choices, Skills, Gear...). Tap one to
+              scroll straight to it; it's outlined for a moment so you can spot it. In the Guide it opens that section too. Tap
+              anywhere else to close the list.</li>
             <li><b>Press and hold for help</b> (iPad or a touch screen): many buttons explain themselves when a mouse points at
               them. On a touch screen, hold a finger on one for half a second instead: a small dark bubble shows what it does
               (Text size 115%, Details: Str, Still to do: 1 spell to choose...). Lifting the finger then doesn't press the
