@@ -182,7 +182,7 @@ const state = {
   spiritBoost: 0,            // Spirit Boost (oracle Life revelation): the oracle's level when switched on, 0 when off
   heroPoints: null,          // Action Points house rule: hero points now; null until first counted (then starts at 1)
   antihero: false,           // Action Points house rule: no hero points, a bonus feat at 1st level instead
-  houseRules: {},            // house rules switched on: encumbrance, maxHealing, actionPoints, flaws, extraTrait
+  houseRules: {},            // house rules switched on ({ maxHp: true, ... }); the keys are in HOUSE_RULES below
   books: {},                 // third-party books checked (data/third-party.json books[].id: true); count with the 3rd Party house rule
   race: 'human',
   classLevels: [],           // class id at each character level, 1st level first (a new character has none yet)
@@ -270,7 +270,7 @@ const state = {
   combat: { main: '', off: '' },
 };
 
-// House rules the player can switch on (Character tab): [key, button label, what it does].
+// House rules the player can switch on (Build tab, House Rules card): [key, button label, what it does].
 const HOUSE_RULES = [
   ['encumbrance', 'Encumbrance', 'Encumbrance: what you carry (armor, weapons, equipment, magic items; not coins) sets your load; a medium or heavy load limits Dex, adds a check penalty and slows you.'],
   ['maxHp', 'Max HP', 'Max HP: every level gives the full hit die in hit points (a d10 class: 10 a level), not just 1st level; Constitution, favored class and Toughness add as usual.'],
@@ -283,7 +283,7 @@ const HOUSE_RULES = [
   ['drawbacks', 'Drawbacks', "Drawbacks (Ultimate Campaign): take one drawback and gain an extra trait (Feats tab)."],
   // Your table's own rule, not a Paizo one (like Max HP).
   ['openTraits', 'Open Traits', 'Open Traits: traits can come from the same category (two combat traits, two faith traits...), not just one from each.'],
-  // A placeholder: no third-party content is in the app yet (only Paizo books), so this switch does nothing so far.
+  // Your table's own rule too: lets Extra Channel be taken again (canRepeat), each copy counted by rules.js.
   ['extraChannel', 'Extra Channel (multiple)', 'Extra Channel (multiple): Extra Channel can be taken more than once, each time for two more channels a day (by the official rules it can be taken only once).'],
   ['thirdParty', '3rd Party', '3rd Party: third-party (non-Paizo) books can be switched on one by one in the Third-party books card below.'],
 ];

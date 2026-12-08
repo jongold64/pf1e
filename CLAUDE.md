@@ -15,7 +15,9 @@ characters from it.
 - Paizo content, and only from books whose OGL Section 15 notice is known (see License below). Third-party books are the
   exception: `data/third-party.json` (built from the user's own PDFs in `../3rd Party`, or open-content d20pfsrd pages for
   Path of War), offered only on a character with the 3rd Party house rule and that book ticked.
-- House-rule switches implement the official Paizo version of the rule.
+- House-rule switches implement the official Paizo version of the rule, except the ones the user's table made up and
+  chose on purpose (Max HP, Max Starting Gold, Auto-Crit, Open Traits, Extra Channel (multiple), and Flaws from
+  Unearthed Arcana); their notes say so.
 
 ## File layout
 
@@ -42,7 +44,8 @@ python -m http.server 8000     # from the repo root, then open http://localhost:
 
 - The page must be served over HTTP (it fetches `data/*.json`); opening `index.html` directly fails.
 - Tests: open `http://localhost:8000/tests.html`. There is no command-line runner (Node isn't installed).
-- UI behaviour isn't covered by the tests. Check it in headless Edge (`msedge --headless=new --dump-dom` or
+- UI behaviour isn't covered by the tests. Check it in the desktop app's browser pane at iPad width (820×1180, then back
+  to desktop), or in headless Edge (`msedge --headless=new --dump-dom` or
   `--screenshot`) with a scratch page that drives the app in an iframe on the same origin; it must clear
   localStorage first.
 
@@ -79,5 +82,5 @@ python scripts/validate.py data
   names Paizo Publishing or Paizo Inc; third-party material on d20pfsrd is left out. Third-party books chosen on purpose
   carry their own notices in `data/third-party.json` (`books[].notices`), which `build_license.py` adds. Their PDFs carry
   the buyer's name: it must never reach the data.
-- Commit when a piece of work is done; the user pushes with `! git push`. No cache-busting: just remind them to
-  reload the tablet.
+- Commit when a piece of work is done, then ask "Push it?"; push only when the user answers yes. No cache-busting:
+  after a push, remind them the tablet shows a green update note with Reload a few minutes later.

@@ -13,7 +13,7 @@ Data for a Pathfinder 1e character builder: Python scripts in `scripts/` convert
 artifacts — change the scripts and rebuild rather than hand-editing them. The README documents the
 output record schemas and known data gaps.
 
-On top of the data is a static web app (character builder, levels 1-20, multiclass and prestige classes) with tabs: Character (house rules,
+On top of the data is a static web app (character builder, levels 1-20, multiclass and prestige classes) with tabs: Character (labelled Build; house rules,
 race, hit points, results, active effects), Abilities (point buy, increases), Classes (class levels, archetypes,
 domains, class choices, animal companion), Feats, Skills, Spells (per day + class spell list), Magic Items
 (browse by category with a details panel), Armor, Weapons (attack bonus and damage per carried weapon),
@@ -508,10 +508,11 @@ out its long paths, so `foundry.py` reads files with `git cat-file` (first read 
   card, where AC, CMD, saves and CMB live instead of the Results card), ability checks (Mod column), skills, initiative, weapon attack lines (tab-weapons.js `critOf`/
   `rollGroup`), and spells (`spellLines` returns `roll`; `srCheck` = caster level + 2 per Spell Penetration feat).
 - Traits: `build_traits.py` (PSRD APG + Ultimate Campaign; UC wording preferred) -> data/traits.json with `effects`.
-  `state.traits` is a trait id per slot; `traitSlotCount(houseRules)` = 2, or 3 with the Extra Campaign Trait house
-  rule. `traitEffects` (traits.js, highest bonus per thing since trait bonuses don't stack) feeds saves (via
+  `state.traits` is a trait id per slot; `traitSlotCount(houseRules, drawback)` = 2, plus 1 with the Extra Campaign Trait
+  house rule and 1 for a drawback with the Drawbacks house rule. `traitEffects` (traits.js, highest bonus per thing since trait bonuses don't stack) feeds saves (via
   `withTraitSaves` into characterStats' featBonuses), initiative, skill totals (`traitBonuses`) and class skills.
-  UI: tab-traits.js (Traits card + picker on the Feats tab), no category or count checks (user's choice).
+  UI: tab-traits.js (Traits card + picker on the Feats tab). The picker blocks a second trait of a category already
+  chosen (`blockedBy`) unless the Open Traits house rule is on.
 - House rules: `state.houseRules` flags (HOUSE_RULES in app.js). Max Healing -> `setRollOptions` -> `rollSpec` rolls
   healing groups (heal: true) at maximum. Encumbrance: `carriedWeight` (worn armor/shield, weapons, inventory, magic
   items; not coins; Small/Large armor and weapon weights) -> `carryingCapacity(str, size)` / `encumbrance(weight,
