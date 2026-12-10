@@ -1069,8 +1069,24 @@ function initCharacterBar() {
   window.addEventListener('beforeprint', fillSheet);
 }
 
+// What Print makes: 'sheet' (the character sheet), 'both' (the sheet, then spell cards) or 'cards' (spell cards alone).
+// The last choice stays for the browser's own print (Ctrl+P) until the page reloads.
+let printParts = 'both';
+
+// Print: a caster (or a character with spells chosen) picks what to print; anyone else gets the sheet at once.
+function printSheet() {
+  if (!state.spells.length && !view.casting.casting.length) { printNow('sheet'); return; }
+  openDetail('Print', `<p class="hint">What should the printout hold? Spell cards are one bordered card per spell the
+      character can cast, with its whole text and numbers worked out, on pages of their own.</p>`, [
+    { label: 'Character sheet', primary: true, run: () => printNow('sheet') },
+    { label: 'Sheet and spell cards', run: () => printNow('both') },
+    { label: 'Spell cards only', run: () => printNow('cards') },
+  ]);
+}
+
 // The printed sheet needs the gear, weapons, magic items and spells data, and their tabs drawn.
-async function printSheet() {
+async function printNow(parts) {
+  printParts = parts;
   $('char-print').disabled = true;
   try {
     await Promise.all([loadGear(), state.weapons.length ? loadWeapons() : null, state.magicItems.length ? loadItems() : null,
@@ -2204,7 +2220,7 @@ function fillSheet() {
     [...(dt.nextElementSibling?.childNodes || [])].filter(n => n.nodeName !== 'BUTTON').map(n => n.textContent).join('').trim()]);
   $('print-sheet').innerHTML = buildSheet({
     app, view, name: characterLabel(state), weapons: weaponSummaries(app, view), skills, moneyRows, extraSlotOn, domainLines, knownChange, diminished,
-    cardSpells: printCardSpells(),
+    cardSpells: printParts === 'sheet' ? [] : printCardSpells(), parts: printParts,
     // Class choices, one line per kind: "Rage powers: Animal Fury (2), Powerful Blow (4)".
     talentLines: (cid, lv) => [...pathLines(cid, lv), ...[...new Set(talentSlots(cid, lv).map(s => s.rule))].map(rule => {
       const picks = classChoiceSlots(cid, lv).slots.filter(s => s.rule === rule && !s.replacedBy && state.talents[s.id])

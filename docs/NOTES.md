@@ -52,7 +52,9 @@ lists pass/fail. There is no command-line test runner (Node is not installed).
   (`exportData`/`importData`, format tag `pf1e-builder-character`).
 - Printing: the Print button (or the browser's print, via `beforeprint`) fills `#print-sheet` from `js/sheet.js`
   `buildSheet` (weapon lines from `weaponSummaries` in tab-weapons.js, skill totals and money read from the
-  rendered tabs); print CSS hides everything else. `combatManeuvers` (rules.js) gives CMB/CMD for the sheet.
+  rendered tabs); print CSS hides everything else. For a caster (or a character with spells chosen) Print first opens a
+  popup choosing `printParts`: 'sheet', 'both' (sheet then spell cards) or 'cards' (cards alone, no page break before
+  them); `buildSheet`'s `parts` follows it, and `beforeprint` (Ctrl+P) uses the last choice (default 'both'). `combatManeuvers` (rules.js) gives CMB/CMD for the sheet.
 - Equipment: `js/equipment.js` has money and weight rules (`startingGold` with the alternate-class
   fallback, `WEALTH_BY_LEVEL`, `armorCost` = base + 150 masterwork + enh² × 1,000, `equipmentTotals`,
   `formatGp`). Inventory entries are `{ id, variant, qty }`; `variant` picks one of an item's `variants`

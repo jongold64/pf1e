@@ -20,7 +20,7 @@ const table = (head, rows) => (rows.length ? `<table class="sheet-table"><thead>
 // parts: { app, view, name, weapons (weaponSummaries), skills ([{ name, ranks, total }]), moneyRows ([[label, value]]),
 //          featLabel(slot) -> "Weapon Focus (longsword)" or null, extraSlotOn(clsId) }
 export function buildSheet({ app, view, name, weapons, skills, moneyRows, featLabel, extraSlotOn, domainLines = () => [], talentLines = () => [],
-                            knownChange = () => 0, diminished = () => false, cardSpells = [] }) {
+                            knownChange = () => 0, diminished = () => false, cardSpells = [], parts = 'both' }) {
   const { state, data } = app;
   const { race, stats } = view;
   const classes = view.counts.map(e => `${e.cls.name} ${e.level}`).join(' / ');
@@ -83,7 +83,7 @@ export function buildSheet({ app, view, name, weapons, skills, moneyRows, featLa
                    n('option') && option && `${option.text} (×${n('option')}${favoredOptionTotal(option, n('option')) ? `, ${favoredOptionTotal(option, n('option'))} in all` : ''})`]
     .filter(Boolean).join('; ');
   const racial = `<p>${esc(traits.join(', ') || '—')}</p>
-    <p><b>Favored class:</b> ${esc(fav.name)}${favored ? ` — ${esc(favored)}` : ''}</p>`;
+    <p><b>Favored class:</b> ${esc(fav?.name || "—")}${favored ? ` — ${esc(favored)}` : ''}</p>`;
   const features = view.counts.map(e => {
     // The class's own features (minus any an archetype replaced) and the archetypes' features, by level.
     const specials = e.cls.progression.slice(0, e.level).flatMap(r =>
@@ -152,6 +152,12 @@ export function buildSheet({ app, view, name, weapons, skills, moneyRows, featLa
       ]);
   }
 
+  const footer = `<p class="sheet-footer">Pathfinder RPG rules content is Open Game Content under the Open Game License 1.0a. Printed ${esc(new Date().toLocaleDateString())}.</p>`;
+  // parts: 'sheet' (no spell cards), 'cards' (the spell cards alone, starting on the first page) or 'both'.
+  if (parts === 'cards') {
+    const cards = spellCards(cardSpells, contexts).replace('sheet-cards"', 'sheet-cards sheet-cards-only"');
+    return header + (cards || '<p>No spells chosen or prepared yet.</p>') + footer;
+  }
   return header
     + `<div class="sheet-columns">
         <div>${section('Ability scores', abilities)}${section('Defense', defense)}</div>
@@ -164,8 +170,8 @@ export function buildSheet({ app, view, name, weapons, skills, moneyRows, featLa
     + section('Spells', spellTables + byLevel)
     + section('Animal companion', companion)
     + section('Gear', gear)
-    + spellCards(cardSpells, contexts)
-    + `<p class="sheet-footer">Pathfinder RPG rules content is Open Game Content under the Open Game License 1.0a. Printed ${esc(new Date().toLocaleDateString())}.</p>`;
+    + (parts === 'sheet' ? '' : spellCards(cardSpells, contexts))
+    + footer;
 }
 
 // Spell cards, printed after the sheet on pages of their own: one for each spell the character can cast, with
