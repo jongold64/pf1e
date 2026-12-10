@@ -9,8 +9,17 @@ const EVERY = 5 * 60 * 1000;
 // The stamp from a response's headers: when it was last changed, else its tag; '' when neither.
 export const stampOf = headers => headers.get('last-modified') || headers.get('etag') || '';
 
-// Whether the site has changed since the app opened (both stamps known and different).
-export const isNewer = (start, now) => !!start && !!now && start !== now;
+// Whether the site has changed since the app opened: both stamps known, and the new one later in time (the site is
+// served from many servers, and for a few minutes after an update some still hand out the old copy: an older or equal
+// time isn't an update). Tags (no time) just have to differ.
+export function isNewer(start, now) {
+  if (!start || !now) return false;
+  const a = Date.parse(start), b = Date.parse(now);
+  return Number.isNaN(a) || Number.isNaN(b) ? start !== now : b > a;
+}
+
+// How long to wait before asking a second time, to be sure a newer stamp wasn't one server's passing answer.
+const CONFIRM = 60 * 1000;
 
 // Asks the site for the page's stamp, past every saved copy; '' when it can't be reached.
 async function stampNow() {
@@ -30,7 +39,13 @@ export async function watchForUpdates(show) {
     if (shown || document.hidden || !navigator.onLine) return;
     const now = await stampNow();
     if (!start) { start = now; return; }  // (opened offline: the first stamp found counts as the opening one)
-    if (isNewer(start, now)) { shown = true; show(); }
+    if (!isNewer(start, now)) return;
+    // Seen newer once: ask again a minute later, and show the note only if the site still says so.
+    shown = true;
+    setTimeout(async () => {
+      if (isNewer(start, await stampNow())) show();
+      else shown = false;
+    }, CONFIRM);
   };
   setInterval(check, EVERY);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });

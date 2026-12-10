@@ -2708,7 +2708,9 @@ It does a thing. More.` });
     const { stampOf, isNewer } = await import('./update-check.js');
     const hd = o => new Headers(o);
     check('update: the last-changed time is the stamp, else the tag', `${stampOf(hd({ 'last-modified': 'Sun, 06 Dec 2026 21:29:32 GMT', etag: 'x' }))} | ${stampOf(hd({ etag: '"abc"' }))} | ${stampOf(hd({}))}`, 'Sun, 06 Dec 2026 21:29:32 GMT | "abc" | ');
-    check('update: newer only when both stamps are known and differ', `${isNewer('a', 'b')} ${isNewer('a', 'a')} ${isNewer('', 'b')} ${isNewer('a', '')}`, 'true false false false');
+    check('update: tags: newer only when both are known and differ', `${isNewer('a', 'b')} ${isNewer('a', 'a')} ${isNewer('', 'b')} ${isNewer('a', '')}`, 'true false false false');
+    const t1 = 'Sun, 06 Dec 2026 21:29:32 GMT', t2 = 'Thu, 10 Dec 2026 20:01:20 GMT';
+    check('update: times: newer only when later (a server still on the old copy is no update)', `${isNewer(t1, t2)} ${isNewer(t2, t1)} ${isNewer(t2, t2)}`, 'true false false');
   }
   {
     const { partyHp, partySaves, partyOrder } = await import('./party.js');
