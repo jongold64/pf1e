@@ -6,6 +6,17 @@
 // How often to ask while the app stays open (milliseconds).
 const EVERY = 5 * 60 * 1000;
 
+// The app version shown in the Guide: when the running copy of the page was put on the site, from
+// document.lastModified ("12/10/2026 13:01:20", local time), as "Dec 10, 2026, 1:01 pm". A page sent without that
+// stamp gets the time it was opened instead, so a time within 2 seconds of openedAt (ms) means unknown: ''.
+export function versionText(lastModified, openedAt) {
+  const t = Date.parse(lastModified);
+  if (Number.isNaN(t) || Math.abs(t - openedAt) < 2000) return '';
+  const d = new Date(t);
+  const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase();
+  return `${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}, ${time}`;
+}
+
 // The stamp from a response's headers: when it was last changed, else its tag; '' when neither.
 export const stampOf = headers => headers.get('last-modified') || headers.get('etag') || '';
 

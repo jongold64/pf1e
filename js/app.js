@@ -95,7 +95,7 @@ import { PLACE_KEY, tidyPlaces, placeToOpen } from './place.js';
 import { TEXT_KEY, TEXT_SIZES, tidyTextSize, stepTextSize } from './text-size.js';
 import { numberChanges } from './preview.js';
 import { partyHp, partySaves, partyOrder } from './party.js';
-import { watchForUpdates } from './update-check.js';
+import { watchForUpdates, versionText } from './update-check.js';
 import { swipeDir, tabBeside } from './swipe.js';
 import { HOLD_MS, HOLD_SLOP, holdText, tipPlace } from './hold-help.js';
 import { VERSIONS_KEEP, versionsKey, tidyVersions, addVersion, dayOf, versionDay } from './versions.js';
@@ -7003,5 +7003,11 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 // The update-ready banner: Reload gets the new version (characters are saved as they change); Later hides it until the
 // app is opened again.
 watchForUpdates(() => { $('update-note').hidden = false; });
+// The Guide's App version line: when this copy of the page was put on the site.
+{
+  const version = versionText(document.lastModified, performance.timeOrigin);
+  $('app-version').innerHTML = `<b>App version:</b> ${version}`;
+  $('app-version').hidden = !version;
+}
 $('update-reload').addEventListener('click', () => { save(); location.reload(); });
 $('update-later').addEventListener('click', () => { $('update-note').hidden = true; });

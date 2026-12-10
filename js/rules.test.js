@@ -2705,7 +2705,10 @@ It does a thing. More.` });
     check('swipe: the tab beside, none past the ends or off the bar', [tabBeside(order, 'abilities', 1), tabBeside(order, 'abilities', -1), tabBeside(order, 'build', 1), tabBeside(order, 'character', -1), tabBeside(order, 'guide', 1)].join(), 'classes,character,,,');
   }
   {
-    const { stampOf, isNewer } = await import('./update-check.js');
+    const { stampOf, isNewer, versionText } = await import('./update-check.js');
+    const put = new Date(2026, 11, 10, 13, 1, 20).getTime();
+    check('update: the app version as a date and time', versionText('12/10/2026 13:01:20', put + 3600000), 'Dec 10, 2026, 1:01 pm');
+    check('update: no version when the page had no stamp (its time is when it opened) or none at all', `[${versionText('12/10/2026 13:01:20', put + 500)}] [${versionText('', put)}]`, '[] []');
     const hd = o => new Headers(o);
     check('update: the last-changed time is the stamp, else the tag', `${stampOf(hd({ 'last-modified': 'Sun, 06 Dec 2026 21:29:32 GMT', etag: 'x' }))} | ${stampOf(hd({ etag: '"abc"' }))} | ${stampOf(hd({}))}`, 'Sun, 06 Dec 2026 21:29:32 GMT | "abc" | ');
     check('update: tags: newer only when both are known and differ', `${isNewer('a', 'b')} ${isNewer('a', 'a')} ${isNewer('', 'b')} ${isNewer('a', '')}`, 'true false false false');
