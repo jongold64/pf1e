@@ -26,6 +26,8 @@
     <button type="button" id="char-versions" class="char-versions" hidden>🕘 Versions</button>
     <!-- Party view: every character on this device on one screen, for the GM (shown once there are two or more). -->
     <button type="button" id="char-party" class="char-versions" hidden>👥 Party</button>
+    <!-- Save: the same as Export in the ☰ Character menu (a computer: into the chosen folder; the iPad: Save to Files). -->
+    <button type="button" id="char-save" class="char-versions" hidden title="Save this character to a file (the same as Export)">💾 Save</button>
     <!-- The character buttons share the title's line (shown once the app has loaded): the ☰ Character menu holds the
          ones used now and then (Delete last, set apart); Search and Guide stay out. -->
     <div class="char-buttons" id="char-buttons" hidden>
@@ -543,7 +545,7 @@
               (<a href="http://localhost:8000/" target="_blank" rel="noopener">localhost:8000</a>, only while the test server
               runs) is separate from the site too.</li>
             <li><b>Moving or backing up a character</b> (Export, Import and Send are in the ☰ Character menu): <button type="button" data-guide-click="char-export">Export</button>
-              saves the open character to a file; on the other browser or device, <button type="button" data-guide-click="char-import">Import</button>
+              saves the open character to a file (<b>💾 Save</b>, beside Versions and Party at the top, does the same in one tap); on the other browser or device, <button type="button" data-guide-click="char-import">Import</button>
               that file. Export now and then as a backup: clearing the browser's history and site data deletes saved characters.</li>
             <li><b>Export on a computer</b> (Edge or Chrome): keeps every character in one folder, such as a OneDrive folder the iPad can
               also reach in its Files app. The first time, choose the folder; after that each Export saves the open character straight into it

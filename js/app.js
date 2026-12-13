@@ -970,18 +970,19 @@ function initCharacterBar() {
         to the other device by email, a USB stick or a shared folder (OneDrive, iCloud Drive), and <b>Import</b> it there.</p>`,
       [{ label: 'Export', primary: true, run: () => $('char-export').click() }]);
   });
-  $('char-export').addEventListener('click', async () => {
+  // Export, from the ☰ Character menu or 💾 Save beside the app's name (btn: the one tapped, which says Saved ✓).
+  const exportCharacter = async btn => {
     const text = JSON.stringify(exportData(state), null, 2);
     const name = exportFileName(characterLabel(state));
     if (folderSaveSupported()) {
-      const btn = $('char-export');
+      const label = btn.textContent;
       try {
         const folder = await saveToFolder(name, text);
         if (!folder) return;  // the folder window was closed
         showFolder(folder);
         btn.textContent = 'Saved ✓';
         markBackup();
-        setTimeout(() => { btn.textContent = 'Export'; }, 2000);
+        setTimeout(() => { btn.textContent = label; }, 2000);
       } catch (err) {
         alert(`Couldn't save to the folder: ${err?.message || err}`);
       }
@@ -1000,7 +1001,9 @@ function initCharacterBar() {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  });
+  };
+  $('char-export').addEventListener('click', () => exportCharacter($('char-export')));
+  $('char-save').addEventListener('click', () => exportCharacter($('char-save')));
   $('char-folder').addEventListener('click', async () => {
     try { const dir = await chooseFolder(); if (dir) showFolder(dir.name || 'your folder'); } catch (err) { alert(`Couldn't choose that folder: ${err?.message || err}`); }
   });
@@ -7075,6 +7078,7 @@ async function start() {
   $('loading').hidden = true;
   $('app').hidden = false;
   $('char-buttons').hidden = false;
+  $('char-save').hidden = false;
   render();
   // Where this character was left (place.js); else a finished character opens in play mode (unless the Guide was
   // open), and others on the tab in the address.
