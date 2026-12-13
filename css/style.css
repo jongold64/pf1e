@@ -1667,3 +1667,5 @@ table.b-hurt th, table.b-hurt td { padding: 2px 10px 2px 0; text-align: left; }
 /* 🕘 Versions and 👥 Party beside the app's name: small, like chips. */
 header .char-versions { flex: none; min-height: 34px; padding: 0 12px; border-radius: 17px; font-size: 0.9rem; font-weight: 600; }
 header .char-versions[hidden] { display: none; }
+/* Extra hit points in the HP popup: Add temporary hit points opens its list of sources. */
+.xtra-add > summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; color: var(--accent); }

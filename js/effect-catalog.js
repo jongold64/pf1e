@@ -82,7 +82,7 @@ export const MORE_BUFFS = [
   spell('transformation', 'Transformation', [b('str', 'enhancement', 4), b('dex', 'enhancement', 4), b('con', 'enhancement', 4), b('ac', 'natural armor', 4), b('fort', 'competence', 5)],
     { note: 'your base attack bonus equals your character level; proficiency with simple and martial weapons; you can’t cast spells' }),
   spell('foresight', 'Foresight', [b('ac', 'insight', 2), b('ref', 'insight', 2)], { note: 'you’re never surprised or flat-footed' }),
-  spell('heroes-feast', "Heroes' feast", [b('attack', 'morale', 1), b('will', 'morale', 1)], { note: '+4 morale on saves against poison and fear; 1d8 + ½ caster level temporary hit points (add them with Xtra-HP)' }),
+  spell('heroes-feast', "Heroes' feast", [b('attack', 'morale', 1), b('will', 'morale', 1)], { note: '+4 morale on saves against poison and fear; 1d8 + ½ caster level temporary hit points (add them in the HP popup: tap HP on the Character tab)' }),
   spell('holy-aura', 'Holy aura', [b('ac', 'deflection', 4), b('saves', 'resistance', 4)], { note: 'against evil creatures’ attacks and effects; also spell resistance 25' }),
   spell('unholy-aura', 'Unholy aura', [b('ac', 'deflection', 4), b('saves', 'resistance', 4)], { note: 'against good creatures’ attacks and effects; also spell resistance 25' }),
   spell('shield-of-law', 'Shield of law', [b('ac', 'deflection', 4), b('saves', 'resistance', 4)], { note: 'against chaotic creatures’ attacks and effects; also spell resistance 25' }),

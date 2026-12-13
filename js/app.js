@@ -1719,7 +1719,7 @@ function restoreCard() {
 function openBigCard(key) {
   const c = bigCard(key);
   if (!c) return;
-  const more = key === 'hp' ? `<h3>Maximum hit points</h3>${hpDetailsHtml()}`
+  const more = key === 'hp' ? `${extraHpHtml()}<h3>Maximum hit points</h3>${hpDetailsHtml()}`
     : key === 'init' ? (b => `<h3>What adds up</h3>${detailsTable(b.lines, b.total)}`)(initiativeBreakdown(view.stats, view.haveFeats, view.traits, activeBonuses(view.buffs, view.customAll).filter(x => x.target === 'init')))
     : key === 'ac' ? `<h3>What adds up</h3>${acDetailsHtml()}` : '';
   openDetail(c.title, `<div class="build b-big${more ? ' b-vital-pop' : ''}" data-big-pop="${esc(key)}">${c.html}</div>${more}`);
@@ -2616,7 +2616,7 @@ function buildControls() {
     update({ alternates: e.target.checked ? [...state.alternates, name] : state.alternates.filter(n => n !== name) });
   });
   // Hit point tracker: Damage and Heal ask for the amount (hpAsk); Full resets.
-  // The Xtra-HP popup's controls (it's drawn into the shared details dialog).
+  // Extra hit points' controls, in the HP popup (it's drawn into the shared details dialog).
   $('detail-body').addEventListener('click', e => {
     const box = e.target.closest('.xtra-hp');
     if (!box) return;
@@ -5525,7 +5525,7 @@ function hpDetailsHtml() {
   const listed = withCon + favoredHp + (view.haveFeats.includes('Toughness') ? Math.max(3, levels.length) : 0) + stats.fx.hp;
   if (listed !== stats.hp) rows.push({ label: 'Other', text: signed(stats.hp - listed) });
   return table(rows, String(stats.hp))
-    + '<p class="hint">Each level after 1st gives the average of its hit die, rounded up (half the die + 1, e.g. d8 = 5). Temporary hit points (Xtra-HP) are on top of this.</p>';
+    + '<p class="hint">Each level after 1st gives the average of its hit die, rounded up (half the die + 1, e.g. d8 = 5). Temporary hit points are on top of this (add them above).</p>';
 }
 
 // Details popups for the Results card: maximum hit points, base attack bonus, speed, what's worn, and load.
@@ -5568,9 +5568,11 @@ function showResultDetails(key) {
   }
 }
 
-// The Xtra-HP popup: every way to have hit points above the maximum. Spirit Boost is a switch (healing past the
-// maximum becomes temporary hit points); the others add temporary hit points (roll or type the amount).
-function showExtraHp() {
+// Extra hit points, in the HP popup (openBigCard('hp')): every way to have hit points above the maximum. The temporary
+// hit points you have now; Add temporary hit points (each source rolls or asks for the amount); Spirit Boost, for an
+// oracle or when on (healing past the maximum becomes temporary hit points).
+const showExtraHp = () => openBigCard('hp');
+function extraHpHtml() {
   const oracle = view.counts.find(e => e.cls.id === 'oracle');
   const level = state.spiritBoost || oracle?.level || view.level;
   const temps = state.tempHp.length ? `<table class="skill-why"><tbody>${state.tempHp.map(t => `<tr><td>${esc(t.name)}</td>
@@ -5586,16 +5588,16 @@ function showExtraHp() {
         ${s.usesCl ? `<label>Caster level <input type="number" min="1" max="20" value="${view.level}" data-temp-cl></label>` : ''}
         <button type="button" class="primary" data-temp-add>Add</button>
       </div></li>`).join('');
-  openDetail('Extra hit points', `<div class="xtra-hp">
-    <h3>Now</h3>${temps}
-    <p class="hint">Temporary hit points are lost first when you take damage, and healing doesn't restore them. From the same
-      source they don't stack (the higher counts); from different sources they add up.</p>
-    <h3>Spirit Boost (oracle, Life mystery)</h3>
+  return `<div class="xtra-hp">
+    <h3>Temporary hit points</h3>${temps}
+    <p class="hint">Lost first when you take damage, and healing doesn't restore them. From the same source they don't stack
+      (the higher counts); from different sources they add up.</p>
+    <details class="xtra-add"${state.tempHp.length ? '' : ' open'}><summary>Add temporary hit points</summary><ul class="xtra-list">${rows}</ul></details>
+    ${oracle || state.spiritBoost ? `<h3>Spirit Boost (oracle, Life mystery)</h3>
     <label class="check-row"><input type="checkbox" data-spirit-on${state.spiritBoost ? ' checked' : ''}> Healing past my maximum becomes temporary hit points</label>
     <label class="xtra-row">Oracle's level (the most it can give) <input type="number" min="1" max="20" value="${level}" data-spirit-level></label>
     <p class="hint">When the oracle's healing spells heal a target past its maximum, the extra becomes temporary hit points (up to the
-      oracle's level) for 1 round per oracle level. With it on, Apply on the Hit points card does this for you.</p>
-    <h3>Temporary hit points</h3><ul class="xtra-list">${rows}</ul></div>`);
+      oracle's level) for 1 round per oracle level. With it on, Heal does this for you.</p>` : ''}</div>`;
 }
 
 // Perform types (Core Rulebook) and the Core Rulebook's example professions, offered when adding one.
@@ -6955,6 +6957,8 @@ async function start() {
   $('detail-dialog').addEventListener('click', e => {
     const t = e.target;
     if (!$('detail-body').querySelector('.b-big, .onnow-pop, .popped-card')) return;
+    // (Not inside Extra hit points' controls in the HP popup.)
+    if (t.closest('.xtra-hp')) return;
     if (t.closest('button, a, input, select, textarea, label, [data-roll], summary')) return;
     if (t === $('detail-dialog') || t.matches('#detail-body, .b-big, .onnow-pop, .popped-card, div, ul, ol, li, section') && !directText(t)) $('detail-dialog').close();
   });

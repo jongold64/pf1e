@@ -404,7 +404,7 @@ export function changeHp(current, max, amount) {
   return Math.min(max, currentHp(current, max) + amount);
 }
 
-// Ways to have hit points above the maximum (the Hit points card's Xtra-HP popup): temporary hit points from spells and
+// Ways to have hit points above the maximum (the HP popup on the Character tab): temporary hit points from spells and
 // class features. formula(cl, hd) gives the dice to roll (null: type the amount in).
 export const TEMP_HP_SOURCES = [
   { id: 'aid', name: 'Aid', kind: 'spell', usesCl: true, formula: cl => `1d8+${Math.min(10, cl)}`,
