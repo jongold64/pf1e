@@ -24,6 +24,8 @@
     <h1>PF1e Character Builder</h1>
     <!-- Saved versions: earlier copies of this character, one per day it was changed, to restore (js/versions.js). -->
     <button type="button" id="char-versions" class="char-versions" hidden>🕘 Versions</button>
+    <!-- Party view: every character on this device on one screen, for the GM (shown once there are two or more). -->
+    <button type="button" id="char-party" class="char-versions" hidden>👥 Party</button>
     <!-- The character buttons share the title's line (shown once the app has loaded): the ☰ Character menu holds the
          ones used now and then (Delete last, set apart); Search and Guide stay out. -->
     <div class="char-buttons" id="char-buttons" hidden>
@@ -58,8 +60,6 @@
       <label class="char-pick" id="char-pick">Character <select id="char-select"></select></label>
       <div class="char-pick" id="char-only" hidden>Character <span class="char-current" id="char-current"></span></div>
       <label class="char-pick">Name <input id="char-name" type="text" maxlength="60" autocomplete="off"></label>
-      <!-- Party view: every character on this device on one screen, for the GM (shown once there are two or more). -->
-      <button type="button" id="char-party" class="char-party" hidden>👥 Party</button>
     </div>
     <nav class="tabs" role="tablist" aria-label="Sections">
       <button type="button" role="tab" data-tab="character">Build</button>
@@ -554,7 +554,7 @@
               last 14, on this device; portraits aren't copied). Once there's one, <b>🕘 Versions</b> beside the app's name at the top lists
               them, newest first; <b>Restore</b> brings one back, say after a level-up gone wrong or a mistake found days later.
               The character as it is just before is kept there too (<b>Before restoring</b>), and Undo takes a restore back.</li>
-            <li><b>Party view</b> (for the GM): with two or more characters on this device, <b>👥 Party</b> beside the Name box
+            <li><b>Party view</b> (for the GM): with two or more characters on this device, <b>👥 Party</b> beside 🕘 Versions at the top
               shows them all on one screen, the open one first: hit points (orange at half or less, red at 0 or below), AC with
               touch and flat-footed, saves, initiative, Perception, CMD, speed, and any conditions in red. Tap a name to open that
               character. Archived characters are left out. Only characters saved on this device are shown, so to see the
