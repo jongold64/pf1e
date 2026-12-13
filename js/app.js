@@ -1723,12 +1723,55 @@ function restoreCard() {
 // A Character tab card, larger, in a popup (bigCard: its contents as last drawn).
 // HP, Init and AC: the box larger (its buttons and rolls work there), then what makes up the number.
 function openBigCard(key) {
+  if (key === 'feats') { popFeatsCard(); return; }
   const c = bigCard(key);
   if (!c) return;
+  if (key === 'features') {
+    openDetail('Class', `<div class="build b-big" data-big-pop="features">${c.html || '<p class="hint">No class features yet: choose a class on the Classes tab.</p>'}</div>${classTablesHtml()}`);
+    return;
+  }
   const more = key === 'hp' ? `${extraHpHtml()}<h3>Maximum hit points</h3>${hpDetailsHtml()}`
     : key === 'init' ? (b => `<h3>What adds up</h3>${detailsTable(b.lines, b.total)}`)(initiativeBreakdown(view.stats, view.haveFeats, view.traits, activeBonuses(view.buffs, view.customAll).filter(x => x.target === 'init')))
     : key === 'ac' ? `<h3>What adds up</h3>${acDetailsHtml()}` : '';
   openDetail(c.title, `<div class="build b-big${more ? ' b-vital-pop' : ''}" data-big-pop="${esc(key)}">${c.html}</div>${more}`);
+}
+
+// Feats (the Character tab's Feats button, or its Feats and traits card): your feats and traits as on the card, then
+// Look up a feat: type part of a name for every feat that has it (✓ / ✗ / ?); tap one to read it (and choose it for an
+// open slot), with Back to feats keeping the search.
+function popFeatsCard(search = '') {
+  const c = bigCard('feats');
+  openDetail('Feats', `<div class="build b-big" data-big-pop="feats">${c?.html || '<p class="hint">No feats or traits yet.</p>'}</div>
+    <h3>Look up a feat</h3>
+    <input type="search" class="pick-search feat-look" placeholder="Type part of a feat's name" autocomplete="off" aria-label="Look up a feat" value="${esc(search)}">
+    <p class="hint feat-pick-count"></p>
+    <div class="pick-column"></div>`);
+  const body = $('detail-body');
+  const draw = () => {
+    const q = body.querySelector('.feat-look').value;
+    const r = q.trim() ? featPickRows(q, false) : null;
+    body.querySelector('.pick-column').innerHTML = r ? r.html || '<p class="hint">No feats match.</p>' : '';
+    body.querySelector('.feat-pick-count').textContent = r ? `${r.count} ✓ you qualify · ✗ not yet · ? can't be checked.` : 'Every feat, whether you qualify or not.';
+  };
+  draw();
+  body.querySelector('.feat-look').addEventListener('input', draw);
+  body.querySelector('.pick-column').addEventListener('click', e => {
+    const b = e.target.closest('[data-feat-result]');
+    const q = body.querySelector('.feat-look').value;
+    if (b) openFeatForSlots(b.dataset.featResult, { label: '← Back to feats', head: true, run: () => popFeatsCard(q) });
+  });
+  if (search) body.querySelector('.feat-look').focus();
+}
+
+// Each of your classes' level tables (base attack bonus, saves, features by level; your levels shaded), for the Class popup.
+function classTablesHtml() {
+  return view.counts.map(e => `<h3>${esc(e.cls.name)} ${e.level}: level table</h3>${classTableHtml(e.cls, e.level)}`).join('');
+}
+function classTableHtml(c, mine) {
+  const rows = c.progression.map(r => `<tr${r.level <= mine ? ' class="mine"' : ''}><td>${r.level}</td><td>${esc(formatBab(r.bab))}</td>
+      <td>+${r.fort}</td><td>+${r.ref}</td><td>+${r.will}</td><td>${esc((r.special || []).join(', '))}</td></tr>`).join('');
+  return `<div class="table-scroll"><table class="skill-why class-table"><thead><tr><th>Level</th><th>Base attack</th><th>Fort</th><th>Ref</th><th>Will</th><th>Special</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
 }
 
 // The portrait: choose a picture (the tablet's photos or camera, or a file), shown cropped to a square; or remove it.
@@ -3163,7 +3206,7 @@ function renderFeatAdd() {
 // The Add a feat popup's list: the feats whose name has the search words, A to Z (those starting with them first), each
 // with ✓ / ✗ / ?, its kinds and prerequisites. At most 150 rows; a line says how many more.
 const FEAT_POP_LIMIT = 150;
-function featPickRows(q) {
+function featPickRows(q, only = featOnlyQualified) {
   const s = q.trim().toLowerCase();
   let hidden = 0;
   const list = [];
@@ -3171,13 +3214,13 @@ function featPickRows(q) {
     if (f.third_party && !bookOn(f.third_party)) continue;
     if (s && !f.name.toLowerCase().includes(s)) continue;
     const st = checkFeat(f, view.ctx).status;
-    if (featOnlyQualified && st === 'unmet') { hidden++; continue; }
+    if (only && st === 'unmet') { hidden++; continue; }
     list.push({ f, st });
   }
   list.sort((a, b) => (s ? b.f.name.toLowerCase().startsWith(s) - a.f.name.toLowerCase().startsWith(s) : 0) || a.f.name.localeCompare(b.f.name));
   const kinds = f => [...(f.types || []), ...(f.custom ? ['Custom'] : [])].join(', ');
   return { count: `${list.length > FEAT_POP_LIMIT ? `Showing ${FEAT_POP_LIMIT} of ${list.length} feats: search to narrow the list.` : `${list.length} feat${list.length === 1 ? '' : 's'}.`}`
-      + (hidden ? ` ${hidden} more you don't qualify for yet${featOnlyQualified ? ' (uncheck the box to see them)' : ''}.` : ''),
+      + (hidden ? ` ${hidden} more you don't qualify for yet${only ? ' (uncheck the box to see them)' : ''}.` : ''),
     html: list.slice(0, FEAT_POP_LIMIT).map(({ f, st }) => `<button type="button" data-feat-result="${esc(f.id)}"><b>${esc(f.name)}</b>
       <small>${STATUS_ICON[st]} ${esc([kinds(f), (f.prerequisites_text || '').slice(0, 90)].filter(Boolean).join(' · '))}</small></button>`).join('') };
 }
@@ -3260,7 +3303,8 @@ function initFeatAdd() {
 }
 
 // A feat's details with a button for each open slot it can go in.
-function openFeatForSlots(id) {
+// back: an action to return to where it was opened from (the Character tab's Feats popup).
+function openFeatForSlots(id, back = null) {
   const f = data.featsById.get(id);
   const alreadyHave = view.slots.some(s => state.feats[s.id] === id) && !canRepeat(f);
   const open = view.slots.filter(s => !data.featsById.has(state.feats[s.id]) && slotAccepts(s, f));
@@ -3275,7 +3319,7 @@ function openFeatForSlots(id) {
   } }] : [])];
   const note = alreadyHave ? '<p class="hint">You already have this feat.</p>'
     : open.length ? '' : '<p class="hint">No open feat slot can take this feat. Remove or change a feat to make room.</p>';
-  openDetail(f.name, featDetails(f, checkFeat(f, view.ctx)) + note, actions);
+  openDetail(f.name, featDetails(f, checkFeat(f, view.ctx)) + note, back ? [back, ...actions] : actions);
 }
 
 
@@ -3985,8 +4029,6 @@ function popClass(id) {
   const reqHtml = req ? `<h3>Requirements ${STATUS_ICON[req.status]} ${esc(STATUS_WORD[req.status])}</h3>
       <ul class="prereqs">${req.parts.map(x => `<li>${STATUS_ICON[x.status]} ${esc(x.why)}</li>`).join('')}</ul>`
     : c.category === 'prestige' && c.requirements ? `<h3>Requirements</h3>${paragraphs(Array.isArray(c.requirements) ? c.requirements.map(r => r.text || r).join('\n\n') : String(c.requirements))}` : '';
-  const rows = c.progression.map(r => `<tr${r.level <= mine ? ' class="mine"' : ''}><td>${r.level}</td><td>${esc(formatBab(r.bab))}</td>
-      <td>+${r.fort}</td><td>+${r.ref}</td><td>+${r.will}</td><td>${esc((r.special || []).join(', '))}</td></tr>`).join('');
   const total = state.classLevels.length;
   openDetail(c.name, `<p class="hint">${esc(c.category)} class · ${esc(sourceText(c))}${mine ? ` · you have ${mine} level${mine === 1 ? '' : 's'}` : ''}</p>
     ${paragraphs(c.summary || c.role || '')}
@@ -3997,8 +4039,7 @@ function popClass(id) {
       (the Max Starting Gold house rule: the most the roll gives)</label>` : ''}
     ${reqHtml}
     <h3>Level table</h3>
-    <div class="table-scroll"><table class="skill-why class-table"><thead><tr><th>Level</th><th>Base attack</th><th>Fort</th><th>Ref</th><th>Will</th><th>Special</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>
+    ${classTableHtml(c, mine)}
     ${mine ? '<p class="hint">Your levels are shaded. Tap a feature in the class\u2019s section to read it.</p>' : ''}
     ${c.custom && c.features.length ? `<h3>Features</h3>${c.features.map(f => `<p><b>${esc(f.name)}</b> (level ${c.progression.find(r => r.special.includes(f.name))?.level || '?'}) ${esc(f.text === f.name ? '' : f.text)}</p>`).join('')}` : ''}`,
     [...(total < 20 ? [{ label: `Add a level of ${c.name}`, primary: true, run: () => update({ classLevels: [...state.classLevels, id] }) }] : []),
