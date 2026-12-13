@@ -1410,7 +1410,8 @@ function initBuild() {
     // A condition switched on or off with one tap; More… lists them all.
     const cond = e.target.closest('[data-b-cond]');
     if (cond) { update({ buffs: toggleCondition(state.buffs, cond.dataset.bCond) }); return; }
-    if (e.target.closest('[data-b-cond-more]')) { popConditions(); return; }
+    // The Conditions box: + Conditions, or a tap anywhere else in it, lists them all.
+    if (e.target.closest('[data-b-cond-more], .b-condbox')) { popConditions(); return; }
     // The portrait (a placeholder for now).
     if (e.target.closest('[data-b-portrait]')) { popPortrait(); return; }
     // A tap anywhere else in the On now card opens it larger (popOnNow).
@@ -1714,9 +1715,14 @@ function restoreCard() {
 }
 
 // A Character tab card, larger, in a popup (bigCard: its contents as last drawn).
+// HP, Init and AC: the box larger (its buttons and rolls work there), then what makes up the number.
 function openBigCard(key) {
   const c = bigCard(key);
-  if (c) openDetail(c.title, `<div class="build b-big" data-big-pop="${esc(key)}">${c.html}</div>`);
+  if (!c) return;
+  const more = key === 'hp' ? `<h3>Maximum hit points</h3>${hpDetailsHtml()}`
+    : key === 'init' ? (b => `<h3>What adds up</h3>${detailsTable(b.lines, b.total)}`)(initiativeBreakdown(view.stats, view.haveFeats, view.traits, activeBonuses(view.buffs, view.customAll).filter(x => x.target === 'init')))
+    : key === 'ac' ? `<h3>What adds up</h3>${acDetailsHtml()}` : '';
+  openDetail(c.title, `<div class="build b-big${more ? ' b-vital-pop' : ''}" data-big-pop="${esc(key)}">${c.html}</div>${more}`);
 }
 
 // The portrait: choose a picture (the tablet's photos or camera, or a file), shown cropped to a square; or remove it.
@@ -5457,15 +5463,26 @@ function showAcDetails(column = null) {
         : 'Flat-footed (before you act in combat, or caught unaware), you lose your Dex bonus and dodge bonuses; a Dex penalty still counts.'}</p>`);
     return;
   }
+  openDetail(`Armor Class ${stats.ac}`, acDetailsHtml());
+}
+// What makes up AC, touch and flat-footed AC, with miss chance and situational bonuses (the AC Details and the AC popup).
+function acDetailsHtml() {
+  const { stats, gear } = view;
+  const armorName = gear.armor && [gear.armor.name, state.armorEnh ? `+${state.armorEnh}` : ''].filter(Boolean).join(' ');
+  const shieldName = gear.shield && [gear.shield.name, state.shieldEnh ? `+${state.shieldEnh}` : ''].filter(Boolean).join(' ');
+  const monk = view.counts.find(e => MONK_IDS.includes(e.cls.id));
+  const b = acBreakdown(stats, { armor: armorName, shield: shieldName, race: view.race.name, monk: monk?.cls.name },
+    activeBonuses(view.buffs, view.customAll).filter(x => x.target === 'ac'));
+  const cell = v => (v === null ? '<td class="num muted">—</td>' : `<td class="num">${esc(signed(v))}</td>`);
   const rows = b.rows.map(r => `<tr><td>${esc(r.label)}${r.note ? ` <small class="muted">(${esc(r.note)})</small>` : ''}</td>
     ${r.label === 'Base' ? `<td class="num">10</td><td class="num">10</td><td class="num">10</td>` : cell(r.ac) + cell(r.touch) + cell(r.flat)}</tr>`).join('');
-  openDetail(`Armor Class ${stats.ac}`, `<table class="skill-why"><thead><tr><th></th><th class="num">AC</th><th class="num">Touch</th>
+  return `<table class="skill-why"><thead><tr><th></th><th class="num">AC</th><th class="num">Touch</th>
       <th class="num">Flat-footed</th></tr></thead><tbody>${rows}</tbody>
       <tfoot><tr><td><b>Total</b></td><td class="num"><b>${b.totals.ac}</b></td><td class="num"><b>${b.totals.touch}</b></td>
       <td class="num"><b>${b.totals.flat}</b></td></tr></tfoot></table>
     <p class="hint">Touch attacks ignore armor, shields and natural armor. Flat-footed, you lose your Dex bonus and dodge bonuses.</p>
     ${(m => (m ? `<h3>Miss chance</h3><p>${m.chance}% from ${esc(m.from.join(', '))}: an attack that hits you still misses on a d100 roll of ${m.chance} or less.</p>` : ''))(missChance(view.buffs))}
-    ${situationalHtml(view.situational?.ac)}`);
+    ${situationalHtml(view.situational?.ac)}`;
 }
 
 // Details popup for CMB and CMD (Race card).
@@ -5475,6 +5492,42 @@ function showManeuverDetails() {
     <h3>Combat Maneuver Defense</h3>${detailsTable(b.cmdRows, b.cmd, String(b.cmd))}`);
 }
 
+// What makes up maximum hit points (the HP Details and the HP popup).
+function hpDetailsHtml() {
+  const stats = view.stats;
+  const levels = view.classLevels;
+  if (!levels.length) return '<p>No class yet: hit points come from your class levels (Classes tab).</p>';
+  const table = (rows, total) => `<table class="skill-why"><tbody>${rows.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${esc(r.text)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td><b>Total</b></td><td class="num"><b>${esc(total)}</b></td></tr></tfoot></table>`;
+  // 1st level: the full hit die; later levels: the die's average (half + 1); Con at every level (at least 1 a level).
+  const con = stats.mod.con;
+  const maxHp = !!state.houseRules.maxHp;
+  const rows = [{ label: `${levels[0].name} at 1st level: full hit die (${levels[0].hit_die})`, text: String(hitDieSize(levels[0])) }];
+  for (const e of classCounts(levels.slice(1))) {
+    const each = hpForLevel(e.cls, 1, maxHp);
+    rows.push({ label: `${e.cls.name} × ${e.level} more level${e.level === 1 ? '' : 's'}: ${maxHp ? `full hit die ${each} each (Max HP house rule)` : `average ${each} each (${e.cls.hit_die} ÷ 2 + 1)`}`,
+                text: String(each * e.level) });
+  }
+  const dice = levels.reduce((n, c, i) => n + hpForLevel(c, i, maxHp), 0);
+  const withCon = levels.reduce((n, c, i) => n + Math.max(1, hpForLevel(c, i, maxHp) + con), 0);
+  rows.push({ label: `Constitution modifier (${signed(con)}) × ${levels.length} level${levels.length === 1 ? '' : 's'}${withCon - dice !== con * levels.length ? ' (at least 1 hit point a level)' : ''}`,
+              text: signed(withCon - dice) });
+  const favoredHp = view.favoredPicks.filter(p => p === 'hp').length;
+  if (favoredHp) rows.push({ label: `Favored class bonus: +1 hit point × ${favoredHp}`, text: `+${favoredHp}` });
+  if (view.haveFeats.includes('Toughness')) rows.push({ label: 'Feat: Toughness', text: `+${Math.max(3, levels.length)}` });
+  // Effects on hit points, each named (a toad familiar, false life...); what the stacking rules leave out as one line.
+  if (stats.fx.hp) {
+    const hpFx = activeBonuses(view.buffs, view.customAll).filter(x => x.target === 'hp');
+    for (const x of hpFx) rows.push({ label: `Effect: ${x.source}`, text: signed(x.value) });
+    const listed = hpFx.reduce((n, x) => n + x.value, 0);
+    if (listed !== stats.fx.hp) rows.push({ label: 'Effects of the same type do not stack', text: signed(stats.fx.hp - listed) });
+  }
+  const listed = withCon + favoredHp + (view.haveFeats.includes('Toughness') ? Math.max(3, levels.length) : 0) + stats.fx.hp;
+  if (listed !== stats.hp) rows.push({ label: 'Other', text: signed(stats.hp - listed) });
+  return table(rows, String(stats.hp))
+    + '<p class="hint">Each level after 1st gives the average of its hit die, rounded up (half the die + 1, e.g. d8 = 5). Temporary hit points (Xtra-HP) are on top of this.</p>';
+}
+
 // Details popups for the Results card: maximum hit points, base attack bonus, speed, what's worn, and load.
 function showResultDetails(key) {
   const { stats, gear } = view;
@@ -5482,35 +5535,7 @@ function showResultDetails(key) {
     <tfoot><tr><td><b>Total</b></td><td class="num"><b>${esc(total)}</b></td></tr></tfoot></table>`;
   if (key === 'speed') { showArmorWhy(app, 'speed'); return; }
   if (key === 'hp') {
-    // 1st level: the full hit die; later levels: the die's average (half + 1); Con at every level (at least 1 a level).
-    const levels = view.classLevels;
-    if (!levels.length) { openDetail('Hit points', '<p>No class yet: hit points come from your class levels (Classes tab).</p>'); return; }
-    const con = stats.mod.con;
-    const maxHp = !!state.houseRules.maxHp;
-    const rows = [{ label: `${levels[0].name} at 1st level: full hit die (${levels[0].hit_die})`, text: String(hitDieSize(levels[0])) }];
-    for (const e of classCounts(levels.slice(1))) {
-      const each = hpForLevel(e.cls, 1, maxHp);
-      rows.push({ label: `${e.cls.name} × ${e.level} more level${e.level === 1 ? '' : 's'}: ${maxHp ? `full hit die ${each} each (Max HP house rule)` : `average ${each} each (${e.cls.hit_die} ÷ 2 + 1)`}`,
-                  text: String(each * e.level) });
-    }
-    const dice = levels.reduce((n, c, i) => n + hpForLevel(c, i, maxHp), 0);
-    const withCon = levels.reduce((n, c, i) => n + Math.max(1, hpForLevel(c, i, maxHp) + con), 0);
-    rows.push({ label: `Constitution modifier (${signed(con)}) × ${levels.length} level${levels.length === 1 ? '' : 's'}${withCon - dice !== con * levels.length ? ' (at least 1 hit point a level)' : ''}`,
-                text: signed(withCon - dice) });
-    const favoredHp = view.favoredPicks.filter(p => p === 'hp').length;
-    if (favoredHp) rows.push({ label: `Favored class bonus: +1 hit point × ${favoredHp}`, text: `+${favoredHp}` });
-    if (view.haveFeats.includes('Toughness')) rows.push({ label: 'Feat: Toughness', text: `+${Math.max(3, levels.length)}` });
-    // Effects on hit points, each named (a toad familiar, false life...); what the stacking rules leave out as one line.
-    if (stats.fx.hp) {
-      const hpFx = activeBonuses(view.buffs, view.customAll).filter(x => x.target === 'hp');
-      for (const x of hpFx) rows.push({ label: `Effect: ${x.source}`, text: signed(x.value) });
-      const listed = hpFx.reduce((n, x) => n + x.value, 0);
-      if (listed !== stats.fx.hp) rows.push({ label: 'Effects of the same type do not stack', text: signed(stats.fx.hp - listed) });
-    }
-    const listed = withCon + favoredHp + (view.haveFeats.includes('Toughness') ? Math.max(3, levels.length) : 0) + stats.fx.hp;
-    if (listed !== stats.hp) rows.push({ label: 'Other', text: signed(stats.hp - listed) });
-    openDetail(`Maximum hit points ${stats.hp}`, table(rows, String(stats.hp))
-      + '<p class="hint">Each level after 1st gives the average of its hit die, rounded up (half the die + 1, e.g. d8 = 5). Temporary hit points (Xtra-HP) are on top of this.</p>');
+    openDetail(view.classLevels.length ? `Maximum hit points ${stats.hp}` : 'Hit points', hpDetailsHtml());
     return;
   }
   if (key === 'bab') {
@@ -6947,6 +6972,15 @@ async function start() {
     const inf = e.target.closest('.b-big [data-b-infuse]');
     if (inf) { popBlast(app, inf.dataset.bInfuse); return; }
     if (e.target.closest('.b-big [data-b-toggle="bladeStrike"]')) { toggleBladeStrike(); openBigCard(e.target.closest('[data-big-pop]').dataset.bigPop); return; }
+    // HP opened larger: Damage and Heal ask for the amount, Full heals and shows it again, Log lists the changes.
+    const bhp = e.target.closest('.b-big [data-b-hp]');
+    if (bhp) {
+      const k = bhp.dataset.bHp;
+      if (k === 'full') { hpChange({ current: null, temps: state.tempHp }, 'heal', view.stats.hp - (state.hpCurrent ?? view.stats.hp), 'Full'); openBigCard('hp'); }
+      else if (k === 'log') popHpLog();
+      else hpAsk(k);
+      return;
+    }
     // Ability damage or drain, − / + in the larger Abilities card.
     const hurt = e.target.closest('.b-big [data-b-hurt]');
     if (hurt) {

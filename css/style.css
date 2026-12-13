@@ -1137,8 +1137,8 @@ button.skill-details.q-details.on, button.skill-details.q-details[aria-expanded=
 .b-banner .b-hp-big > .muted { font-size: 1.2rem; }
 .b-banner .b-hp-big input { width: 4.2em; height: 44px; font-size: 1.3rem; text-align: center; }
 .b-banner .b-hp-big button:not(.q-details) { height: 44px; min-height: 44px; padding: 0 16px; font-size: 1.1rem; }
-.b-banner .b-hp-big .b-hp-damage { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.b-banner .b-hp-big .b-hp-heal { background: #1e5e2a; color: #fff; border-color: #1e5e2a; }
+.b-banner .b-hp-big .b-hp-damage, .b-vital-pop .b-hp-damage { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.b-banner .b-hp-big .b-hp-heal, .b-vital-pop .b-hp-heal { background: #1e5e2a; color: #fff; border-color: #1e5e2a; }
 .b-banner .b-hp-low > b { color: #b06a00; }
 .b-banner .b-hp-down > b { color: #b3261e; }
 .b-banner .b-hp-big > .b-hp-nl { order: 10; flex-basis: 100%; font-size: .95rem; color: #b06a00; }
@@ -1440,15 +1440,16 @@ dialog.amount-dialog { margin: 6vh auto auto; }
 .b-banner-fx .b-chips { display: contents; }
 .b-banner-fx .b-chips li { background: var(--bg, #fff); }
 .b-banner .b-banner-fx .b-addfx { margin-left: auto; min-height: 36px; padding: 0 12px; }
-/* Conditions on the banner: one-tap chips, filled when on. */
-.b-conds { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
-.b-conds .b-fx-title { font-weight: 700; margin-right: 2px; }
-.build .b-conds button.b-cond, .build .b-conds button.b-cond-more { border-radius: 16px; min-height: 34px; padding: 0 12px; font-size: 0.9rem; }
-.build .b-conds button.b-cond.on { background: var(--bad); border-color: var(--bad); color: #fff; font-weight: 700; }
-/* The fight's round on the banner: Next round, End fight, Timers, and what just ran out. */
-.b-round { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
-.build .b-round button { min-height: 36px; padding: 0 12px; font-size: 0.95rem; }
-.b-round .b-ended { color: var(--bad); font-weight: 600; }
+/* Conditions on the banner: a box like Active effects (the ones on, with ×; + Conditions lists them all). */
+.b-banner .b-condbox { margin-top: 6px; }
+.b-condbox:hover, .b-banner-fx.b-onnow:hover { border-color: var(--accent); }
+.b-condbox .b-chips li { color: var(--bad); }
+/* The fight's round in the name line, before Negative levels: a little smaller than the other banner buttons. */
+.b-round { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+.b-banner .b-round > b { font-size: 0.95rem; }
+.build .b-banner .b-round button { min-height: 32px; padding: 0 9px; font-size: 0.85rem; }
+.b-round .b-ended { color: var(--bad); font-weight: 600; font-size: 0.85rem; }
+.b-head-money { align-items: center; }
 .timers td.num { white-space: nowrap; }
 .timers td.num button { min-width: 40px; min-height: 40px; }
 /* The Conditions popup: one row per condition with what it does. */
@@ -1658,3 +1659,10 @@ table.b-hurt th, table.b-hurt td { padding: 2px 10px 2px 0; text-align: left; }
 .b-hurt-cell { display: inline-flex; align-items: center; gap: 6px; }
 .b-hurt-cell b { min-width: 2ch; text-align: center; font-size: 1.1rem; }
 .b-step { min-width: 40px; min-height: 40px; font-size: 1.15rem; padding: 0; }
+/* HP, Init and AC opened larger (app.js openBigCard): the box as on the banner, bigger, then what adds up. */
+.b-vital-pop .b-hp-big { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; background: var(--card); border: 2px solid var(--accent);
+  border-radius: 10px; padding: 8px 12px; font-weight: 700; }
+.b-vital-pop .b-hp-big > span:first-child { font-size: 1.4rem; }
+.b-vital-pop .b-hp-big > b { font-size: 2.2rem; line-height: 1.1; }
+.b-vital-pop .b-hp-big button:not(.q-details) { min-height: 44px; padding: 0 16px; font-size: 1.05rem; }
+.b-vital-pop .b-ac-sub { display: flex; flex-direction: column; }

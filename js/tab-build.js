@@ -27,7 +27,7 @@ import { familiarStats } from './familiar.js';
 import { eidolonStats } from './eidolon.js';
 import { featureHandling, HANDLING } from './feature-coverage.js';
 import { offTableFeatures } from './archetypes.js';
-import { buffById, missChance, effectDr, effectResist, speedWithEffects, QUICK_CONDITIONS, negativeLevels } from './effects.js';
+import { buffById, missChance, effectDr, effectResist, speedWithEffects, negativeLevels } from './effects.js';
 import { abilityHurtWarnings } from './ability-damage.js';
 import { buffRounds } from './rounds.js';
 import { featShort, traitShort, firstSentence } from './short-rules.js';
@@ -70,7 +70,17 @@ export function renderBuild(app, view, parts) {
   // Negative levels first (app.js popNegLevels: − / + and what they do), highlighted while there are any.
   const neg = negativeLevels(state.buffs);
   const negChip = `<button type="button" class="b-chip${neg ? ' b-neg-on' : ''}" data-b-neg title="Negative levels"><small>Negative levels</small> ${neg}</button>`;
-  const headMoney = `<span class="b-head-money">${negChip}<button type="button" class="b-chip" data-b-xp title="Experience"><small>XP</small> ${xp.xp.toLocaleString('en-US')}${xp.next !== null
+  // The fight's round, before Negative levels: Next round counts every timed effect down (one that runs out switches
+  // off and is named here), End fight, and Timers to change how many rounds each has left.
+  const ended = app.roundEnded?.() || [];
+  const bannerRound = `<span class="b-round"><b>${state.round ? `Round ${state.round}` : 'Fight'}</b>
+    <button type="button" class="primary" data-b-next-round>${state.round ? 'Next round' : 'Start round 1'}</button>
+    ${state.round ? '<button type="button" data-b-end-fight>End fight</button>' : ''}
+    <button type="button" data-b-timers>Timers</button>
+    <button type="button" data-b-turn-help>Turn help</button>
+    <button type="button" data-b-rolls>Rolls</button>
+    ${ended.length && state.round ? `<span class="b-ended">Ended: ${esc(ended.join(', '))}</span>` : ''}</span>`;
+  const headMoney = `<span class="b-head-money">${bannerRound}${negChip}<button type="button" class="b-chip" data-b-xp title="Experience"><small>XP</small> ${xp.xp.toLocaleString('en-US')}${xp.next !== null
       ? `<small class="muted"> / ${xp.next.toLocaleString('en-US')}</small>` : ''}${xp.ready ? ' <small class="b-ready">level up</small>' : ''}</button>
     <button type="button" class="b-chip" data-b-wealth title="Wealth"><small>Wealth</small> ${money ? esc(formatGp(money.left)) : '…'}</button></span>`;
   const deity = data.deitiesById?.get(state.deity);
@@ -109,7 +119,7 @@ export function renderBuild(app, view, parts) {
   // The last damage or healing (the hit point log), under the number: tap Log for the rest and to take one back.
   const last = state.hpLog?.[0];
   const lastHp = last ? `<span class="muted b-hp-last">Last: ${esc(hpLogWords(last))}${last.note ? ` (${esc(last.note)})` : ''}</span>` : '';
-  const hpBox = `<div class="b-hp b-hp-big${hpState}"><span>HP</span><b>${hp}</b><span class="muted">/ ${stats.hp}${temp ? ` +${temp} temp` : ''}</span>${nlNote}
+  const hpBox = `<div class="b-hp b-hp-big${hpState}" data-big="hp"><span>HP</span><b>${hp}</b><span class="muted">/ ${stats.hp}${temp ? ` +${temp} temp` : ''}</span>${nlNote}
           <button type="button" class="b-hp-damage" data-b-hp="damage">Damage</button><button type="button" class="b-hp-heal" data-b-hp="heal">Heal</button>
           <button type="button" data-b-hp="full">Full</button>${state.hpLog?.length ? '<button type="button" data-b-hp="log">Log</button>' : ''}${plus('result', 'hp', 'hit points')}${lastHp}</div>`;
   // Languages under the numbers: tap to choose them (app.js popLanguages); how many are still to choose, or too many.
@@ -118,7 +128,7 @@ export function renderBuild(app, view, parts) {
   const langLine = L ? `<p class="b-langs"><button type="button" class="link" data-b-langs><b>Languages</b></button> ${esc(L.known.join(', ') || 'none yet')}${toChoose > 0
     ? ` <small class="muted">(${toChoose} more to choose)</small>` : ''}${L.problems.length ? ' <small class="warning">⚠ too many</small>' : ''}</p>` : '';
   // AC in a white box like Init's, beside it.
-  const acBox = `<div class="b-hp-big b-ac b-ac-big"><span>AC</span><b>${stats.ac}</b><span class="muted b-ac-sub"><span>touch ${stats.touch}</span> <span>flat-footed ${stats.flatFooted}</span></span>${plus('ac', '', 'AC')}</div>`;
+  const acBox = `<div class="b-hp-big b-ac b-ac-big" data-big="ac"><span>AC</span><b>${stats.ac}</b><span class="muted b-ac-sub"><span>touch ${stats.touch}</span> <span>flat-footed ${stats.flatFooted}</span></span>${plus('ac', '', 'AC')}</div>`;
   // The banner's row of numbers (under AC): saves, BAB, CMB with CMD, speed (and a fly speed), each with its d20 and ?.
   const num = (label, value, rollHtml = '', plusHtml = '', note = '') => `<span class="b-num"><span>${label}</span><b>${value}</b>${note ? `<span class="muted">${note}</span>` : ''}${rollHtml}${plusHtml}</span>`;
   const bSave = (label, key) => num(label, signed(stats[key]), roll(check(label, stats[key]), label), plus('save', { fort: 'Fortitude', ref: 'Reflex', will: 'Will' }[key], label));
@@ -174,22 +184,12 @@ export function renderBuild(app, view, parts) {
   const bannerFx = `<div class="b-banner-fx b-onnow"><span class="b-fx-title">Active effects</span>${onNow.length
       ? `<ul class="b-chips">${onNow.map(x => `<li>${esc(x.name)}${x.off ? `<button type="button" class="link" data-b-off="${esc(x.off)}" aria-label="Switch off ${esc(x.name)}">×</button>` : ''}</li>`).join('')}</ul>`
       : '<span class="muted">nothing on</span>'}<button type="button" class="b-addfx">+ Add effects</button></div>`;
-  // Conditions: one tap switches each on or off (its penalties count at once); the common ones here, the rest (and any
-  // of them that's on) behind More.
-  const condOn = new Set(state.buffs.filter(x => x.on !== false && isCondition(x.id)).map(x => x.id));
-  const condIds = [...QUICK_CONDITIONS, ...[...condOn].filter(id => !QUICK_CONDITIONS.includes(id))];
-  const bannerCond = `<div class="b-conds"><span class="b-fx-title">Conditions</span>${condIds.map(id => `<button type="button" class="b-cond${condOn.has(id) ? ' on' : ''}" data-b-cond="${esc(id)}" aria-pressed="${condOn.has(id)}">${esc(buffById.get(id).name)}</button>`).join('')}
-    <button type="button" class="b-cond-more" data-b-cond-more>More…</button></div>`;
-  // The fight's round: Next round counts every timed effect down (one that runs out switches off and is named here),
-  // End fight, and Timers to change how many rounds each has left.
-  const ended = app.roundEnded?.() || [];
-  const bannerRound = `<div class="b-round"><b>${state.round ? `Round ${state.round}` : 'Fight'}</b>
-    <button type="button" class="primary" data-b-next-round>${state.round ? 'Next round' : 'Start round 1'}</button>
-    ${state.round ? '<button type="button" data-b-end-fight>End fight</button>' : ''}
-    <button type="button" data-b-timers>Timers</button>
-    <button type="button" data-b-turn-help>Turn help</button>
-    <button type="button" data-b-rolls>Rolls</button>
-    ${ended.length && state.round ? `<span class="b-ended">Ended: ${esc(ended.join(', '))}</span>` : ''}</div>`;
+  // Conditions, in a box like Active effects: only the ones on, each with × to switch it off; a tap, or + Conditions,
+  // opens them all (app.js popConditions) to switch on with one tap.
+  const condOn = state.buffs.filter(x => x.on !== false && isCondition(x.id)).map(x => x.id);
+  const bannerCond = `<div class="b-banner-fx b-condbox"><span class="b-fx-title">Conditions</span>${condOn.length
+      ? `<ul class="b-chips">${condOn.map(id => `<li>${esc(buffById.get(id).name)}<button type="button" class="link" data-b-cond="${esc(id)}" aria-label="Switch off ${esc(buffById.get(id).name)}">×</button></li>`).join('')}</ul>`
+      : '<span class="muted">none</span>'}<button type="button" class="b-addfx" data-b-cond-more>+ Conditions</button></div>`;
 
   // Daily uses: a running total beside each; tapping opens the popup to check them off.
   const daily = dailyUses(view, { spellTables: parts.spontaneous, bladebound: parts.bladebound, powers: parts.powers, items: parts.itemUses });
@@ -516,7 +516,11 @@ export function renderBuild(app, view, parts) {
   const heroPts = state.houseRules.actionPoints && !state.antihero
     ? `<div class="b-hp-big b-hero-big" role="button" tabindex="0" title="Spend a hero point"><span>Hero<br>points</span><b>${state.heroPoints ?? 1}</b>${plus('hero', '', 'hero points')}</div>` : '';
   // Initiative in a box like HP's, beside it (the two things every fight starts with).
-  const initBox = `<div class="b-hp-big b-init-big"><span>Init</span><b>${signed(init)}</b>${roll(check('Initiative', init), 'initiative')}${plus('init', '', 'initiative')}</div>`;
+  const initBox = `<div class="b-hp-big b-init-big" data-big="init"><span>Init</span><b>${signed(init)}</b>${roll(check('Initiative', init), 'initiative')}${plus('init', '', 'initiative')}</div>`;
+  // HP, Init and AC open larger on a tap (app.js popVital adds what makes up each number).
+  bigCards.hp = { title: 'Hit points', html: hpBox };
+  bigCards.init = { title: 'Initiative', html: initBox };
+  bigCards.ac = { title: 'Armor Class', html: acBox };
   const extras = `${pools}
     ${daily.length ? '<span class="b-pool"><button type="button" data-b-uses="">Daily uses…</button><button type="button" data-b-newday>New day</button></span>' : ''}`;
   // A portrait beside HP and Init.
@@ -527,7 +531,7 @@ export function renderBuild(app, view, parts) {
     : `<button type="button" class="b-portrait" data-b-portrait aria-label="Add a character portrait" title="Add a portrait">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="23" r="12"/><path d="M10 60c2-14 11-21 22-21s20 7 22 21z"/></svg>
       <span>${esc(initials)}</span></button>`;
-  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab" data-big="abilities" title="Tap for ability damage and drain">${abilityRows}${hurtNote}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRound}${bannerRes}</div></div></div>
+  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab" data-big="abilities" title="Tap for ability damage and drain">${abilityRows}${hurtNote}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRes}</div></div></div>
     <div class="b-main">
       <div>${left[1]}${comps}${left[2]}
         ${features ? card('Class features and choices', featureSummary, tap('features')) : ''}${notesCard}</div>
