@@ -79,7 +79,7 @@
         <summary class="tab-tool" title="Jump to a card on this tab">≡ On this tab</summary>
         <div class="tab-jump-list" id="tab-jump-list" role="menu"></div>
       </details>
-      <!-- Play mode: only the Character tab (a finished character opens this way); Play again brings the rest back. -->
+      <!-- Play mode: the Character tab for the table, Play outlined; every tab stays (a finished character opens this way). -->
       <button type="button" class="tab-tool" id="play-toggle" aria-pressed="false">▶ Play</button>
       <!-- Colors: Auto (follows the device), Light or Dark, kept on this device. -->
       <button type="button" class="tab-tool" id="theme-toggle">◐ Auto</button>
@@ -489,12 +489,12 @@
             <li><b>Swipe between tabs</b> (iPad or a touch screen): a quick sideways swipe with one finger goes to the next tab
               (swipe left) or the one before (swipe right), in the order of the tab bar; it stops at the first and last tab.
               It doesn't swipe when the stroke starts in a box you type in, a list you pick from, a popup, the tab bar or a wide
-              table that scrolls sideways itself, nor in play mode (there's only one tab).</li>
-            <li><b>Play mode</b> shows only the <b>Character</b> tab, for the table. A finished character (one with a class and
+              table that scrolls sideways itself, nor in play mode (so a stray swipe at the table doesn't leave the Character tab).</li>
+            <li><b>Play mode</b> opens the <b>Character</b> tab, for the table. A finished character (one with a class and
               nothing left to choose on any tab, spells aside) opens this way; one still being built opens on the tabs. Tap
-              <b>▶ Play</b> at the end of the tabs to switch it on (it stays <b>▶ Play</b>, outlined in a thick border while it's on), and tap it again to bring every tab back. Play turns blue
-              when something is left to do (a level to add, a spell to choose: its tooltip says what), and going to another tab
-              from a window (Go to Feats...) brings the tabs back by itself.</li>
+              <b>▶ Play</b> in the tab bar to switch it on: it's outlined in a thick border while it's on, and every other tab stays in
+              the bar (each tinted when it has something left to do). Tap Play again, or any other tab (or go to one from a window,
+              Go to Feats...), to leave it. While it's on, swiping the page doesn't change tabs.</li>
             <li><b>Picking up where you left off</b>: the app reopens on the character you had open, on the same tab (or in
               play mode) and scrolled to the same place, even when opened from its icon on the home screen. Each character
               keeps its own place, so switching to another character and back returns you to where you were on it. A

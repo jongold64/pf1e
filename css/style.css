@@ -316,7 +316,6 @@ button.link { border: 0; background: none; color: var(--accent); min-height: 0; 
 .tabs .tab-tool:disabled { opacity: .45; }
 /* What's next: tinted like a tab with something to do. */
 .tabs #next-todo { background: var(--todo-bg); }
-body.play .tabs [data-tab]:not([data-tab="build"]) { display: none; }
 .tabs button.todo { background: var(--todo-bg); }
 .tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 .tabs button.todo[aria-selected="true"] { box-shadow: inset 0 -4px 0 var(--todo-bg); }
