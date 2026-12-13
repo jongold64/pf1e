@@ -984,6 +984,7 @@ function addCharacter(character, changed = new Date().toISOString()) {
 function initCharacterBar() {
   $('char-select').addEventListener('click', () => popCharacters());
   $('char-about').addEventListener('click', popAbout);
+  $('char-notes').addEventListener('click', () => popNotes());
   $('char-new').addEventListener('click', () => { save(); addCharacter(null); });
   $('char-copy').addEventListener('click', () => {
     save();
@@ -1572,7 +1573,6 @@ function initBuild() {
     }
   });
   box.addEventListener('input', e => {
-    if (e.target.id === 'b-notes') { state.notes = e.target.value.slice(0, 5000); save(); }
   });
   // The XP and Wealth popups: their buttons change the numbers and the popup shows them again.
   $('detail-body').addEventListener('click', e => {
@@ -1856,7 +1856,7 @@ function popFeatsCard(search = '') {
   if (search) body.querySelector('.feat-look').focus();
 }
 
-// Notes (the Notes card): a box to write in (saved as you type) and 📝 Log notes beside Close, which saves what's in it
+// Notes (the 📝 Notes button at the end of the character's row at the top): a box to write in (saved as you type) and 📝 Log notes beside Close, which saves what's in it
 // as a dated entry and empties the box; then the saved notes, newest first: tap one to read it (Back to notes, Delete).
 const noteWhen = at => new Date(at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 function popNotes() {
@@ -7214,12 +7214,11 @@ async function start() {
     }
     openBigCard(t.closest('[data-big-pop]').dataset.bigPop);
   });
-  // Notes, larger: saved as you type, and the card's box keeps up.
+  // The Notes popup's box: saved as you type.
   $('detail-body').addEventListener('input', e => {
     if (e.target.dataset.bigNotes === undefined) return;
     state.notes = e.target.value.slice(0, 5000);
     save();
-    if ($('b-notes')) $('b-notes').value = state.notes;
   });
   // Guide buttons: Export / Import (the same as the header's), and Copy for a browser settings address.
   document.addEventListener('click', e => {

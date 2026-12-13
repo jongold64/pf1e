@@ -56,7 +56,6 @@ export function renderBuild(app, view, parts) {
   const { state, data } = app;
   const { stats, race } = view;
   const box = $('build');
-  const notesFocused = document.activeElement?.id === 'b-notes';
   const { cmb, cmd } = combatManeuvers(stats, view.size, view.haveFeats);
   const init = initiative(stats, view.haveFeats, view.traitFx.initiative);
   const hp = currentHp(state.hpCurrent, stats.hp);
@@ -494,12 +493,7 @@ export function renderBuild(app, view, parts) {
   bigCards.about = { title: 'About', html: `<dl class="b-about">${aboutRows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     ${det.story ? `<h4 class="b-sub">Appearance and backstory</h4>${paragraphs(det.story)}` : ''}
     ${detRows.length || det.story ? '' : '<p class="hint">Player, campaign, looks and backstory are filled in on the Build tab\u2019s Character card.</p>'}` };
-  // Notes: the box to write in; tapping the card (not the box) opens it with 📝 Log notes and the saved notes.
-  const logged = (state.notesLog || []).length;
-  const notesCard = card('Notes', `<textarea id="b-notes" rows="5" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>
-    <p class="hint">${logged ? `${logged} saved note${logged === 1 ? '' : 's'}: tap the card to see them or log this one.` : 'Tap the card to log a note with the date and time.'}</p>`, tap('notes'));
-  // On the left, by how often each is used at the table: Actions, companions, Defense, class features, then About and
-  // Notes; on the right every skill, in full (no scrolling), then feats and traits, then Gear.
+  // (Notes open from the 📝 Notes button at the end of the character's row of buttons at the top: app.js popNotes.)
   // The highlighted row's extras: initiative, hero points, the class's main pools (what's left; tap to check them off),
   // each caster's spell DC and concentration, and the Daily uses popup / New day.
   const MAIN_POOL = /^(Rage|Bloodrage|Bardic performance|Raging song|Ki pool|Grit|Panache|Arcane pool|Arcane reservoir|Phrenic pool|Inspiration|Bombs|Blessings|Fervor|Channel|Lay on hands|Touch of corruption|Smite|Judgment|Challenge|Wild shape)/i;
@@ -529,16 +523,13 @@ export function renderBuild(app, view, parts) {
     <button type="button" data-b-big-open="feats">Feats</button><button type="button" data-b-big-open="features">Class</button>
     <button type="button" data-b-big-open="defense">Defense</button><button type="button" data-b-big-open="gear">Gear</button></div>`;
   box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab" data-big="abilities" title="Tap for ability damage and drain">${abilityRows}${hurtNote}</div>${picButtons}</div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRes}</div></div></div>
-    <div class="b-main b-main-one">
-      <div>${comps}${notesCard}</div>
-    </div>`;
+    ${comps ? `<div class="b-main b-main-one"><div>${comps}</div></div>` : ''}`;
   fitCards(box, true);
   // Fit them again when the screen turns or the window changes width.
   if (!box.dataset.fitWatch) {
     box.dataset.fitWatch = '1';
     new ResizeObserver(() => fitCards(box)).observe(box);
   }
-  if (notesFocused) { const n = $('b-notes'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
 }
 
 // Every card uses the room it has: it's scaled up (CSS zoom, 1 to 1.45) as far as its rows still fit on one line:

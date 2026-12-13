@@ -70,11 +70,13 @@ h1 { margin: 0; font-size: 1.5rem; color: var(--accent); white-space: nowrap; fl
 .slide-row > * { flex: none; }
 header .char-buttons { flex: 1 1 100%; min-width: 0; padding-bottom: 2px; }
 header .char-buttons[hidden] { display: none; }
-header .char-buttons button { min-height: 40px; padding: 0 16px; white-space: nowrap; font-size: 1rem; }
+header .char-buttons button { min-height: 40px; padding: 0 14px; white-space: nowrap; font-size: 1rem; }
 /* Delete: last and red, so it isn't tapped by mistake. */
 header .char-buttons .char-delete { background: var(--card); color: var(--bad); border: 1px solid var(--bad); margin-left: 8px; }
 /* Export's 📁 folder button (the folder's name is in its tooltip). */
 header .char-buttons .char-folder { padding: 0 12px; }
+/* Notes: after Delete, with room between them. */
+header .char-buttons .char-notes { margin-left: 14px; }
 h2 { margin: 0 0 10px; font-size: 1.1rem; }
 
 main {
@@ -1038,7 +1040,6 @@ table.srd-table caption { text-align: left; font-weight: 600; padding: 4px 0; }
 .b-spell-level { margin: 3px 0; }
 .b-cast { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; }
 .b-mini { display: flex; flex-wrap: wrap; gap: 2px 12px; }
-#b-notes { width: 100%; font: inherit; }
 .b-daily .b-ticks input { margin: 2px; width: 18px; height: 18px; }
 .b-daily tr.b-focus td { background: color-mix(in srgb, var(--accent) 8%, transparent); }
 #tab-build .build { grid-column: 1 / -1; width: 100%; }
