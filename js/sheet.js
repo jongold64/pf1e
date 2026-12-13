@@ -100,7 +100,8 @@ export function buildSheet({ app, view, name, weapons, skills, moneyRows, featLa
     if (!t || !t.rows.length) return '';
     const showKnown = t.rows.some(r => r.known !== null);
     const showPrepared = t.rows.some(r => r.prepared !== null);
-    return `<h3>${esc(c.cls.name)} (caster level ${c.effectiveLevel})</h3>` + table(
+    const neg = stats.fx?.negLevels || 0;
+    return `<h3>${esc(c.cls.name)} (caster level ${Math.max(0, c.effectiveLevel - neg)}${neg ? `, with ${neg} negative level${neg === 1 ? '' : 's'}` : ''})</h3>` + table(
       ['Level', 'Per day', ...(showKnown ? ['Known'] : []), ...(showPrepared ? ['Prepared'] : [])],
       t.rows.map(r => [ORDINAL[r.spellLevel], !r.canCast ? '—' : r.spellLevel === 0 && r.base === null ? 'at will' : (r.total ?? '—'),
         ...(showKnown ? [r.known ?? '—'] : []), ...(showPrepared ? [r.prepared ?? '—'] : [])]));

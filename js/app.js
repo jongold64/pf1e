@@ -16,6 +16,7 @@ import { proficiencyTest, weaponWeight, WEAPON_SIZES, setAmmoData, AMMO_MATERIAL
 import { tickUsed, boxGroups, MAX_BOXES } from './consumables.js';
 import { nextRound, buffRounds, buffSpell } from './rounds.js';
 import { rest, durationHours } from './rest.js';
+import { tidyAbilityHurt, changeAbilityHurt, healAbilityDamage, abilityHurtWarnings } from './ability-damage.js';
 import { setUntrainedOk,
   SKILLS, SKILL_FEATS, CRAFTS, skillBreakdown, splitSkill, skillInfo, classSkillTest, skillRanksAvailable, skillRanksByLevel, racialSkillBonuses, skillTotal, setCustomSkills } from './skills.js';
 import { armorEffects, speedInArmor, withRacialMaxDex, armorAttackPenalty } from './armor.js';
@@ -65,7 +66,7 @@ import { popSource, itemRowChange, itemRowClick, ownedSources } from './item-row
 import { ownedItemUses } from './item-uses.js';
 import { DEITY_CLASSES, NO_DEITY, deityDomainWhy, favoredWeaponIds, blessingWhy, blessingUses } from './deities.js';
 import { archetypeChoices, archetypeChoiceEffects, kensaiEffects, diminishedSpellcasting, blackBlade, choiceSources } from './archetype-choices.js';
-import { buffById, BONUS_TYPES, TARGETS, SKILL_TARGET_NAMES, effectTotals, shiftSize, activeBonuses, countedBonuses, setEffectMods, missChance, effectSpends, speedWithEffects, toggleCondition, ALL_CONDITIONS } from './effects.js';
+import { buffById, BONUS_TYPES, TARGETS, SKILL_TARGET_NAMES, effectTotals, shiftSize, activeBonuses, countedBonuses, setEffectMods, missChance, effectSpends, speedWithEffects, toggleCondition, ALL_CONDITIONS, negativeLevels, setNegativeLevels } from './effects.js';
 import { FLAWS, flawById, flawEffects } from './flaws.js';
 import { talentSlots, talentOptions, ruleOf, pluralOf, archetypeEffects, featTalentSlots, withBasicTalent, invocationTalents } from './talents.js';
 import { initEffects } from './tab-effects.js';
@@ -155,6 +156,7 @@ let alsoItems = [];  // the Feats tab's "From your class" list, for its popups
 const state = {
   name: '',                  // the player's name for the character; '' shows "Human Fighter 1" instead
   hpCurrent: null,           // current hit points during play; null means full
+  abilityHurt: {},           // ability damage and drain: { str: { damage, drain } } (ability-damage.js; Character tab, Abilities)
   burn: 0,                   // a kineticist's points of burn now (burn.js); a new day clears it
   buffer: 0,                 // points in a kineticist's internal buffer (6th level); they stay until spent
   blastPlan: { form: '', substance: '', meta: [], gather: 0, focus: 1 }, // the kineticist's infusions and metakinesis on her next blast (burn.js blastPlan)
@@ -391,6 +393,7 @@ function load(saved) {
   // A portrait: only a picture's data URL of a sensible size.
   state.portrait = typeof state.portrait === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(state.portrait) && state.portrait.length < 400000 ? state.portrait : '';
   if (!Number.isInteger(state.hpCurrent)) state.hpCurrent = null;
+  state.abilityHurt = tidyAbilityHurt(state.abilityHurt);
   state.burn = Number.isInteger(state.burn) && state.burn > 0 ? Math.min(40, state.burn) : 0;
   state.buffer = Number.isInteger(state.buffer) && state.buffer > 0 ? Math.min(3, state.buffer) : 0;
   state.blastPlan = tidyBlastPlan(state.blastPlan);
@@ -1421,6 +1424,7 @@ function initBuild() {
     if (e.target.closest('.b-hero-big')) { popHeroPoints(); return; }
     if (e.target.closest('[data-b-langs]')) { popLanguages(); return; }
     if (e.target.closest('[data-b-xp]')) { popXp(); return; }
+    if (e.target.closest('[data-b-neg]')) { popNegLevels(); return; }
     if (e.target.closest('[data-b-wealth]')) { popWealth(); return; }
     if (e.target.closest('[data-b-kiw-off]')) { update({ kiWeapons: { ...state.kiWeapons, on: false } }); return; }
     // Arcane pool, divine bond, fiendish boon, sacred weapon (weapon-bonds.js): the same, in their own popup.
@@ -1937,7 +1941,7 @@ const newDayChanges = () => ({ daily: {}, prepared: newDayPrepared(state.prepare
 function popRest() {
   openDetail('New day', `<p>A night's rest heals <b>${view.level}</b> hit point${view.level === 1 ? '' : 's'} (your character level), a full
       day and night of bed rest <b>${2 * view.level}</b>. Effects that last less than the rest run out, fatigue goes away
-      (exhaustion eases to fatigue), and the fight ends.</p>
+      (exhaustion eases to fatigue), ability damage heals (1 point of each ability a night, 2 after bed rest), and the fight ends.</p>
     <p>Daily uses, prepared spells' cast boxes and burn start over either way.</p>`, [
     { label: 'Rest 8 hours', primary: true, run: () => restNow(false) },
     { label: 'Full day of bed rest', run: () => restNow(true) },
@@ -1952,7 +1956,10 @@ async function restNow(bedRest) {
   undoName = 'the rest';
   const entry = { id: `${Date.now().toString(36)}rest`, kind: 'heal', amount: r.healed || 0, note: bedRest ? 'Full day of bed rest' : 'Rest 8 hours',
     ...hpDiff({ current: state.hpCurrent, temps: state.tempHp }, { current: r.hpCurrent, temps: state.tempHp }, view.stats.hp) };
-  update({ ...newDayChanges(), hpCurrent: r.hpCurrent, buffs: r.buffs, round: 0, hpLog: logHp(state.hpLog, entry) });
+  // Ability damage heals too: 1 point of each a night, 2 after bed rest (drain stays).
+  const ab = healAbilityDamage(state.abilityHurt, bedRest);
+  update({ ...newDayChanges(), hpCurrent: r.hpCurrent, buffs: r.buffs, round: 0, hpLog: logHp(state.hpLog, entry), abilityHurt: ab.hurt });
+  const abHealed = Object.entries(ab.healed).map(([a, n]) => `${ABILITY_NAMES[a]} ${n}`);
   const names = ids => ids.map(id => buffById.get(id)?.name || id).join(', ');
   const ended = r.ended.filter(id => id !== 'fatigued' && id !== 'exhausted');
   openDetail(bedRest ? 'Rested a full day' : 'Rested 8 hours', `<ul class="plain-list">
@@ -1961,9 +1968,9 @@ async function restNow(bedRest) {
       ${ended.length ? `<li>Ran out: ${esc(names(ended))}.</li>` : ''}
       ${r.fatigue ? `<li>${esc(r.fatigue[0].toUpperCase() + r.fatigue.slice(1))}.</li>` : ''}
       ${r.kept.length ? `<li>Still on, as they can last longer than the rest: ${esc(names(r.kept))}. Switch off any that have run out.</li>` : ''}
+      ${abHealed.length ? `<li>Ability damage healed: ${esc(abHealed.join(', '))}.</li>` : ''}
     </ul>
-    <p class="hint">Ability damage isn't tracked here: it heals 1 point a night (2 after bed rest), so raise a damaged score
-      yourself. Undo takes the whole rest back.</p>`);
+    <p class="hint">Undo takes the whole rest back.</p>`);
 }
 
 // Preview before choosing (preview.js): the numbers the sheet shows (ability scores, hit points, AC, saves, initiative,
@@ -3386,7 +3393,7 @@ function skillTotalFor(name) {
   const featNames = skillFeatNames();
   return skillTotal({ name, ranks: state.skills[name] || 0, scores: view.stats.scores, isClassSkill,
                       racialBonuses: racialSkillBonuses(view.race), featNames, checkPenalty: view.gear.checkPenalty,
-                      traitBonuses: view.traitFx.skills, effectBonus: view.stats.fx.skills + oneSkillFx(name) + flawSkill(name), size: view.size });
+                      traitBonuses: view.traitFx.skills, effectBonus: view.stats.fx.skills + oneSkillFx(name) + flawSkill(name), size: view.size, damage: view.stats.damage });
 }
 
 // A flaw's penalty on a skill: Feeble (Str, Dex and Con skills) and Inattentive (Perception).
@@ -3419,14 +3426,16 @@ function showAbilityDetails(a) {
     ...(racial ? [[`${race.name}${race.flexible_ability_bonus ? ' (your choice of ability)' : ''}`, signed(racial)]] : []),
     ...(incLevels.length ? [[`Ability increase${incLevels.length > 1 ? 's' : ''} at level ${incLevels.join(', ')}`, signed(incLevels.length)]] : []),
     ...fx.map(x => [`${x.source} (${x.type})${x.counts ? '' : ': doesn\u2019t count, a bigger bonus of this type is on'}`, x.counts ? signed(x.value) : `(${signed(x.value)})`]),
+    ...(stats.drain[a] ? [['Ability drain (Abilities on the Character tab)', signed(-stats.drain[a])]] : []),
   ];
+  const dmg = stats.damage[a] || 0;
   const checkFx = stats.fx.checks + (view.flawFx.checks[a] || 0);
   const check = stats.mod[a] + checkFx;
   const skills = SKILLS.filter(s => s.ability === a).map(s => s.name);
   openDetail(`${ABILITY_NAMES[a]} ${stats.scores[a]} (${signed(stats.mod[a])})`, `
     <table class="skill-why"><tbody>${rows.map(([l, v]) => `<tr><td>${esc(l)}</td><td class="num">${esc(v)}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td><b>Score</b></td><td class="num"><b>${stats.scores[a]}</b></td></tr>
-        <tr><td><b>Modifier</b> (score − 10, halved, rounded down)</td><td class="num"><b>${esc(signed(stats.mod[a]))}</b></td></tr></tfoot></table>
+        <tr><td><b>Modifier</b> (score − 10, halved, rounded down${dmg ? `; ${dmg} ability damage: ${signed(-Math.floor(dmg / 2))}` : ''})</td><td class="num"><b>${esc(signed(stats.mod[a]))}</b></td></tr></tfoot></table>
     <p><b>${esc(ABILITY_NAMES[a])} check:</b> d20 ${esc(signed(check))}${checkFx ? ` (modifier ${esc(signed(stats.mod[a]))}, ${esc(signed(checkFx))} from effects and flaws)` : ''}
       ${rollButton({ title: `${ABILITY_NAMES[a]} check`, check: ABILITY_NAMES[a], plain: true, groups: [{ attacks: [check] }] })}</p>
     <h3>What it's used for</h3>
@@ -3643,7 +3652,7 @@ function computeView() {
     race, classLevels, favoredClassId, baseScores: state.base, flexibleChoice,
     increases: state.increases, favoredPicks,
     featBonuses: withCrossblooded(withTraitSaves(featEffects(chosen.map(f => f.name), classLevels.length), traitFx)), gear: gearNow,
-    effects, size, uncanny: uncannyDodge(counts), maxHp: !!state.houseRules.maxHp,
+    effects, size, uncanny: uncannyDodge(counts), maxHp: !!state.houseRules.maxHp, abilityHurt: state.abilityHurt,
   });
   // Encumbrance house rule: the load from everything carried limits Dex and adds a check penalty like armor does
   // (the worse of the two counts, they don't add up). Strength doesn't depend on gear, so it comes from a first pass.
@@ -5668,7 +5677,7 @@ function renderSkills(race, classes, scores, featNames) {
     const ranks = state.skills[name] || 0;
     const b = skillBreakdown({ name, ranks, scores, isClassSkill: isClassSkill(name), racialBonuses: racial, raceName: race.name,
       featNames, checkPenalty, traits: view.traits, effects: activeBonuses(view.buffs, view.customAll).filter(x => x.target === 'skills' || x.target === oneSkillKey(name)),
-      effectTotal: view.stats.fx.skills + oneSkillFx(name), size: view.size });
+      effectTotal: view.stats.fx.skills + oneSkillFx(name), size: view.size, damage: view.stats.damage });
     if (flawSkill(name)) { b.lines.push({ label: 'Flaw (Feeble or Inattentive)', value: flawSkill(name) }); b.total += flawSkill(name); }
     const info = skillInfo(name);
     openDetail(`${name} ${signed(b.total)}`, `
@@ -5691,7 +5700,7 @@ function renderSkills(race, classes, scores, featNames) {
 
     // A family row (plain "Craft") holds the box for adding specialties; ranks go on the specialties.
     if (info.family && !specialty) {
-      const untrained = skillTotal({ name, ranks: 0, scores, isClassSkill: false, checkPenalty, effectBonus: view.stats.fx.skills + oneSkillFx(name) + flawSkill(name), size: view.size });
+      const untrained = skillTotal({ name, ranks: 0, scores, isClassSkill: false, checkPenalty, effectBonus: view.stats.fx.skills + oneSkillFx(name) + flawSkill(name), size: view.size, damage: view.stats.damage });
       return `<tr class="family" data-row-skill="${esc(name)}">
         <td><div class="skill-name">${esc(name)} ${tags}
           <button type="button" class="add-specialty-button" data-open-specialty="${esc(name)}">+ Add a ${esc(name === 'Craft' ? 'craft' : name === 'Perform' ? 'type of performance' : 'profession')}</button></div></td>
@@ -5702,7 +5711,7 @@ function renderSkills(race, classes, scores, featNames) {
 
     const ranks = state.skills[name] || 0;
     const t = skillTotal({ name, ranks, scores, isClassSkill: classSkill, racialBonuses: racial, featNames, checkPenalty,
-                            traitBonuses: view.traitFx.skills, effectBonus: view.stats.fx.skills + oneSkillFx(name) + flawSkill(name), size: view.size });
+                            traitBonuses: view.traitFx.skills, effectBonus: view.stats.fx.skills + oneSkillFx(name) + flawSkill(name), size: view.size, damage: view.stats.damage });
     return `<tr${specialty ? ' class="specialty"' : ''} data-row-skill="${esc(name)}">
       <td><div class="skill-name">${esc(name)} ${tags}
           ${specialty ? `<button type="button" class="link" data-remove-specialty="${esc(name)}" aria-label="Remove ${esc(name)}">remove</button>` : ''}
@@ -6198,6 +6207,27 @@ function heroClick(e) {
   return false;
 }
 const popHeroPoints = () => openDetail('Hero points', `<div class="hero-pop">${heroPanel()}</div>`);
+
+// The Negative levels popup (Negative levels on the Character tab's banner): − / + and what they do. They're the
+// Energy drained effect (effects.js setNegativeLevels), so they count wherever effects do.
+function popNegLevels() {
+  const n = negativeLevels(state.buffs);
+  const level = view.level;
+  openDetail('Negative levels', `<div class="neg-pop">
+    <div class="neg-count"><button type="button" data-neg="-1"${n ? '' : ' disabled'} aria-label="One fewer">−</button>
+      <b>${n}</b><button type="button" data-neg="1" aria-label="One more">+</button></div>
+    ${level && n >= level ? `<p class="warning">⚠ As many negative levels as your character level (${level}): your character dies.</p>` : ''}
+    <p>Each negative level (energy drain from undead, enervation...) gives, and these are counted on your numbers:</p>
+    <ul class="plain-list"><li>−1 on attack rolls, saving throws, skill checks and ability checks, and on CMB and CMD;</li>
+      <li>−5 hit points;</li><li>−1 caster level (spell numbers, concentration).</li></ul>
+    <p class="hint">Also −1 effective level wherever your level sets a number (a class feature's dice, uses or DC): take that off
+      yourself. A day after a temporary negative level, make a Fortitude save for each (DC 10 + half the attacker's Hit Dice + its
+      Charisma modifier): success removes it, failure makes it permanent. Restoration spells remove them.</p></div>`);
+  $('detail-body').querySelectorAll('[data-neg]').forEach(b => b.addEventListener('click', () => {
+    update({ buffs: setNegativeLevels(state.buffs, n + Number(b.dataset.neg)) });
+    popNegLevels();
+  }));
+}
 
 // The XP popup (XP on the Character tab's banner): add or take off experience, or set the total; the track; the table.
 function popXp() {
@@ -6917,6 +6947,14 @@ async function start() {
     const inf = e.target.closest('.b-big [data-b-infuse]');
     if (inf) { popBlast(app, inf.dataset.bInfuse); return; }
     if (e.target.closest('.b-big [data-b-toggle="bladeStrike"]')) { toggleBladeStrike(); openBigCard(e.target.closest('[data-big-pop]').dataset.bigPop); return; }
+    // Ability damage or drain, − / + in the larger Abilities card.
+    const hurt = e.target.closest('.b-big [data-b-hurt]');
+    if (hurt) {
+      const [a, kind, d] = hurt.dataset.bHurt.split('|');
+      update({ abilityHurt: changeAbilityHurt(state.abilityHurt, a, kind, Number(d)) });
+      openBigCard('abilities');
+      return;
+    }
     const bn = e.target.closest('.b-big [data-b-burn]');
     if (bn) { changeBurn(bn.dataset.bBurn); openBigCard(bn.closest('[data-big-pop]').dataset.bigPop); return; }
     const bb = e.target.closest('.b-big [data-b-buffer]');

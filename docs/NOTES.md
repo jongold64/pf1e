@@ -651,3 +651,10 @@ check its Section 15 notice is in the license.
   form; a wizard's bonded object) with daily.js `powerUses(text, level, mod)` reading the limit from the text ("equal to 3 +
   your Wisdom modifier", "rounds per day equal to your cleric level", "once per day at 8th level and an additional time
   every four levels", steps by level, minutes/feet per level...; 306 of 311 such texts read).
+- Ability damage and drain (js/ability-damage.js): state.abilityHurt { str: { damage, drain } } (tidyAbilityHurt in load()).
+  characterStats `abilityHurt`: drain comes off the score, damage takes floor(damage/2) off the modifier (score unchanged);
+  stats.damage / stats.drain list them; skillTotal takes `damage` too (it works from scores). Banner ability card has
+  data-big="abilities": the big card adds the − / + table (data-b-hurt "a|kind|±1", app.js detail-body click). restNow heals
+  damage (healAbilityDamage). Negative levels: the energy-drained buff (levels 1-20); effects.js negativeLevels /
+  setNegativeLevels, effectTotals `negLevels` -> spellContext cl and the Spells card's caster level; banner chip data-b-neg
+  -> app.js popNegLevels. Other level-based numbers aren't lowered.

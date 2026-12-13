@@ -172,13 +172,13 @@ export function featSkillBonus(featNames, skillName, ranks) {
 // total (the same as skillTotal's). traits: the chosen trait records (only the highest trait bonus counts);
 // effects: active effect bonuses on skill checks ({ source, type, value }) and effectTotal, their total after stacking.
 export function skillBreakdown({ name, ranks, scores, isClassSkill, racialBonuses = {}, raceName = 'Race', featNames = [],
-                                 checkPenalty = 0, traits = [], effects = [], effectTotal = 0, size = 'Medium' }) {
+                                 checkPenalty = 0, traits = [], effects = [], effectTotal = 0, size = 'Medium', damage = {} }) {
   const info = skillInfo(name);
   const t = skillTotal({ name, ranks, scores, isClassSkill, racialBonuses, featNames, checkPenalty,
                          traitBonuses: Object.fromEntries([[name, Math.max(0, ...traits.map(x => x.effects?.skills?.[name] || 0))]]),
-                         effectBonus: effectTotal, size });
+                         effectBonus: effectTotal, size, damage });
   const ABILITY = { str: 'Strength', dex: 'Dexterity', con: 'Constitution', int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' };
-  const lines = [{ label: 'Ranks', value: ranks }, { label: `${ABILITY[info.ability]} modifier`, value: t.abilityMod }];
+  const lines = [{ label: 'Ranks', value: ranks }, { label: `${ABILITY[info.ability]} modifier`, value: t.abilityMod, note: damage[info.ability] ? `${damage[info.ability]} ability damage` : '' }];
   if (t.classBonus) lines.push({ label: 'Class skill (with at least 1 rank)', value: t.classBonus });
   if (t.racial) lines.push({ label: `Racial bonus (${raceName})`, value: t.racial });
   for (const f of featNames) {
@@ -215,9 +215,10 @@ let UNTRAINED_OK = () => false;
 export function setUntrainedOk(test) { UNTRAINED_OK = test || (() => false); }
 
 export function skillTotal({ name, ranks, scores, isClassSkill, racialBonuses = {}, featNames = [], checkPenalty = 0, traitBonuses = {},
-                             effectBonus = 0, size = 'Medium' }) {
+                             effectBonus = 0, size = 'Medium', damage = {} }) {
   const info = skillInfo(name);
-  const abilityMod = abilityModifier(scores[info.ability]);
+  // Ability damage: −1 for every 2 points (ability-damage.js).
+  const abilityMod = abilityModifier(scores[info.ability]) - Math.floor((damage[info.ability] || 0) / 2);
   const classBonus = isClassSkill && ranks > 0 ? 3 : 0;
   const racial = racialBonuses[name] || 0;
   const feat = featSkillBonus(featNames, name, ranks);

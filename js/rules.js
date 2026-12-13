@@ -211,7 +211,7 @@ export function classAbilityBoosts(counts) {
 
 export function characterStats({ race, cls, level = 1, classLevels = null, favoredClassId = null, baseScores,
                                  flexibleChoice, increases = [], favoredHp = false, favoredPicks = null, featBonuses = {}, gear = null,
-                                 effects = null, size: sizeNow = null, uncanny = null, maxHp = false }) {
+                                 effects = null, size: sizeNow = null, uncanny = null, maxHp = false, abilityHurt = null }) {
   const levels = classLevels || Array.from({ length: level }, () => cls);
   const total = levels.length;
   const counts = classCounts(levels);
@@ -223,8 +223,11 @@ export function characterStats({ race, cls, level = 1, classLevels = null, favor
   for (const a of ABILITIES) inc[a] = (inc[a] || 0) + boosts[a];
   // Active effects (effects.js effectTotals): ability bonuses, saves, hit points, AC by type; others are passed on as `fx`.
   const fx = { ac: {}, attack: 0, damage: 0, fort: 0, ref: 0, will: 0, init: 0, speed: 0, skills: 0, checks: 0, cmb: 0, cmd: 0, hp: 0, ...effects };
-  const scores = Object.fromEntries(ABILITIES.map(a => [a, racial[a] + inc[a] + (fx[a] || 0)]));
-  const mod = Object.fromEntries(ABILITIES.map(a => [a, abilityModifier(scores[a])]));
+  // Ability drain lowers the score; ability damage leaves it and takes 1 off the modifier for every 2 points
+  // (ability-damage.js; abilityHurt: { str: { damage, drain } }).
+  const hurt = abilityHurt || {};
+  const scores = Object.fromEntries(ABILITIES.map(a => [a, racial[a] + inc[a] + (fx[a] || 0) - (hurt[a]?.drain || 0)]));
+  const mod = Object.fromEntries(ABILITIES.map(a => [a, abilityModifier(scores[a]) - Math.floor((hurt[a]?.damage || 0) / 2)]));
   const rowFor = e => e.cls.progression[e.level - 1];
   const sum = key => counts.reduce((n, e) => n + (rowFor(e)[key] || 0), 0);
 
@@ -262,6 +265,9 @@ export function characterStats({ race, cls, level = 1, classLevels = null, favor
     increases: inc,
     scores,
     mod,
+    // Ability damage and drain by ability ({ str: 4 }), for showing beside the scores.
+    damage: Object.fromEntries(ABILITIES.filter(a => hurt[a]?.damage).map(a => [a, hurt[a].damage])),
+    drain: Object.fromEntries(ABILITIES.filter(a => hurt[a]?.drain).map(a => [a, hurt[a].drain])),
     hp,
     bab: babList(bab),
     fort: sum('fort') + mod.con + fb.fort + fx.fort,

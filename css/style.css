@@ -1642,3 +1642,19 @@ body:has(#back-btn:not([hidden])) #undo-btn { max-width: calc(50vw - 24px); }
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); pointer-events: none; }
 button, [role="tab"], [title]:not(input):not(textarea):not(select) { -webkit-touch-callout: none; }
 button { -webkit-user-select: none; user-select: none; }
+
+/* Character tab: negative levels on the banner (before XP), red while there are any; its popup's − count +. */
+.build .b-banner button.b-chip.b-neg-on { border-color: var(--bad); color: var(--bad); }
+.neg-count { display: flex; align-items: center; gap: 14px; margin: 4px 0 10px; }
+.neg-count b { font-size: 2rem; min-width: 2ch; text-align: center; }
+.neg-count button { min-width: 48px; min-height: 44px; font-size: 1.3rem; }
+/* The banner's ability scores open larger on a tap (ability damage and drain); a hurt ability in red, the points named under. */
+.b-banner-ab[data-big] { cursor: pointer; }
+.b-ab-hurt > span:first-child, .b-ab-hurt > b, .b-ab-hurt > .muted { color: var(--bad) !important; }
+.b-hurt-note { margin: 2px 0 0; font-size: 0.85rem !important; color: var(--bad); white-space: normal; max-width: 12rem; }
+.b-banner .b-hurt-note, .b-banner .b-hurt-note span { font-size: 0.85rem; }
+table.b-hurt { border-collapse: collapse; margin: 4px 0 6px; }
+table.b-hurt th, table.b-hurt td { padding: 2px 10px 2px 0; text-align: left; }
+.b-hurt-cell { display: inline-flex; align-items: center; gap: 6px; }
+.b-hurt-cell b { min-width: 2ch; text-align: center; font-size: 1.1rem; }
+.b-step { min-width: 40px; min-height: 40px; font-size: 1.15rem; padding: 0; }

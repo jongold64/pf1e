@@ -100,6 +100,13 @@ check('wizard hit die', hitDieSize(cls('wizard')), 6);
   check('dwarf fighter AC', s.ac, 11);
   check('dwarf fighter touch', s.touch, 11);
   check('dwarf fighter flat-footed', s.flatFooted, 10);
+  // Ability damage: −1 on the modifier per 2 points, the score stays; drain lowers the score.
+  const h = characterStats({ race: race('dwarf'), cls: cls('fighter'), baseScores: scores(15, 12, 14, 10, 12, 9),
+                             abilityHurt: { con: { damage: 3, drain: 0 }, str: { damage: 0, drain: 2 } } });
+  check('3 Con damage: score stays 16, modifier +3 -> +2', `${h.scores.con} ${h.mod.con}`, '16 2');
+  check('Con damage lowers HP and Fort', `${h.hp} ${h.fort}`, '12 4');
+  check('2 Str drain: score 15 -> 13, modifier +1', `${h.scores.str} ${h.mod.str}`, '13 1');
+  check('damage and drain listed', JSON.stringify([h.damage, h.drain]), JSON.stringify([{ con: 3 }, { str: 2 }]));
 }
 
 // Halfling wizard: Small size, Str -2, Will +2 base
@@ -3283,6 +3290,34 @@ It does a thing. More.` });
   check('switching smite evil on takes a use', E2.effectSpends([], [{ id: 'smite-evil' }], uses).join(), 'smite-evil');
   check('changing one judgment for another takes nothing', E2.effectSpends([{ id: 'judgment-justice' }], [{ id: 'judgment-justice', on: false }, { id: 'judgment-destruction' }], uses).join(), '');
   check('rage: one round; already on, none', `${E2.effectSpends([], [{ id: 'barbarian-rage' }], uses)} | ${E2.effectSpends([{ id: 'barbarian-rage' }], [{ id: 'barbarian-rage' }], uses)}`, 'rage | ');
+}
+
+// Ability damage and drain (ability-damage.js); negative levels (effects.js).
+{
+  const AD = await import('./ability-damage.js');
+  const E3 = await import('./effects.js');
+  check('ability hurt tidied: bad values dropped', JSON.stringify(AD.tidyAbilityHurt({ str: { damage: 2, drain: -1 }, dex: { damage: 'x' }, foo: { damage: 3 } })),
+    JSON.stringify({ str: { damage: 2, drain: 0 } }));
+  let h = AD.changeAbilityHurt({}, 'con', 'damage', 1);
+  h = AD.changeAbilityHurt(h, 'con', 'damage', 1);
+  check('ability damage raised twice', h.con.damage, 2);
+  check('ability damage lowered to 0 drops the ability', JSON.stringify(AD.changeAbilityHurt({ str: { damage: 1, drain: 0 } }, 'str', 'damage', -1)), '{}');
+  check('damage penalty: −1 per 2 points', [1, 2, 5].map(AD.damagePenalty).join(), '0,-1,-2');
+  const night = AD.healAbilityDamage({ str: { damage: 3, drain: 2 }, dex: { damage: 1, drain: 0 } });
+  check('rest: 1 point of each heals, drain stays', JSON.stringify([night.hurt, night.healed]), JSON.stringify([{ str: { damage: 2, drain: 2 } }, { str: 1, dex: 1 }]));
+  check('bed rest: 2 points of each', JSON.stringify(AD.healAbilityDamage({ wis: { damage: 3, drain: 0 } }, true).hurt), JSON.stringify({ wis: { damage: 1, drain: 0 } }));
+  const sc = { str: 10, dex: 0, con: 12, int: 10, wis: 10, cha: 10 };
+  check('warnings: Dex 0 paralyzed, Con damage to the score dead, Str damage to the score unconscious',
+    AD.abilityHurtWarnings(sc, { con: { damage: 12, drain: 0 }, str: { damage: 10, drain: 0 } }).map(w => `${w.ability}:${w.text.split(' ')[0]}`).join(), 'str:unconscious,dex:paralyzed,con:dead');
+  check('no negative levels', E3.negativeLevels([]), 0);
+  const b2 = E3.setNegativeLevels([], 2);
+  check('two negative levels', `${E3.negativeLevels(b2)} ${E3.effectTotals(b2).negLevels}`, '2 2');
+  check('one taken off', E3.negativeLevels(E3.setNegativeLevels(b2, 1)), 1);
+  check('none left: switched off', JSON.stringify(E3.setNegativeLevels(b2, 0)), JSON.stringify([{ id: 'energy-drained', cl: 2, on: false }]));
+  const wiz = characterStats({ race: race('human'), cls: cls('wizard'), level: 5, baseScores: scores(10, 10, 10, 16, 10, 10), effects: E3.effectTotals(b2) });
+  check('2 negative levels: wizard 5 casts at caster level 3', spellContext({ cls: cls('wizard'), effectiveLevel: 5, stats: wiz, size: 'Medium' }).cl, 3);
+  const t = skillTotal({ name: 'Climb', ranks: 1, scores: { str: 14 }, isClassSkill: false, damage: { str: 4 } });
+  check('4 Str damage: Climb −2', t.total, 1);
 }
 
 // The report: every check above (it must stay last, or later checks' failures go unseen).

@@ -102,7 +102,8 @@ export function spellContext({ cls, effectiveLevel, stats, size, featChoices = [
   // Spell Penetration and Greater Spell Penetration: +2 each on caster level checks to overcome spell resistance.
   const penetration = (haveFeats.includes('Spell Penetration') ? 2 : 0) + (haveFeats.includes('Greater Spell Penetration') ? 2 : 0);
   return {
-    cls, cl: casterLevel(cls, effectiveLevel), castMod: stats.mod[ability] ?? 0, bab: stats.bab[0], mod: stats.mod,
+    // Each negative level takes 1 off caster level (effects.js negativeLevels).
+    cls, cl: Math.max(0, casterLevel(cls, effectiveLevel) - (stats.fx?.negLevels || 0)), negLevels: stats.fx?.negLevels || 0, castMod: stats.mod[ability] ?? 0, bab: stats.bab[0], mod: stats.mod,
     // Active effects' bonus on attack rolls counts on spell attacks too (fxAttack).
     sizeAttack: SIZE_AC[size] ?? 0, fxAttack: stats.fx?.attack || 0, fxMelee: stats.fx?.['melee-attack'] || 0, fxRanged: stats.fx?.['ranged-attack'] || 0, focus, penetration, flawMelee, flawRanged,
     abilityName: { int: 'Intelligence', wis: 'Wisdom', cha: 'Charisma' }[ability] || ability, schoolBonus,

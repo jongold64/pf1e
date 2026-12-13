@@ -27,7 +27,8 @@ import { familiarStats } from './familiar.js';
 import { eidolonStats } from './eidolon.js';
 import { featureHandling, HANDLING } from './feature-coverage.js';
 import { offTableFeatures } from './archetypes.js';
-import { buffById, missChance, effectDr, effectResist, speedWithEffects, QUICK_CONDITIONS } from './effects.js';
+import { buffById, missChance, effectDr, effectResist, speedWithEffects, QUICK_CONDITIONS, negativeLevels } from './effects.js';
+import { abilityHurtWarnings } from './ability-damage.js';
 import { buffRounds } from './rounds.js';
 import { featShort, traitShort, firstSentence } from './short-rules.js';
 import { raceResistances, raceFlySpeed } from './race-options.js';
@@ -66,7 +67,10 @@ export function renderBuild(app, view, parts) {
   const money = moneyNow(app, view);
   // Wealth needs the equipment data: loaded once, then drawn again.
   if (!money && !data.gear) app.loadGear().then(() => app.update({}));
-  const headMoney = `<span class="b-head-money"><button type="button" class="b-chip" data-b-xp title="Experience"><small>XP</small> ${xp.xp.toLocaleString('en-US')}${xp.next !== null
+  // Negative levels first (app.js popNegLevels: − / + and what they do), highlighted while there are any.
+  const neg = negativeLevels(state.buffs);
+  const negChip = `<button type="button" class="b-chip${neg ? ' b-neg-on' : ''}" data-b-neg title="Negative levels"><small>Negative levels</small> ${neg}</button>`;
+  const headMoney = `<span class="b-head-money">${negChip}<button type="button" class="b-chip" data-b-xp title="Experience"><small>XP</small> ${xp.xp.toLocaleString('en-US')}${xp.next !== null
       ? `<small class="muted"> / ${xp.next.toLocaleString('en-US')}</small>` : ''}${xp.ready ? ' <small class="b-ready">level up</small>' : ''}</button>
     <button type="button" class="b-chip" data-b-wealth title="Wealth"><small>Wealth</small> ${money ? esc(formatGp(money.left)) : '…'}</button></span>`;
   const deity = data.deitiesById?.get(state.deity);
@@ -127,7 +131,22 @@ export function renderBuild(app, view, parts) {
           ${resist.length ? stat('Resist', esc(resist.join(', '))) : ''}
           ${view.sr && (view.sr.value || view.sr.notes.length) ? stat('SR', view.sr.value ? String(view.sr.value) : '—', '', '', esc([view.sr.from, ...view.sr.notes].filter(Boolean).join(' · '))) : ''}`.trim();
   // The ability scores: on the banner, in a column under the portrait (and in the big view with the defenses).
-  const abilityRows = `<div class="b-abilities">${ABILITIES.map(a => `<div class="b-ab"><span>${NAMES[a]}</span><b>${stats.scores[a]}</b><span class="muted">${signed(stats.mod[a])}</span>${roll(check(`${NAMES[a]} check`, stats.mod[a] + (stats.fx.checks || 0) + (view.flawFx?.checks?.[a] || 0)), `${NAMES[a]} check`)}${plus('ability', a, NAMES[a])}</div>`).join('')}</div>`;
+  // A damaged or drained ability is marked (b-ab-hurt), with the points named under the scores.
+  const hurtWords = a => [stats.damage[a] ? `${stats.damage[a]} damage` : '', stats.drain[a] ? `${stats.drain[a]} drain` : ''].filter(Boolean).join(', ');
+  const abilityRows = `<div class="b-abilities">${ABILITIES.map(a => `<div class="b-ab${hurtWords(a) ? ' b-ab-hurt' : ''}"${hurtWords(a) ? ` title="${esc(hurtWords(a))}"` : ''}><span>${NAMES[a]}</span><b>${stats.scores[a]}</b><span class="muted">${signed(stats.mod[a])}</span>${roll(check(`${NAMES[a]} check`, stats.mod[a] + (stats.fx.checks || 0) + (view.flawFx?.checks?.[a] || 0)), `${NAMES[a]} check`)}${plus('ability', a, NAMES[a])}</div>`).join('')}</div>`;
+  const hurtList = ABILITIES.filter(a => hurtWords(a)).map(a => `${NAMES[a]} ${hurtWords(a)}`);
+  const warnings = abilityHurtWarnings(stats.scores, state.abilityHurt);
+  const hurtNote = hurtList.length || warnings.length ? `<p class="b-hurt-note">${esc(hurtList.join(' · '))}${warnings.map(w => `<br><span class="warning">⚠ ${esc(`${NAMES[w.ability]}: ${w.text}`)}</span>`).join('')}</p>` : '';
+  // In the larger card: damage and drain for each ability, with − / + (app.js changeHurt).
+  const step = (a, kind, n, d) => `<button type="button" class="b-step" data-b-hurt="${a}|${kind}|${d}"${d < 0 && !n ? ' disabled' : ''} aria-label="${d < 0 ? 'Less' : 'More'} ${NAMES[a]} ${kind}">${d < 0 ? '−' : '+'}</button>`;
+  const hurtCell = (a, kind) => { const n = state.abilityHurt[a]?.[kind] || 0; return `<span class="b-hurt-cell">${step(a, kind, n, -1)}<b${n ? ' class="warning"' : ''}>${n}</b>${step(a, kind, n, 1)}</span>`; };
+  const hurtTable = `<h4 class="b-sub">Ability damage and drain</h4>
+    <table class="b-hurt"><thead><tr><th></th><th>Damage</th><th>Drain</th></tr></thead><tbody>
+      ${ABILITIES.map(a => `<tr><th>${NAMES[a]}</th><td>${hurtCell(a, 'damage')}</td><td>${hurtCell(a, 'drain')}</td></tr>`).join('')}</tbody></table>
+    ${warnings.map(w => `<p class="warning">⚠ ${esc(`${NAMES[w.ability]}: ${w.text}`)}</p>`).join('')}
+    <p class="hint"><b>Damage</b> (poison, disease, shadows...) leaves the score but gives −1 for every 2 points on everything that
+      ability counts for; Rest heals 1 point of each a night (2 after a full day of bed rest). Damage equal to the score
+      knocks you out (Constitution: you die). <b>Drain</b> lowers the score itself until magic (restoration) brings it back.</p>`;
   const core = `<div class="b-split${defStats ? '' : ' b-solo'}">
         ${abilityRows}
         ${defStats ? `<div class="b-grid">${defStats}</div>` : ''}
@@ -466,7 +485,7 @@ export function renderBuild(app, view, parts) {
   const actions = attacks + (spells ? `<h4 class="b-sub">Spells</h4>${spells}` : '') + abilitiesHtml
     + (consumables ? `<h4 class="b-sub">Consumables</h4>${consumables}` : '');
   // Tap anywhere on a card (not on a roll, ? or switch) to open it larger.
-  bigCards.abilities = { title: 'Abilities', html: core };
+  bigCards.abilities = { title: 'Abilities', html: core + hurtTable };
   bigCards.actions = { title: 'Actions', html: actions };
   bigCards.defense = { title: 'Defense', html: defense };
   bigCards.gear = { title: 'Gear', html: gearHtml };
@@ -508,7 +527,7 @@ export function renderBuild(app, view, parts) {
     : `<button type="button" class="b-portrait" data-b-portrait aria-label="Add a character portrait" title="Add a portrait">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="23" r="12"/><path d="M10 60c2-14 11-21 22-21s20 7 22 21z"/></svg>
       <span>${esc(initials)}</span></button>`;
-  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab">${abilityRows}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRound}${bannerRes}</div></div></div>
+  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab" data-big="abilities" title="Tap for ability damage and drain">${abilityRows}${hurtNote}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRound}${bannerRes}</div></div></div>
     <div class="b-main">
       <div>${left[1]}${comps}${left[2]}
         ${features ? card('Class features and choices', featureSummary, tap('features')) : ''}${notesCard}</div>
@@ -597,7 +616,10 @@ function renderSpells(app, view, parts, useDaily = () => '') {
     const { heal, free, spontaneous, freeIds } = freeSpellsFor(app, view, c.cls, castable.length ? Math.max(...castable.map(r => r.spellLevel)) : -1);
     const spontLine = spontaneous.length ? `<div class="b-spell-level"><h4 class="b-sub">Spontaneous ${esc(heal.kind)} spells <small class="muted">(lose a prepared spell of the same level or higher)</small></h4>
       <div class="b-spell-list spell-flow">${spontaneous.map(s => `<div class="b-feat">${name(s, s.levels[cid], ` <small class="muted">${ORD(s.levels[cid])}</small>`, true)}</div>`).join('')}</div></div>` : '';
-    const head = `<p><b>${esc(c.cls.name)}</b> · caster level ${c.effectiveLevel} · concentration ${signed(c.effectiveLevel + mod)}${roll(check(`${c.cls.name} concentration`, c.effectiveLevel + mod), 'concentration')} · save DC 10 + spell level ${signed(mod)}</p>`;
+    // Negative levels take 1 each off caster level (and so concentration).
+    const neg = view.stats.fx.negLevels || 0;
+    const cl = Math.max(0, c.effectiveLevel - neg);
+    const head = `<p><b>${esc(c.cls.name)}</b> · caster level ${cl}${neg ? ` <small class="warning">(−${neg} negative level${neg === 1 ? '' : 's'})</small>` : ''} · concentration ${signed(cl + mod)}${roll(check(`${c.cls.name} concentration`, cl + mod), 'concentration')} · save DC 10 + spell level ${signed(mod)}</p>`;
     const prep = parts.prepared(cid);
     if (prep) {
       // Each prepared spell on its own line: a box to check when cast, its name, and a ? for its details.

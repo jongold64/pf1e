@@ -173,9 +173,9 @@ export const BUFFS = [
   { id: 'cowering', name: 'Cowering', group: 'condition', flags: ['noDexAc'], bonuses: () => [b('ac', 'untyped', -2)], note: 'you can take no actions' },
   { id: 'dazzled', name: 'Dazzled', group: 'condition', bonuses: () => [b('attack', 'untyped', -1)], note: '−1 on sight-based Perception checks' },
   { id: 'deafened', name: 'Deafened', group: 'condition', bonuses: () => [b('init', 'untyped', -4)], note: '−4 on opposed Perception; 20% chance to fail verbal spells' },
-  { id: 'energy-drained', name: 'Energy drained (negative levels)', group: 'condition', levels: range(1, 10), levelName: 'negative levels',
+  { id: 'energy-drained', name: 'Energy drained (negative levels)', group: 'condition', levels: range(1, 20), levelName: 'negative levels',
     bonuses: n => [b('d20', 'untyped', -n), b('cmb', 'untyped', -n), b('cmd', 'untyped', -n), b('hp', 'untyped', -5 * n)],
-    note: 'also −1 effective level per negative level for level-based effects and caster level' },
+    note: 'also −1 caster level each (counted on spells); −1 effective level for other level-based abilities (not counted); as many as your level: dead' },
   { id: 'entangled', name: 'Entangled', group: 'condition', flags: ['halfSpeed'], bonuses: () => [b('attack', 'untyped', -2), b('dex', 'untyped', -4)],
     note: 'concentration to cast (DC 15 + spell level)' },
   { id: 'exhausted', name: 'Exhausted', group: 'condition', flags: ['halfSpeed'], bonuses: () => [b('str', 'untyped', -6), b('dex', 'untyped', -6)],
@@ -384,9 +384,27 @@ export function effectTotals(allBuffs = [], custom = []) {
     const set = buff?.forms ? buff.forms[buffAmount(buff, x.cl) - 1]?.size : buff?.setSize;
     if (set) totals.setSize = set;
   }
+  // Negative levels (energy drained): each takes 1 off caster level (spell-math.js spellContext).
+  totals.negLevels = negativeLevels(buffs);
   // Conditions that take away your Dex bonus to AC, or halve your speed.
   totals.flags = [...new Set(buffs.flatMap(x => buffById.get(x.id)?.flags || []))];
   return totals;
+}
+
+// How many negative levels the character has: the Energy drained effect's amount while it's on (0 without it).
+export const NEGATIVE_LEVELS = 'energy-drained';
+export function negativeLevels(buffs = []) {
+  const x = buffs.find(b => b.id === NEGATIVE_LEVELS && b.on !== false);
+  return x ? buffAmount(buffById.get(NEGATIVE_LEVELS), x.cl) : 0;
+}
+
+// The buffs list with the negative levels set to n (0 switches the effect off but keeps it listed, like any effect).
+export function setNegativeLevels(buffs = [], n) {
+  const max = buffById.get(NEGATIVE_LEVELS).levels.at(-1);
+  const count = Math.max(0, Math.min(max, Math.round(n) || 0));
+  const has = buffs.some(b => b.id === NEGATIVE_LEVELS);
+  if (!count) return buffs.map(b => (b.id === NEGATIVE_LEVELS ? { ...b, on: false } : b));
+  return has ? buffs.map(b => (b.id === NEGATIVE_LEVELS ? { ...b, cl: count, on: true } : b)) : [...buffs, { id: NEGATIVE_LEVELS, cl: count }];
 }
 
 const SIZES = ['Fine', 'Diminutive', 'Tiny', 'Small', 'Medium', 'Large', 'Huge', 'Gargantuan', 'Colossal'];
