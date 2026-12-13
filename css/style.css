@@ -1666,7 +1666,6 @@ table.b-hurt th, table.b-hurt td { padding: 2px 10px 2px 0; text-align: left; }
 .b-vital-pop .b-hp-big > b { font-size: 2.2rem; line-height: 1.1; }
 .b-vital-pop .b-hp-big button:not(.q-details) { min-height: 44px; padding: 0 16px; font-size: 1.05rem; }
 .b-vital-pop .b-ac-sub { display: flex; flex-direction: column; }
-/* The Version button beside the app's name (app.js): small and quiet. */
-header .app-version { flex: none; min-height: 30px; padding: 0 10px; border-radius: 15px; font-size: 0.8rem; color: var(--muted); background: transparent; }
-header .app-version[hidden] { display: none; }
-header .app-version small { font-weight: 700; margin-right: 2px; }
+/* 🕘 Versions beside the app's name (saved copies of this character): small, like a chip. */
+header .char-versions { flex: none; min-height: 34px; padding: 0 12px; border-radius: 17px; font-size: 0.9rem; font-weight: 600; }
+header .char-versions[hidden] { display: none; }
