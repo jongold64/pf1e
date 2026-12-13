@@ -6817,7 +6817,8 @@ function openDetail(title, bodyHtml, actions = []) {
   $('detail-title').textContent = title;
   $('detail-body').innerHTML = bodyHtml;
   // Its choices at the bottom; the one way out is Close at the top (it stays in view as the window scrolls).
-  // (An action marked `head` (Back to the card) sits in the top line, beside Close.)
+  // (Every Back to… action (or one marked `head`) sits in the top line, beside Close, with a ← in front.)
+  actions = actions.map(a => (/^(← )?Back to\b/.test(a.label) ? { ...a, head: true, primary: false, label: a.label.startsWith('←') ? a.label : `← ${a.label}` } : a));
   const button = (a, i) => `<button type="button" data-action="${i}"${a.primary ? ' class="primary"' : ''}>${esc(a.label)}</button>`;
   $('detail-actions').innerHTML = actions.map((a, i) => (a.head ? '' : button(a, i))).join('');
   $('detail-actions').hidden = !actions.some(a => !a.head);
