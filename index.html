@@ -79,8 +79,6 @@
         <summary class="tab-tool" title="Jump to a card on this tab">≡ On this tab</summary>
         <div class="tab-jump-list" id="tab-jump-list" role="menu"></div>
       </details>
-      <!-- Play mode: the Character tab for the table, Play outlined; every tab stays (a finished character opens this way). -->
-      <button type="button" class="tab-tool" id="play-toggle" aria-pressed="false">▶ Play</button>
       <!-- Colors: Auto (follows the device), Light or Dark, kept on this device. -->
       <button type="button" class="tab-tool" id="theme-toggle">◐ Auto</button>
       <!-- Text size: smaller or bigger, kept on this device. -->
@@ -464,9 +462,9 @@
           under <b>▶ Full rules text</b>: tap it to read everything.</p>
 
         <details>
-          <summary>Undo, Back, On this tab, What's next, play mode, picking up where you left off, light or dark colors, and text size</summary>
+          <summary>Undo, Back, On this tab, What's next, picking up where you left off, light or dark colors, and text size</summary>
           <ul>
-            <li><b>➜ What's next</b>, beside Play, shows while a choice is still to make (its tooltip says which). Tap it to go
+            <li><b>➜ What's next</b>, after the tabs, shows while a choice is still to make (its tooltip says which). Tap it to go
               to that tab and the card the choice is on, in the order a character is built: race, ability scores, class,
               skill ranks, feats and traits, then spells; a level your XP has reached comes first. The line under the tabs says
               what's left there. It goes away when nothing is left.</li>
@@ -476,7 +474,7 @@
               typing in a box. The history starts fresh when you open another character or reload the page.</li>
             <li><b>← Back</b>, at the bottom right: when something takes you to another tab (a Go to Feats button in a window,
               What's next, a search result, the Guide button), Back says where you came from (← Back to Character) and returns
-              you there, scrolled to the same spot and in play mode if you were in it. It goes away once used, when you choose a
+              you there, scrolled to the same spot. It goes away once used, when you choose a
               tab in the tab bar yourself, or when you open another character.</li>
             <li><b>≡ On this tab</b>, in the tab bar: on a tab with three or more cards (the Character tab, Feats, Spells, Armor,
               this Guide...), it lists them in order (Actions, Defense, Class features and choices, Skills, Gear...). Tap one to
@@ -489,17 +487,11 @@
             <li><b>Swipe between tabs</b> (iPad or a touch screen): a quick sideways swipe with one finger goes to the next tab
               (swipe left) or the one before (swipe right), in the order of the tab bar; it stops at the first and last tab.
               It doesn't swipe when the stroke starts in a box you type in, a list you pick from, a popup, the tab bar or a wide
-              table that scrolls sideways itself, nor in play mode (so a stray swipe at the table doesn't leave the Character tab).</li>
-            <li><b>Play mode</b> opens the <b>Character</b> tab, for the table. A finished character (one with a class and
-              nothing left to choose on any tab, spells aside) opens this way; one still being built opens on the tabs. Tap
-              <b>▶ Play</b> in the tab bar to switch it on: it's outlined in a thick border while it's on, and every other tab stays in
-              the bar (each tinted when it has something left to do). Tap Play again, or any other tab (or go to one from a window,
-              Go to Feats...), to leave it. While it's on, swiping the page doesn't change tabs.</li>
-            <li><b>Picking up where you left off</b>: the app reopens on the character you had open, on the same tab (or in
-              play mode) and scrolled to the same place, even when opened from its icon on the home screen. Each character
+              table that scrolls sideways itself,.</li>
+            <li><b>Picking up where you left off</b>: the app reopens on the character you had open, on the same tab and scrolled to the same place, even when opened from its icon on the home screen. Each character
               keeps its own place, so switching to another character and back returns you to where you were on it. A
-              character you've never opened on this device opens as above. Each device remembers its own places.</li>
-            <li><b>Colors</b>: the button beside Play switches between <b>◐ Auto</b> (light or dark, following the iPad or computer,
+              character you've never opened on this device opens on the <b>Character</b> tab once it's finished (a class, and nothing left to choose, spells aside), otherwise where you were building. Each device remembers its own places.</li>
+            <li><b>Colors</b>: the button after On this tab switches between <b>◐ Auto</b> (light or dark, following the iPad or computer,
               which may change with the time of day), <b>☀ Light</b> and <b>☾ Dark</b>. Each device remembers its own choice, for
               every character. Light is a pale butter-yellow page with navy buttons; Dark is deep navy with gold buttons. In both,
               blue marks what's left to do, green what's good and red what's wrong.</li>

@@ -296,7 +296,7 @@ const DEFAULTS = structuredClone(state);
 let roster = null;
 let currentId = null;
 
-// Pick up where you left off (place.js): each character's tab, play mode and scroll, saved as they change and used when
+// Pick up where you left off (place.js): each character's tab and scroll, saved as they change and used when
 // the app opens or that character is switched back to. Nothing is saved until the place has been put back (or the
 // opening tab's scroll of 0 would overwrite it).
 let places = {};
@@ -334,19 +334,18 @@ function showBackupNote() {
 }
 function rememberPlace() {
   if (!placeReady || !currentId) return;
-  places = { ...places, [currentId]: { tab, play, scroll: Math.round(scrollY) } };
+  places = { ...places, [currentId]: { tab, scroll: Math.round(scrollY) } };
   try { localStorage.setItem(PLACE_KEY, JSON.stringify(tidyPlaces(places, roster.characters.map(c => c.id), TABS))); } catch { /* not saved */ }
 }
-// Opens the current character where it was left: its tab (or play mode) and scroll; with no saved place, play mode
-// for a finished character, else the tab in the address. The scroll is tried again a moment later, as a tab's long
+// Opens the current character where it was left: its tab and scroll; with no saved place, the Character tab for a
+// finished character, else the tab in the address. The scroll is tried again a moment later, as a tab's long
 // lists (spells) can arrive after it's drawn, unless the page was scrolled since.
 function goToPlace(hashTab = '') {
   placeReady = false;
   backTo = null;
   const p = placeToOpen(places[currentId], TABS.includes(hashTab) ? hashTab : '');
-  if (!p) setPlay(finished() && hashTab !== 'guide');
-  else if (p.play) setPlay(true);
-  else { setPlay(false); showTab(p.tab, 'plain'); }
+  if (p) showTab(p.tab, 'plain');
+  else if (finished() && hashTab !== 'guide') showTab('build', 'plain');
   const y = p?.scroll || 0;
   scrollTo({ top: y });
   const first = scrollY;
@@ -2396,24 +2395,10 @@ function groupedOptions(items, groups) {
   }).join('');
 }
 
-// Play mode: the Character tab, for the table, with Play outlined while it's on; every tab stays in the bar, and tapping
-// another one (or Play again) leaves it. Swiping the page doesn't change tabs while it's on. A finished character (a
-// class, and nothing left to do on any tab but Spells) opens this way; one still being built opens on the tabs. Not
-// saved: it's decided each time a character opens. (Spells to choose don't count: they're known only once the spell
-// list loads, and are often picked in play.)
-let play = false;
+// A finished character (a class, and nothing left to do on any tab but Spells) opens on the Character tab when it has no
+// saved place. (Spells to choose don't count: they're known only once the spell list loads, and are often picked in play.)
 const finished = () => state.classLevels.length > 0 && Object.keys(tabTodo).every(t => t === 'spells');
-function setPlay(on) {
-  play = on;
-  markBack();
-  document.body.classList.toggle('play', on);
-  const b = $('play-toggle');
-  b.setAttribute('aria-pressed', String(on));
-  markPlayTodo();
-  if (on) showTab('build', 'plain');
-  rememberPlace();
-}
-// What's next: shown while a choice is left; goes to its tab (bringing all the tabs back in play mode) and scrolls to
+// What's next: shown while a choice is left; goes to its tab and scrolls to
 // the card it's on, below the tab bar; the line under the tabs says what's left there.
 function markNextTodo() {
   const n = nextToDo(tabTodo);
@@ -2428,12 +2413,6 @@ function goNextTodo() {
   const card = n.card && $(n.card);
   const top = card && !card.hidden ? card.getBoundingClientRect().top + scrollY - document.querySelector('.tabs').offsetHeight - 12 : 0;
   scrollTo({ top: Math.max(0, top) });
-}
-
-// Play's tooltip. (The tabs themselves show what's left to do, so Play isn't tinted.)
-function markPlayTodo() {
-  $('play-toggle').title = play ? 'Play is on: the Character tab, for the table (tap Play again, or another tab, to leave it)'
-    : 'Play: the Character tab, for the table';
 }
 
 // Colors: Auto (the device's light or dark), Light or Dark, kept on this device (index.html sets it before drawing).
@@ -2479,7 +2458,7 @@ function nextTheme() {
 
 // Tabs. The open tab is in the address (#feats), so reloading or the back button keeps it.
 // `how`: 'jump' (Go to Feats..., What's next, a search result, Guide: offers Back), 'tab' (the tab bar: drops Back) or
-// 'plain' (swiping, the address, play mode, reopening: leaves Back as it is).
+// 'plain' (swiping, the address, reopening: leaves Back as it is).
 // The open tab's button slid into view in the sliding tab bar (without moving the page).
 function showTabButton(name) {
   const row = document.querySelector('.tabs-row');
@@ -2491,9 +2470,7 @@ function showTabButton(name) {
 }
 function showTab(name, how = 'jump') {
   if (!TABS.includes(name)) name = 'character';
-  const from = { tab, play, y: scrollY };
-  // (Going to a build tab from a popup, Go to Feats..., brings back all the tabs.)
-  if (play && name !== 'build' && name !== 'guide') setPlay(false);
+  const from = { tab, y: scrollY };
   tab = name;
   if (how === 'jump' && from.tab && from.tab !== name && TABS.includes(from.tab)) backTo = from;
   else if (how === 'tab') backTo = null;
@@ -2552,17 +2529,17 @@ function jumpTo(i) {
   card.classList.add('jump-flash');
 }
 
-// Back after a jump: Go to Feats, What's next, a search result or the Guide button remember the tab (play mode too) and
+// Back after a jump: Go to Feats, What's next, a search result or the Guide button remember the tab and
 // scroll spot they left, and a Back button at the bottom right returns there. Choosing a tab in the tab bar, opening
 // another character or arriving back there by other means drops it.
 let backTo = null;
 function markBack() {
   const b = $('back-btn');
   if (!b) return;
-  if (backTo && backTo.tab === tab && backTo.play === play) backTo = null;
+  if (backTo && backTo.tab === tab) backTo = null;
   b.hidden = !backTo;
   if (!backTo) return;
-  const name = backTo.play ? 'Character' : backTo.tab === 'guide' ? 'Guide'
+  const name = backTo.tab === 'guide' ? 'Guide'
     : document.querySelector(`.tabs [data-tab="${backTo.tab}"]`)?.textContent.trim() || backTo.tab;
   b.textContent = `← Back to ${name}`;
   b.title = `Go back to the ${name} tab, where you were before`;
@@ -2571,14 +2548,13 @@ function goBack() {
   const b = backTo;
   if (!b) return;
   backTo = null;
-  if (b.play) setPlay(true);
-  else { if (play) setPlay(false); showTab(b.tab, 'plain'); }
+  showTab(b.tab, 'plain');
   requestAnimationFrame(() => scrollTo({ top: b.y }));
 }
 
 // Swipe between tabs (swipe.js): one finger, a quick sideways stroke. Not when it starts in a box you type in, a
-// popup, the tab bar, or something that scrolls sideways itself (a wide table), nor while text is being selected. Play
-// mode shows one tab, so it doesn't swipe. The new tab slides in a little from the side it came from.
+// popup, the tab bar, or something that scrolls sideways itself (a wide table), nor while text is being selected.
+// The new tab slides in a little from the side it came from.
 function scrollsSideways(el) {
   for (; el && el !== document.body; el = el.parentElement) {
     if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
@@ -2589,7 +2565,7 @@ function watchSwipes() {
   let start = null;
   document.addEventListener('touchstart', e => {
     const t = e.touches[0];
-    start = e.touches.length === 1 && !play && !e.target.closest?.('input, textarea, select, [contenteditable], dialog, .tabs, .slide-row, .no-swipe')
+    start = e.touches.length === 1 && !e.target.closest?.('input, textarea, select, [contenteditable], dialog, .tabs, .slide-row, .no-swipe')
       && !scrollsSideways(e.target) ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
   }, { passive: true });
   document.addEventListener('touchmove', e => { if (e.touches.length > 1) start = null; }, { passive: true });
@@ -2694,7 +2670,6 @@ function buildControls() {
 
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab, 'tab')));
   $('back-btn').addEventListener('click', goBack);
-  $('play-toggle').addEventListener('click', () => setPlay(!play));
   $('next-todo').addEventListener('click', goNextTodo);
   $('undo-btn').addEventListener('click', undo);
   document.addEventListener('keydown', e => {
@@ -5552,7 +5527,6 @@ function renderTabTodo() {
   });
   tabTodo = todo;
   showTabTodo();
-  markPlayTodo();
   markNextTodo();
   markUndo();
   for (const b of document.querySelectorAll('.tabs [data-tab]')) {
@@ -7226,7 +7200,7 @@ async function start() {
   $('char-search').hidden = false;
   $('char-guide').hidden = false;
   render();
-  // Where this character was left (place.js); else a finished character opens in play mode (unless the Guide was
+  // Where this character was left (place.js); else a finished character opens on the Character tab (unless the Guide was
   // open), and others on the tab in the address.
   try { places = tidyPlaces(JSON.parse(localStorage.getItem(PLACE_KEY)), roster.characters.map(c => c.id), TABS); } catch { places = {}; }
   goToPlace(location.hash.slice(1));

@@ -2788,7 +2788,8 @@ It does a thing. More.` });
     check('place: scroll a whole number, never below 0', `${pl.a.scroll} ${pl.c.scroll}`, '813 0');
     check('place: nothing saved, the usual start', placeToOpen(undefined, ''), null);
     check('place: the saved tab and scroll', JSON.stringify(placeToOpen(pl.a, '')), JSON.stringify(pl.a));
-    check('place: a tab in the address wins, from the top', JSON.stringify(placeToOpen(pl.a, 'build')), JSON.stringify({ tab: 'build', play: false, scroll: 0 }));
+    check('place: a tab in the address wins, from the top', JSON.stringify(placeToOpen(pl.a, 'build')), JSON.stringify({ tab: 'build', scroll: 0 }));
+    check('place: an older save in play mode opens on the Character tab', JSON.stringify(tidyPlaces({ d: { tab: 'feats', play: true, scroll: 40 } }, ['d'], tabs).d), JSON.stringify({ tab: 'build', scroll: 40 }));
     check('place: the same tab in the address keeps the scroll', placeToOpen(pl.a, 'feats').scroll, 813);
   }
   {
