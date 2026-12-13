@@ -291,6 +291,8 @@ button.link { border: 0; background: none; color: var(--accent); min-height: 0; 
 /* Play, What's next, On this tab, colors and text size: set apart from the tabs by an outline. */
 .tabs .tab-tool { border: 1px solid var(--border); border-radius: 6px; font-weight: 600; }
 .tabs .tab-tool[hidden] { display: none; }
+/* Play while it's on: a thick outline (not filled, so it isn't mistaken for the open Character tab). */
+.tabs #play-toggle[aria-pressed="true"] { border: 2px solid var(--accent); }
 /* On this tab: a cell like Play; its list drops down at the right, under the tab bar (which stays at the top). */
 .tabs .tab-jump { margin: 0; display: flex; }
 .tabs .tab-jump[hidden] { display: none; }

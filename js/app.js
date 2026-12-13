@@ -2396,10 +2396,10 @@ function groupedOptions(items, groups) {
   }).join('');
 }
 
-// Play mode: only the Character tab shows (with All tabs and the colors button beside it). A finished character (a
+// Play mode: only the Character tab shows (with Play, outlined while it's on, and the colors button beside it). A finished character (a
 // class, and nothing left to do on any tab but Spells) opens this way; one still being built opens on the tabs. Not
 // saved: it's decided each time a character opens. (Spells to choose don't count: they're known only once the spell
-// list loads, and are often picked in play; All tabs is tinted while they're left.)
+// list loads, and are often picked in play; Play is tinted while they're left.)
 let play = false;
 const finished = () => state.classLevels.length > 0 && Object.keys(tabTodo).every(t => t === 'spells');
 function setPlay(on) {
@@ -2407,7 +2407,6 @@ function setPlay(on) {
   markBack();
   document.body.classList.toggle('play', on);
   const b = $('play-toggle');
-  b.textContent = on ? '☰ All tabs' : '▶ Play';
   b.setAttribute('aria-pressed', String(on));
   markPlayTodo();
   if (on) showTab('build', 'plain');
@@ -2430,12 +2429,12 @@ function goNextTodo() {
   scrollTo({ top: Math.max(0, top) });
 }
 
-// In play mode, All tabs is tinted when a tab has something to do (a level reached, say), with what in its tooltip.
+// In play mode, Play is tinted when a tab has something to do (a level reached, say), with what in its tooltip.
 function markPlayTodo() {
   const left = Object.values(tabTodo);
   const b = $('play-toggle');
   b.classList.toggle('todo', play && left.length > 0);
-  b.title = !play ? 'Play: show only the Character tab' : left.length ? `Still to do: ${left.join('; ')}` : 'Show every tab, to change the build';
+  b.title = !play ? 'Play: show only the Character tab' : `Play is on: tap to show every tab again${left.length ? `. Still to do: ${left.join('; ')}` : ''}`;
 }
 
 // Colors: Auto (the device's light or dark), Light or Dark, kept on this device (index.html sets it before drawing).
