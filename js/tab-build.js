@@ -531,7 +531,9 @@ export function renderBuild(app, view, parts) {
     : `<button type="button" class="b-portrait" data-b-portrait aria-label="Add a character portrait" title="Add a portrait">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="23" r="12"/><path d="M10 60c2-14 11-21 22-21s20 7 22 21z"/></svg>
       <span>${esc(initials)}</span></button>`;
-  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab" data-big="abilities" title="Tap for ability damage and drain">${abilityRows}${hurtNote}</div></div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRes}</div></div></div>
+  // Under the ability scores: Actions and Skills, each opening that card larger (the cards stay below the banner too).
+  const picButtons = `<div class="b-pic-btns"><button type="button" data-b-big-open="actions">Actions</button><button type="button" data-b-big-open="skills">Skills</button></div>`;
+  box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab" data-big="abilities" title="Tap for ability damage and drain">${abilityRows}${hurtNote}</div>${picButtons}</div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRes}</div></div></div>
     <div class="b-main">
       <div>${left[1]}${comps}${left[2]}
         ${features ? card('Class features and choices', featureSummary, tap('features')) : ''}${notesCard}</div>

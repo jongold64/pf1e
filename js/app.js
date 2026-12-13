@@ -1426,6 +1426,9 @@ function initBuild() {
     if (e.target.closest('[data-b-langs]')) { popLanguages(); return; }
     if (e.target.closest('[data-b-xp]')) { popXp(); return; }
     if (e.target.closest('[data-b-neg]')) { popNegLevels(); return; }
+    // Actions and Skills under the ability scores: that card, larger.
+    const bo = e.target.closest('[data-b-big-open]');
+    if (bo) { openBigCard(bo.dataset.bBigOpen); return; }
     if (e.target.closest('[data-b-wealth]')) { popWealth(); return; }
     if (e.target.closest('[data-b-kiw-off]')) { update({ kiWeapons: { ...state.kiWeapons, on: false } }); return; }
     // Arcane pool, divine bond, fiendish boon, sacred weapon (weapon-bonds.js): the same, in their own popup.

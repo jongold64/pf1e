@@ -1669,3 +1669,6 @@ header .char-versions { flex: none; min-height: 34px; padding: 0 12px; border-ra
 header .char-versions[hidden] { display: none; }
 /* Extra hit points in the HP popup: Add temporary hit points opens its list of sources. */
 .xtra-add > summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; color: var(--accent); }
+/* Actions and Skills under the banner's ability scores: two big buttons, side by side, as wide as the scores. */
+.b-pic-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.build .b-banner .b-pic-btns button { min-height: 44px; padding: 0 6px; font-size: 1rem; background: var(--card); border: 2px solid var(--accent); border-radius: 10px; }
