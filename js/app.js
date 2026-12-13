@@ -7075,11 +7075,15 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 // The update-ready banner: Reload gets the new version (characters are saved as they change); Later hides it until the
 // app is opened again.
 watchForUpdates(() => { $('update-note').hidden = false; });
-// The Guide's App version line: when this copy of the page was put on the site.
+// The Version button beside the app's name: when this copy of the page was put on the site; a tap says what that means.
 {
   const version = versionText(document.lastModified, performance.timeOrigin);
-  $('app-version').innerHTML = `<b>App version:</b> ${version}`;
+  $('app-version').innerHTML = `<small>Version</small> ${esc(version)}`;
   $('app-version').hidden = !version;
+  $('app-version').addEventListener('click', () => openDetail('App version', `<p>This copy of the app was put on the site
+      <b>${esc(version)}</b>.</p><p>The same date and time on the laptop and the tablet means both have the newest version. When a
+      newer one is on the site, a green note under the tabs offers <b>Reload</b> to get it (your characters are saved).</p>
+    <p class="hint">It isn't the date beside a character's name, which changes only when that character does.</p>`));
 }
 $('update-reload').addEventListener('click', () => { save(); location.reload(); });
 $('update-later').addEventListener('click', () => { $('update-note').hidden = true; });
