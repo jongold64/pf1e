@@ -477,7 +477,7 @@ export function renderBuild(app, view, parts) {
   bigCards.feats = { title: 'Feats and traits', html: featList };
   bigCards.skills = { title: 'Skills', html: skills };
   // Notes: a bigger box to write in (it saves as you type, like the card's).
-  bigCards.notes = { title: 'Notes', html: `<textarea class="b-notes-big" data-big-notes rows="16" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>` };
+  // (The Notes popup is app.js popNotes.)
   const tap = key => ` b-tapcard" data-big="${key}`;
   // (Actions, Skills, Feats, Class, Defense and Gear open from their buttons under the ability scores, and About from the
   // top row, so they aren't cards on the page: below the banner are companions and Notes.)
@@ -494,7 +494,10 @@ export function renderBuild(app, view, parts) {
   bigCards.about = { title: 'About', html: `<dl class="b-about">${aboutRows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     ${det.story ? `<h4 class="b-sub">Appearance and backstory</h4>${paragraphs(det.story)}` : ''}
     ${detRows.length || det.story ? '' : '<p class="hint">Player, campaign, looks and backstory are filled in on the Build tab\u2019s Character card.</p>'}` };
-  const notesCard = card('Notes', `<textarea id="b-notes" rows="5" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>`, tap('notes'));
+  // Notes: the box to write in; tapping the card (not the box) opens it with 📝 Log notes and the saved notes.
+  const logged = (state.notesLog || []).length;
+  const notesCard = card('Notes', `<textarea id="b-notes" rows="5" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>
+    <p class="hint">${logged ? `${logged} saved note${logged === 1 ? '' : 's'}: tap the card to see them or log this one.` : 'Tap the card to log a note with the date and time.'}</p>`, tap('notes'));
   // On the left, by how often each is used at the table: Actions, companions, Defense, class features, then About and
   // Notes; on the right every skill, in full (no scrolling), then feats and traits, then Gear.
   // The highlighted row's extras: initiative, hero points, the class's main pools (what's left; tap to check them off),

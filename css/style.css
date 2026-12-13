@@ -136,6 +136,9 @@ table.abilities { width: 100%; border-collapse: collapse; }
 .char-row.current .char-open { border-color: var(--accent); }
 .char-retrieve[hidden] { display: none; }
 .char-about { min-height: 40px; }
+/* The notes log: the saved notes under the Notes box, and one note read in full. */
+.notes-list small { white-space: nowrap; }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .about-name { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 10px; }
 .about-name input { flex: 1; min-width: 0; font: inherit; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; }
 .b-about { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 10px; }
@@ -1219,7 +1222,7 @@ button.skill-details.q-details.on, button.skill-details.q-details[aria-expanded=
 .b-big .b-table td, .b-big .b-table th { padding: 6px 8px; }
 .b-big .b-switch { font-size: 1.05rem; }
 /* Notes, larger, in its popup. */
-.b-big .b-notes-big { width: 100%; min-height: 50vh; font-size: 1.1rem; padding: 10px; }
+.b-notes-big { box-sizing: border-box; width: 100%; min-height: 30vh; font: inherit; font-size: 1.1rem; padding: 10px; }
 .b-big .b-feat { min-height: 40px; font-size: 1.05rem; }
 /* Character tab: a card's short summary (the full list opens larger when the card is tapped). */
 .b-summary { margin: 2px 0; font-size: 0.9rem; line-height: 1.4; }

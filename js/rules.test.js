@@ -3319,6 +3319,24 @@ It does a thing. More.` });
   check('fixed ranges and no caster level: nothing', [rangeAt('touch', 5), rangeAt('60 ft.', 5), rangeAt('close (25 ft. + 5 ft./2 levels)', 0)].join('|'), '||');
 }
 
+// The notes log (notes-log.js).
+{
+  const { tidyNotesLog, logNote, removeNote, noteTitle, migrateNotes, NOTES_KEPT } = await import('./notes-log.js');
+  const l1 = logNote([], '  Met the duke.\nHe owes us 50 gp.  ', 1000);
+  check('logging a note: trimmed, dated', JSON.stringify(l1), JSON.stringify([{ at: 1000, text: 'Met the duke.\nHe owes us 50 gp.' }]));
+  check('an empty box logs nothing', logNote(l1, '   ', 2000).length, 1);
+  const l2 = logNote(l1, 'Second', 1000);
+  check('two notes at the same moment get different times, newest first', l2.map(n => n.at).join(), '1001,1000');
+  check('removing a note', removeNote(l2, 1001).map(n => n.text).join(), 'Met the duke.\nHe owes us 50 gp.');
+  check('broken entries are dropped', tidyNotesLog([{ at: 5, text: '' }, { at: -1, text: 'x' }, null, { at: 7, text: 'ok' }]).map(n => n.at).join(), '7');
+  check('at most ' + NOTES_KEPT + ' notes kept', tidyNotesLog(Array.from({ length: NOTES_KEPT + 5 }, (_, i) => ({ at: i + 1, text: 'n' }))).length, NOTES_KEPT);
+  check('a note\'s title is its first line', noteTitle('Quest: find the bell\nmore'), 'Quest: find the bell');
+  check('a long first line is cut', noteTitle('x'.repeat(100)).length, 80);
+  check('older notes become the first log entry, the box empty', JSON.stringify(migrateNotes({ notes: 'Old notes' }, 9)), JSON.stringify({ notes: '', notesLog: [{ at: 9, text: 'Old notes' }] }));
+  check('no old notes: an empty log', JSON.stringify(migrateNotes({}, 9)), JSON.stringify({ notes: '', notesLog: [] }));
+  check('a save with a log keeps its box and log', JSON.stringify(migrateNotes({ notes: 'draft', notesLog: [{ at: 3, text: 'a' }] })), JSON.stringify({ notes: 'draft', notesLog: [{ at: 3, text: 'a' }] }));
+}
+
 // Ability damage and drain (ability-damage.js); negative levels (effects.js).
 {
   const AD = await import('./ability-damage.js');

@@ -99,6 +99,7 @@ import { partyHp, partySaves, partyOrder } from './party.js';
 import { watchForUpdates, versionText } from './update-check.js';
 import { swipeDir, tabBeside } from './swipe.js';
 import { HOLD_MS, HOLD_SLOP, holdText, tipPlace } from './hold-help.js';
+import { logNote, removeNote, noteTitle, migrateNotes, NOTE_MAX } from './notes-log.js';
 import { VERSIONS_KEEP, versionsKey, tidyVersions, addVersion, dayOf, versionDay } from './versions.js';
 import { HP_LOG_MAX, hpDiff, logHp, takeBackHp, hpLogWords } from './hp-log.js';
 import { weaponSummaries } from './tab-weapons.js';
@@ -232,7 +233,8 @@ const state = {
   daily: {},         // Build tab: uses spent today, by daily.js key
   kiWeapons: { enh: 0, abilities: [], on: false },  // a talented monk's ki weapons (talented-monk.js tidyKiWeapons)
   weaponBonds: {},  // arcane pool, divine bond, fiendish boon, sacred weapon choices (weapon-bonds.js tidyBond)
-  notes: '',         // Build tab: the player's notes
+  notes: '',         // Character tab: the Notes box (what's being written, not yet logged)
+  notesLog: [],      // Character tab: logged notes, { at, text }, newest first (notes-log.js)
   details: {},       // Build tab, Character card: player, campaign, gender, age, height, weight, hair, eyes, homeland, story
   portrait: '',      // Character tab: the character's picture, a small square JPEG (data URL); '' for the silhouette
   deity: '',         // data/deities.json id, 'none' for an ideal or philosophy, '' not chosen (any class; a cleric, warpriest or inquisitor needs one)
@@ -554,7 +556,8 @@ function load(saved) {
   // Animal companion: only known animals, skills and tricks.
   state.daily = Object.fromEntries(Object.entries(state.daily && typeof state.daily === 'object' && !Array.isArray(state.daily) ? state.daily : {})
     .filter(([k, v]) => typeof k === 'string' && Number.isInteger(v) && v > 0).map(([k, v]) => [k, Math.min(999, v)]));
-  state.notes = typeof state.notes === 'string' ? state.notes.slice(0, 5000) : '';
+  // Notes: the box and the log; a character saved before the log has its notes as the log's first entry.
+  Object.assign(state, migrateNotes(saved && typeof saved === 'object' ? saved : {}));
   // Player, campaign and homeland: an empty one takes the remembered one (the last typed on this device).
   state.details = withRemembered(tidyDetails(state.details));
   state.blessings = [...new Set((Array.isArray(state.blessings) ? state.blessings : []).filter(id => data.blessingsById?.has(id)))].slice(0, 2);
@@ -1813,6 +1816,7 @@ function restoreCard() {
 // HP, Init and AC: the box larger (its buttons and rolls work there), then what makes up the number.
 function openBigCard(key) {
   if (key === 'feats') { popFeatsCard(); return; }
+  if (key === 'notes') { popNotes(); return; }
   const c = bigCard(key);
   if (!c) return;
   if (key === 'features') {
@@ -1850,6 +1854,37 @@ function popFeatsCard(search = '') {
     if (b) openFeatForSlots(b.dataset.featResult, { label: '← Back to feats', head: true, run: () => popFeatsCard(q) });
   });
   if (search) body.querySelector('.feat-look').focus();
+}
+
+// Notes (the Notes card): a box to write in (saved as you type) and 📝 Log notes beside Close, which saves what's in it
+// as a dated entry and empties the box; then the saved notes, newest first: tap one to read it (Back to notes, Delete).
+const noteWhen = at => new Date(at).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+function popNotes() {
+  const log = state.notesLog;
+  openDetail('Notes', `<textarea class="b-notes-big" data-big-notes rows="10" maxlength="${NOTE_MAX}" placeholder="Write a note, then tap Log notes to save it with the date and time">${esc(state.notes || '')}</textarea>
+    <p class="hint">What you type is kept as you go. <b>📝 Log notes</b> (at the top) saves it below with the date and time and empties the box.</p>
+    <h3>Saved notes${log.length ? ` (${log.length})` : ''}</h3>
+    ${log.length ? `<div class="pick-column notes-list">${log.map(n => `<button type="button" data-note-at="${n.at}"><b>${esc(noteTitle(n.text))}</b><small>${esc(noteWhen(n.at))}</small></button>`).join('')}</div>`
+      : '<p class="muted">None yet.</p>'}`,
+  [{ label: '📝 Log notes', head: true, run: () => {
+    if (!state.notes.trim()) { popNotes(); $('detail-body').querySelector('[data-big-notes]').focus(); return; }
+    update({ notesLog: logNote(state.notesLog, state.notes), notes: '' });
+    popNotes();
+  } }]);
+  $('detail-body').querySelector('.notes-list')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-note-at]');
+    if (b) popNote(Number(b.dataset.noteAt));
+  });
+}
+function popNote(at) {
+  const n = state.notesLog.find(x => x.at === at);
+  if (!n) { popNotes(); return; }
+  openDetail(noteWhen(n.at), `<div class="note-text">${esc(n.text)}</div>`,
+    [{ label: 'Back to notes', run: popNotes },
+     { label: 'Delete this note', run: () => {
+       if (confirm(`Delete the note from ${noteWhen(n.at)}?`)) update({ notesLog: removeNote(state.notesLog, n.at) });
+       popNotes();
+     } }]);
 }
 
 // Each of your classes' level tables (base attack bonus, saves, features by level; your levels shaded), for the Class popup.
