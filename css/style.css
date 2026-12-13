@@ -149,6 +149,12 @@ table.abilities { width: 100%; border-collapse: collapse; }
 .char-open small { color: var(--muted); font-weight: normal; }
 .char-row.current .char-open { border-color: var(--accent); }
 .char-retrieve[hidden] { display: none; }
+.char-about { min-height: 40px; }
+.about-name { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 10px; }
+.about-name input { flex: 1; min-width: 0; font: inherit; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; }
+.b-about { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 10px; }
+.b-about dt { color: var(--muted); }
+.b-about dd { margin: 0; font-weight: 600; }
 .prep-slots > li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid var(--border); }
 .prep-slots select { flex: 1 1 220px; min-width: 0; max-width: 100%; }
 .prep-slot.cast select { text-decoration: line-through; opacity: 0.7; }

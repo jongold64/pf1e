@@ -490,6 +490,13 @@ export function renderBuild(app, view, parts) {
   const aboutCard = detRows.length || det.story ? `<section class="b-card b-details"><h3>About</h3>
     ${detRows.length ? `<dl>${detRows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
     ${det.story ? paragraphs(det.story) : ''}</section>` : '';
+  // The About popup (the About button at the top, beside Name): race, class and level, then the same details. (app.js
+  // popAbout puts the name box above it.)
+  const classWords = view.counts.map(e => `${e.cls.name}${e.cls.archetypes?.length ? ` (${e.cls.archetypes.join(', ')})` : ''} ${e.level}`).join(' / ');
+  const aboutRows = [['Race', race.name], ['Class', classWords || 'none yet'], ['Level', String(state.classLevels.length)], ...detRows];
+  bigCards.about = { title: 'About', html: `<dl class="b-about">${aboutRows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    ${det.story ? `<h4 class="b-sub">Appearance and backstory</h4>${paragraphs(det.story)}` : ''}
+    ${detRows.length || det.story ? '' : '<p class="hint">Player, campaign, looks and backstory are filled in on the Build tab\u2019s Character card.</p>'}` };
   const notesCard = aboutCard + card('Notes', `<textarea id="b-notes" rows="5" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>`, tap('notes'));
   // On the left, by how often each is used at the table: Actions, companions, Defense, class features, then About and
   // Notes; on the right every skill, in full (no scrolling), then feats and traits, then Gear.
@@ -516,10 +523,11 @@ export function renderBuild(app, view, parts) {
     : `<button type="button" class="b-portrait" data-b-portrait aria-label="Add a character portrait" title="Add a portrait">
       <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="23" r="12"/><path d="M10 60c2-14 11-21 22-21s20 7 22 21z"/></svg>
       <span>${esc(initials)}</span></button>`;
-  // Under the ability scores: Actions, Skills, Feats (with Look up a feat) and Class (features and level tables), each
+  // Under the ability scores: Actions, Skills, Feats (with Look up a feat), Class (features and level tables), Defense and Gear, each
   // opening that card larger (app.js openBigCard).
   const picButtons = `<div class="b-pic-btns"><button type="button" data-b-big-open="actions">Actions</button><button type="button" data-b-big-open="skills">Skills</button>
-    <button type="button" data-b-big-open="feats">Feats</button><button type="button" data-b-big-open="features">Class</button></div>`;
+    <button type="button" data-b-big-open="feats">Feats</button><button type="button" data-b-big-open="features">Class</button>
+    <button type="button" data-b-big-open="defense">Defense</button><button type="button" data-b-big-open="gear">Gear</button></div>`;
   box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab" data-big="abilities" title="Tap for ability damage and drain">${abilityRows}${hurtNote}</div>${picButtons}</div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRes}</div></div></div>
     <div class="b-main">
       <div>${left[1]}${comps}${left[2]}${notesCard}</div>

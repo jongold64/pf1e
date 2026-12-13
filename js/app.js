@@ -891,7 +891,6 @@ function renderCharacterBar() {
   $('char-party').hidden = roster.characters.filter(c => !c.archived).length < 2;
   $('char-versions').hidden = !versionsOf(currentId).length && !copiesOf(rosterEntries(), currentId).length;
   $('char-current').textContent = `${characterLabel(state)}${isArchived ? ' (archived)' : ''}`;
-  if (document.activeElement !== $('char-name')) $('char-name').value = state.name;
 }
 
 // The Character list (the Character button): every saved character, the archived ones folded at the bottom; tap one to
@@ -950,6 +949,15 @@ function popCharacters() {
   });
 }
 
+// About (beside Name at the top): the name to type (saved as you type), then race, class, level and the Build tab's
+// details (tab-build.js bigCards.about).
+function popAbout() {
+  openDetail('About', `<label class="about-name">Name <input type="text" data-about-name maxlength="60" autocomplete="off"
+      placeholder="${esc(characterLabel({ ...state, name: '' }) || 'Your character\u2019s name')}" value="${esc(state.name)}"></label>
+    <div class="build b-about-pop">${bigCard('about')?.html || ''}</div>`);
+  $('detail-body').querySelector('[data-about-name]').addEventListener('input', e => update({ name: e.target.value.slice(0, 60) }));
+}
+
 function switchCharacter(id, character = undefined) {
   rememberPlace();
   nameCache.delete(currentId);
@@ -973,7 +981,7 @@ function addCharacter(character, changed = new Date().toISOString()) {
 
 function initCharacterBar() {
   $('char-select').addEventListener('click', () => popCharacters());
-  $('char-name').addEventListener('input', e => update({ name: e.target.value.slice(0, 60) }));
+  $('char-about').addEventListener('click', popAbout);
   $('char-new').addEventListener('click', () => { save(); addCharacter(null); });
   $('char-copy').addEventListener('click', () => {
     save();
