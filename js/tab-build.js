@@ -479,17 +479,14 @@ export function renderBuild(app, view, parts) {
   // Notes: a bigger box to write in (it saves as you type, like the card's).
   bigCards.notes = { title: 'Notes', html: `<textarea class="b-notes-big" data-big-notes rows="16" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>` };
   const tap = key => ` b-tapcard" data-big="${key}`;
-  // (Actions and Skills open from their buttons under the ability scores, so they aren't cards on the page.)
-  const left = ['', '', card('Defense', defense, tap('defense'))];
-  // About: the details from the Build tab's Character card (only the ones filled in).
+  // (Actions, Skills, Feats, Class, Defense and Gear open from their buttons under the ability scores, and About from the
+  // top row, so they aren't cards on the page: below the banner are companions and Notes.)
+  // The details from the Build tab's Character card (only the ones filled in), for the About popup.
   const det = state.details || {};
   const genderWords = det.gender === 'other' ? det.genderText || 'Other' : det.gender ? det.gender[0].toUpperCase() + det.gender.slice(1) : '';
   const detRows = [['Player', det.player], ['Campaign', det.campaign], ['Gender', genderWords], ['Age', det.age],
     ['Height', det.heightIn ? `${Math.floor(det.heightIn / 12)} ft. ${det.heightIn % 12} in.` : ''], ['Weight', det.weightLb ? `${det.weightLb} lbs.` : ''],
     ['Hair', det.hair], ['Eyes', det.eyes], ['Skin', det.skin], ['Homeland', det.homeland]].filter(([, v]) => v);
-  const aboutCard = detRows.length || det.story ? `<section class="b-card b-details"><h3>About</h3>
-    ${detRows.length ? `<dl>${detRows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}
-    ${det.story ? paragraphs(det.story) : ''}</section>` : '';
   // The About popup (the About button at the top, beside Name): race, class and level, then the same details. (app.js
   // popAbout puts the name box above it.)
   const classWords = view.counts.map(e => `${e.cls.name}${e.cls.archetypes?.length ? ` (${e.cls.archetypes.join(', ')})` : ''} ${e.level}`).join(' / ');
@@ -497,7 +494,7 @@ export function renderBuild(app, view, parts) {
   bigCards.about = { title: 'About', html: `<dl class="b-about">${aboutRows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     ${det.story ? `<h4 class="b-sub">Appearance and backstory</h4>${paragraphs(det.story)}` : ''}
     ${detRows.length || det.story ? '' : '<p class="hint">Player, campaign, looks and backstory are filled in on the Build tab\u2019s Character card.</p>'}` };
-  const notesCard = aboutCard + card('Notes', `<textarea id="b-notes" rows="5" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>`, tap('notes'));
+  const notesCard = card('Notes', `<textarea id="b-notes" rows="5" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>`, tap('notes'));
   // On the left, by how often each is used at the table: Actions, companions, Defense, class features, then About and
   // Notes; on the right every skill, in full (no scrolling), then feats and traits, then Gear.
   // The highlighted row's extras: initiative, hero points, the class's main pools (what's left; tap to check them off),
@@ -529,9 +526,8 @@ export function renderBuild(app, view, parts) {
     <button type="button" data-b-big-open="feats">Feats</button><button type="button" data-b-big-open="features">Class</button>
     <button type="button" data-b-big-open="defense">Defense</button><button type="button" data-b-big-open="gear">Gear</button></div>`;
   box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab" data-big="abilities" title="Tap for ability damage and drain">${abilityRows}${hurtNote}</div>${picButtons}</div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRes}</div></div></div>
-    <div class="b-main">
-      <div>${left[1]}${comps}${left[2]}${notesCard}</div>
-      <div>${card('Gear', gearHtml, tap('gear'))}</div>
+    <div class="b-main b-main-one">
+      <div>${comps}${notesCard}</div>
     </div>`;
   fitCards(box, true);
   // Fit them again when the screen turns or the window changes width.
