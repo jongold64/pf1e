@@ -1003,10 +1003,14 @@ function initCharacterBar() {
   $('tab-jump-list').addEventListener('click', e => { const b = e.target.closest('[data-jump]'); if (b) jumpTo(Number(b.dataset.jump)); });
   document.addEventListener('pointerdown', e => { if (tabJump.open && !tabJump.contains(e.target)) tabJump.open = false; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && tabJump.open) { tabJump.open = false; tabJump.querySelector('summary').focus(); } });
-  const charMenu = $('char-menu');
-  charMenu.querySelector('.char-menu-list').addEventListener('click', e => { if (e.target.closest('button')) charMenu.open = false; });
-  document.addEventListener('pointerdown', e => { if (charMenu.open && !charMenu.contains(e.target)) charMenu.open = false; });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape' && charMenu.open) { charMenu.open = false; charMenu.querySelector('summary').focus(); } });
+  // Rows that slide sideways (the character's buttons, the tab bar): a mouse wheel turned up or down slides them, when
+  // there's more to see that way. (A finger or a trackpad drags them as it is.)
+  document.querySelectorAll('.slide-row').forEach(row => row.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || row.scrollWidth <= row.clientWidth) return;
+    const before = row.scrollLeft;
+    row.scrollLeft += e.deltaY;
+    if (row.scrollLeft !== before) e.preventDefault();
+  }, { passive: false }));
   $('char-archive').addEventListener('click', () => {
     save();
     if (roster.characters.find(c => c.id === currentId)?.archived) {
@@ -2478,6 +2482,15 @@ function nextTheme() {
 // Tabs. The open tab is in the address (#feats), so reloading or the back button keeps it.
 // `how`: 'jump' (Go to Feats..., What's next, a search result, Guide: offers Back), 'tab' (the tab bar: drops Back) or
 // 'plain' (swiping, the address, play mode, reopening: leaves Back as it is).
+// The open tab's button slid into view in the sliding tab bar (without moving the page).
+function showTabButton(name) {
+  const row = document.querySelector('.tabs-row');
+  const b = row?.querySelector(`[data-tab="${name}"]`);
+  if (!b || !b.offsetParent) return;
+  const left = b.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft, right = left + b.offsetWidth;
+  if (left < row.scrollLeft) row.scrollLeft = left - 8;
+  else if (right > row.scrollLeft + row.clientWidth) row.scrollLeft = right - row.clientWidth + 8;
+}
 function showTab(name, how = 'jump') {
   if (!TABS.includes(name)) name = 'character';
   const from = { tab, play, y: scrollY };
@@ -2497,7 +2510,7 @@ function showTab(name, how = 'jump') {
   if (name === 'equipment') renderEquipmentTab(app);
   if (name === 'weapons') renderWeaponsTab(app);
   if (name === 'build') drawBuild();
-  requestAnimationFrame(() => { fitLines(); markJump(); });
+  requestAnimationFrame(() => { fitLines(); markJump(); showTabButton(name); });
   rememberPlace();
 }
 
@@ -2578,7 +2591,7 @@ function watchSwipes() {
   let start = null;
   document.addEventListener('touchstart', e => {
     const t = e.touches[0];
-    start = e.touches.length === 1 && !play && !e.target.closest?.('input, textarea, select, [contenteditable], dialog, .tabs, .no-swipe')
+    start = e.touches.length === 1 && !play && !e.target.closest?.('input, textarea, select, [contenteditable], dialog, .tabs, .slide-row, .no-swipe')
       && !scrollsSideways(e.target) ? { x: t.clientX, y: t.clientY, at: e.timeStamp } : null;
   }, { passive: true });
   document.addEventListener('touchmove', e => { if (e.touches.length > 1) start = null; }, { passive: true });
