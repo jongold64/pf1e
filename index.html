@@ -471,8 +471,8 @@
               to that tab and the card the choice is on, in the order a character is built: race, ability scores, class,
               skill ranks, feats and traits, then spells; a level your XP has reached comes first. The line under the tabs says
               what's left there. It goes away when nothing is left.</li>
-            <li><b>↶ Undo</b>, at the bottom left of every tab once you've changed something, takes back the last change and
-              says what it was (Undo hit points, Undo effects, Undo daily uses); tap again to go further back, up to 30 changes.
+            <li><b>↶ Undo</b>, at the bottom left of every tab for 10 seconds after you change something, takes back the last change and
+              says what it was (Undo hit points, Undo effects, Undo daily uses); tap again (within 10 seconds) to go further back, up to 30 changes.
               Typing a name or notes counts as one change. On a laptop, Ctrl+Z (Cmd+Z on a Mac) does the same when you're not
               typing in a box. The history starts fresh when you open another character or reload the page.</li>
             <li><b>← Back</b>, at the bottom right: when something takes you to another tab (a Go to Feats button in a window,
@@ -808,7 +808,7 @@
               (beside a portrait, with your six <b>ability scores</b> in a column under it, each with its modifier, a d20 for the check and a ?; tap the scores
               anywhere else to open them larger with <b>Ability damage and drain</b>: − and + for each ability's damage (the score
               stays, −1 on the modifier for every 2 points; Rest heals it) and drain (the score itself drops until restored); a hurt
-              ability turns red with its points named under the scores, and a warning shows when it knocks you out or kills you; under them, <b>Actions</b> and <b>Skills</b> open those cards larger in a popup, with their rolls and buttons (the cards are also further down the page); tap the portrait to choose any picture file (on the tablet too: from Files, a cloud drive, your photos or the camera), cropped to a square and saved with the character (Export takes it along), or Remove it to show the silhouette with your initials again; HP is first and largest: Damage or Heal opens a box to type the amount (or step it with its big − and +, held down to keep going) and, if you like, what it was; Full restores them; orange at half or less, red at 0; under the number, <b>Last</b> shows the latest damage or healing, and <b>Log</b> lists the last 20 (resting adds one too), each with <b>Take back</b> to undo just that one, such as a hit that missed after all, leaving the rest),
+              ability turns red with its points named under the scores, and a warning shows when it knocks you out or kills you; under them, <b>Actions</b> and <b>Skills</b> open them in a popup, with their rolls and buttons (weapons, spells, class abilities, consumables; every skill); tap the portrait to choose any picture file (on the tablet too: from Files, a cloud drive, your photos or the camera), cropped to a square and saved with the character (Export takes it along), or Remove it to show the silhouette with your initials again; HP is first and largest: Damage or Heal opens a box to type the amount (or step it with its big − and +, held down to keep going) and, if you like, what it was; Full restores them; orange at half or less, red at 0; under the number, <b>Last</b> shows the latest damage or healing, and <b>Log</b> lists the last 20 (resting adds one too), each with <b>Take back</b> to undo just that one, such as a hit that missed after all, leaving the rest),
               <b>Init</b> with its d20, <b>AC</b> beside it (touch and flat-footed beside the number); tap the HP, Init or AC box
               anywhere but its buttons to open it larger, with its buttons and what adds up to the number (the HP popup also holds <b>Temporary hit points</b>: the ones you have, each with remove, and <b>Add temporary hit points</b> for aid, false life, heroism, divine power, an unchained rage or any other source, rolled or typed in; an oracle also gets the Spirit Boost switch there), hero points beside AC (tap the box to spend one: +8 or +4 bonus, reroll, extra action and the rest, or + and − for points the GM awards), a row of <b>Fort</b>, <b>Ref</b>, <b>Will</b>, <b>BAB</b>, <b>CMB</b>, <b>CMD</b> and
               <b>Speed</b> (with a fly speed) each with its d20 and ?, your <b>Languages</b> (tap the word to choose them: your race's starting languages, one more for each point of Intelligence bonus from your race's list, which clerics, druids and wizards add to, and one of any kind for each rank of Linguistics; a druid knows Druidic), and your class's daily pools with what's left (tap one to check it off;
@@ -1502,6 +1502,7 @@
   <dialog id="detail-dialog" aria-labelledby="detail-title">
     <div class="picker-head">
       <h2 id="detail-title"></h2>
+      <span class="detail-head-actions" id="detail-head-actions"></span>
       <button type="button" id="detail-close">Close</button>
     </div>
     <div id="detail-body"></div>

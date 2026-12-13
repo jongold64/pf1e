@@ -1867,7 +1867,7 @@ function consTick(arg, n, on) {
 function popConsumable(arg, from = $('detail-dialog').open ? $('detail-body').querySelector('[data-big-pop]')?.dataset.bigPop : null) {
   const c = consumableNow(arg);
   if (!c) { if (from) openBigCard(from); else $('detail-dialog').close(); return; }
-  const actions = from ? [{ label: 'Back to the card', run: () => openBigCard(from) }] : [];
+  const actions = from ? [{ label: '← Back to the card', head: true, run: () => openBigCard(from) }] : [];
   const total = c.left + c.used;
   let n = 0;
   const boxes = total <= MAX_BOXES ? `<span class="cons-boxes">${boxGroups(total, c.per).map(size => `<span class="cons-group">${Array.from({ length: size }, () => {
@@ -1921,7 +1921,7 @@ function popCastSpell(arg, from = $('detail-dialog').open ? $('detail-body').que
       if (used < d.max) castUse = () => { spendDaily(d.key); again(); };
     }
   }
-  if (from) actions.push({ label: 'Back to the card', run: () => openBigCard(from) });
+  if (from) actions.push({ label: '← Back to the card', head: true, run: () => openBigCard(from) });
   openDetail(spell.name, `<div class="cast-pop" data-cast-pop="${esc(arg)}" data-from="${esc(from || '')}">${use}${castSpellNumbers(`${cid}|${id}`)}</div>${spellDetails(app, spell, c.cls, false)}`, actions);
   // A spell its text names opens in this window.
   $('detail-body').querySelectorAll('[data-spell-ref]').forEach(b => b.addEventListener('click', () => popSpell(app, b.dataset.spellRef)));
@@ -3342,10 +3342,20 @@ function undo() {
   render();
   save();
 }
+// The button shows for 10 seconds after each change (or after an undo, for the one before); Ctrl+Z works any time.
+const UNDO_SHOW_MS = 10000;
+let undoShown = null;
+let undoTimer = null;
 function markUndo() {
   const b = $('undo-btn');
   const last = undoStack[undoStack.length - 1];
-  b.hidden = !last;
+  const key = last ? `${undoStack.length}|${last.at}` : null;
+  if (key !== undoShown) {
+    undoShown = key;
+    clearTimeout(undoTimer);
+    b.hidden = !last;
+    if (last) undoTimer = setTimeout(() => { b.hidden = true; }, UNDO_SHOW_MS);
+  }
   if (last) { b.textContent = `↶ Undo ${last.what}`; b.title = `Undo the last change (${last.what})`; }
 }
 
@@ -6763,10 +6773,12 @@ function openDetail(title, bodyHtml, actions = []) {
   $('detail-title').textContent = title;
   $('detail-body').innerHTML = bodyHtml;
   // Its choices at the bottom; the one way out is Close at the top (it stays in view as the window scrolls).
-  $('detail-actions').innerHTML = actions.map((a, i) =>
-    `<button type="button" data-action="${i}"${a.primary ? ' class="primary"' : ''}>${esc(a.label)}</button>`).join('');
-  $('detail-actions').hidden = !actions.length;
-  $('detail-actions').onclick = e => {
+  // (An action marked `head` (Back to the card) sits in the top line, beside Close.)
+  const button = (a, i) => `<button type="button" data-action="${i}"${a.primary ? ' class="primary"' : ''}>${esc(a.label)}</button>`;
+  $('detail-actions').innerHTML = actions.map((a, i) => (a.head ? '' : button(a, i))).join('');
+  $('detail-actions').hidden = !actions.some(a => !a.head);
+  $('detail-head-actions').innerHTML = actions.map((a, i) => (a.head ? button(a, i) : '')).join('');
+  $('detail-actions').onclick = $('detail-head-actions').onclick = e => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
     $('detail-dialog').close();

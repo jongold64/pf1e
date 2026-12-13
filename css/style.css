@@ -1672,3 +1672,6 @@ header .char-versions[hidden] { display: none; }
 /* Actions and Skills under the banner's ability scores: two big buttons, side by side, as wide as the scores. */
 .b-pic-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .build .b-banner .b-pic-btns button { min-height: 44px; padding: 0 6px; font-size: 1rem; background: var(--card); border: 2px solid var(--accent); border-radius: 10px; }
+/* A popup's Back to the card: in the top line, just left of Close. */
+.detail-head-actions { margin-left: auto; display: flex; gap: 6px; }
+.detail-head-actions:empty { display: none; }

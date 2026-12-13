@@ -495,7 +495,8 @@ export function renderBuild(app, view, parts) {
   // Notes: a bigger box to write in (it saves as you type, like the card's).
   bigCards.notes = { title: 'Notes', html: `<textarea class="b-notes-big" data-big-notes rows="16" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>` };
   const tap = key => ` b-tapcard" data-big="${key}`;
-  const left = ['', card('Actions', actions, ` b-wide${tap('actions')}`), card('Defense', defense, tap('defense'))];
+  // (Actions and Skills open from their buttons under the ability scores, so they aren't cards on the page.)
+  const left = ['', '', card('Defense', defense, tap('defense'))];
   // About: the details from the Build tab's Character card (only the ones filled in).
   const det = state.details || {};
   const genderWords = det.gender === 'other' ? det.genderText || 'Other' : det.gender ? det.gender[0].toUpperCase() + det.gender.slice(1) : '';
@@ -537,7 +538,7 @@ export function renderBuild(app, view, parts) {
     <div class="b-main">
       <div>${left[1]}${comps}${left[2]}
         ${features ? card('Class features and choices', featureSummary, tap('features')) : ''}${notesCard}</div>
-      <div>${card('Skills', skills, tap('skills'))}${card('Feats and traits', featList, tap('feats'))}${card('Gear', gearHtml, tap('gear'))}</div>
+      <div>${card('Feats and traits', featList, tap('feats'))}${card('Gear', gearHtml, tap('gear'))}</div>
     </div>`;
   fitCards(box, true);
   // Fit them again when the screen turns or the window changes width.
