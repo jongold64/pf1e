@@ -3292,6 +3292,19 @@ It does a thing. More.` });
   check('rage: one round; already on, none', `${E2.effectSpends([], [{ id: 'barbarian-rage' }], uses)} | ${E2.effectSpends([{ id: 'barbarian-rage' }], [{ id: 'barbarian-rage' }], uses)}`, 'rage | ');
 }
 
+// Spell ranges at a caster level (spell-math.js rangeAt).
+{
+  const { rangeAt } = await import('./spell-math.js');
+  check('close at caster level 4: 35 ft.', rangeAt('close (25 ft. + 5 ft./2 levels)', 4), '35 ft.');
+  check('close at caster level 5: still 35 ft. (every 2 levels)', rangeAt('close (25 ft. + 5 ft./2 levels)', 5), '35 ft.');
+  check('medium at caster level 3: 130 ft.', rangeAt('medium (100 ft. + 10 ft./level)', 3), '130 ft.');
+  check('long at caster level 10: 800 ft.', rangeAt('long (400 ft. + 40 ft./level)', 10), '800 ft.');
+  check('"short" with odd spacing counts as close', rangeAt('short (25 ft. +5 ft. 2/levels)', 6), '40 ft.');
+  check('40 ft./level at 5: 200 ft.', rangeAt('40 ft./level', 5), '200 ft.');
+  check('1 mile/level at 3: 3 miles', rangeAt('1 mile/level', 3), '3 miles');
+  check('fixed ranges and no caster level: nothing', [rangeAt('touch', 5), rangeAt('60 ft.', 5), rangeAt('close (25 ft. + 5 ft./2 levels)', 0)].join('|'), '||');
+}
+
 // Ability damage and drain (ability-damage.js); negative levels (effects.js).
 {
   const AD = await import('./ability-damage.js');

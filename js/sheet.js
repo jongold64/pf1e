@@ -2,7 +2,7 @@
 // tabs show. app.js fills #print-sheet with buildSheet() just before printing.
 import { esc, signed, paragraphs } from './dom.js';
 import { ABILITIES, formatBab, spellsPerDay, combatManeuvers, initiative, channelEnergy, layOnHands, smite } from './rules.js';
-import { spellContext, spellLines } from './spell-math.js';
+import { spellContext, spellLines, rangeAt } from './spell-math.js';
 import { favoredOption, favoredOptionTotal } from './race-options.js';
 import { magicPrefix } from './crafting.js';
 import { buffById } from './effects.js';
@@ -195,7 +195,7 @@ export function spellCards(entries, contexts) {
     return `<article class="sheet-card">
       <h3>${esc(s.name)}<span>${ctx ? `${esc(ctx.cls.name)} ${level === 0 ? '0 (at will)' : ORDINAL[level]}` : 'not on your class list'}</span></h3>
       <p class="sheet-card-school">${esc([school, why, s.source].filter(Boolean).join(' · '))}</p>
-      <dl>${row('Casting time', s.casting_time)}${row('Components', s.components)}${row('Range', s.range)}${(s.effects || []).map(([k, v]) => row(k, v)).join('')}${row('Duration', s.duration)}${row('Saving throw', s.saving_throw)}${row('Spell resistance', s.spell_resistance)}${ctx ? row('Caster level', String(ctx.cl)) : ''}</dl>
+      <dl>${row('Casting time', s.casting_time)}${row('Components', s.components)}${row('Range', ctx && rangeAt(s.range, ctx.cl) ? `${s.range}: ${rangeAt(s.range, ctx.cl)}` : s.range)}${(s.effects || []).map(([k, v]) => row(k, v)).join('')}${row('Duration', s.duration)}${row('Saving throw', s.saving_throw)}${row('Spell resistance', s.spell_resistance)}${ctx ? row('Caster level', String(ctx.cl)) : ''}</dl>
       ${lines.length ? `<ul class="sheet-card-nums">${lines.map(l => `<li>${l.label ? `<b>${esc(l.label)}:</b> ` : ''}${esc(l.text)}</li>`).join('')}</ul>` : ''}
       <div class="sheet-card-text">${paragraphs(s.description || s.summary || '')}</div>
     </article>`;

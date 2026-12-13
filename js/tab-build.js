@@ -339,15 +339,6 @@ export function renderBuild(app, view, parts) {
   const featureStepKey = n => n.replace(/^(?:\d+(?:st|nd|rd|th)|[+-]\d+)\s+/i, '').replace(/\s*\([^)]*\)\s*$/, '')
     .replace(/[\s+\-]*\d.*$/, '').replace(/s$/i, '').toLowerCase();
   // Class choices and features.
-  // On the card, a short line per class (its features and choices by name); the full list with each ? opens larger.
-  const featureSummary = view.counts.map(e => {
-    const all = e.cls.progression.slice(0, e.level).flatMap(r => [...(r.special || []), ...(r.archetype_features || []).map(f => f.name)]);
-    const names = [...new Map(all.map(n => [featureStepKey(n), n])).values()]
-      .map(n => n[0].toUpperCase() + n.slice(1));
-    const picks = parts.choices(e.cls.id, e.level).map(c => c.name);
-    const also = offTableFeatures(e.cls).map(f => f.name);
-    return `<p class="b-summary"><b>${esc(e.cls.name)} ${e.level}:</b> ${esc([...also, ...names, ...picks].join(' · ') || '—')}</p>`;
-  }).join('');
   const features = view.counts.map(e => {
     const all = e.cls.progression.slice(0, e.level).flatMap(r => [...(r.special || []), ...(r.archetype_features || []).map(f => f.name)]);
     // One line a feature: a feature that grows ("sneak attack +1d6", "+2d6"; "trap sense +1") shows only its latest step.
@@ -367,13 +358,9 @@ export function renderBuild(app, view, parts) {
   }).join('');
 
   // Feats and traits.
-  // Each feat, trait and racial trait on its own line with a ? for its rules text.
-  const row = (name, tag, kind, arg) => `<div class="b-feat"><span>${esc(name)}${tag ? ` <small class="muted">${esc(tag)}</small>` : ''}</span>${arg ? plus(kind, arg, name) : ''}</div>`;
-  const featRows = [...view.chosen.map(f => row(f.name, '', 'chosenfeat', f.id)),
-    ...view.granted.map(n => row(n, 'from your class', 'feat', data.feats.find(f => f.name === n)?.id))];
   const racial = (race.traits || []).filter(t => !t.kind);
-  // The Feats and traits card under Skills, in the same look: a line each (with what it is, small) and a ? for its text.
-  // Under each name, its rules in short (short-rules.js); the ? has the full text.
+  // Feats and traits (the Feats popup): a line each (with what it is, small), its rules in short under it
+  // (short-rules.js), and a ? for the full text.
   const skillLike = (name, tag, kind, arg, short = '') => `<div class="b-has"><span>${esc(name)}${tag ? ` <small class="muted">${esc(tag)}</small>` : ''}${short ? `<small class="muted b-short">${esc(short)}</small>` : ''}</span>${arg ? plus(kind, arg, name) : '<span></span>'}</div>`;
   const featList = [
     ['Feats', [...view.chosen.map(f => skillLike(f.name, '', 'chosenfeat', f.id, featShort(data.featsById.get(f.id)))),
@@ -382,9 +369,6 @@ export function renderBuild(app, view, parts) {
     ['Racial traits', racial.map(t => skillLike(t.name, '', 'racial', t.name, firstSentence(t.text)))],
   ].filter(([, rows]) => rows.length).map(([h, rows]) => `<h4 class="b-sub">${h}</h4><div class="b-skills b-featlist">${rows.join('')}</div>`).join('')
     || '<p class="muted">None yet.</p>';
-  const feats = `<h4 class="b-sub">Feats</h4><div class="b-feats">${featRows.join('') || '<span class="muted">None</span>'}</div>
-    ${view.traits.length ? `<h4 class="b-sub">Traits</h4><div class="b-feats">${view.traits.map(t => row(t.name, t.category ? `${t.category} trait` : '', 'trait', t.id)).join('')}</div>` : ''}
-    ${racial.length ? `<h4 class="b-sub">Racial traits</h4><div class="b-feats">${racial.map(t => row(t.name, '', 'racial', t.name)).join('')}</div>` : ''}`;
 
   // Skills: every skill you can use, in its own column on the right (no scrolling); ones with ranks or a bonus beyond the
   // ability modifier stand out, the rest are grayed.
@@ -490,7 +474,7 @@ export function renderBuild(app, view, parts) {
   bigCards.defense = { title: 'Defense', html: defense };
   bigCards.gear = { title: 'Gear', html: gearHtml };
   bigCards.features = { title: 'Class features and choices', html: features };
-  bigCards.feats = { title: 'Feats and traits', html: feats };
+  bigCards.feats = { title: 'Feats and traits', html: featList };
   bigCards.skills = { title: 'Skills', html: skills };
   // Notes: a bigger box to write in (it saves as you type, like the card's).
   bigCards.notes = { title: 'Notes', html: `<textarea class="b-notes-big" data-big-notes rows="16" placeholder="Anything to remember: allies, quests, loot...">${esc(state.notes || '')}</textarea>` };
@@ -538,9 +522,8 @@ export function renderBuild(app, view, parts) {
     <button type="button" data-b-big-open="feats">Feats</button><button type="button" data-b-big-open="features">Class</button></div>`;
   box.innerHTML = `<div class="b-banner">${head}<div class="b-vitals"><div class="b-pic-col">${portrait}<div class="b-banner-ab" data-big="abilities" title="Tap for ability damage and drain">${abilityRows}${hurtNote}</div>${picButtons}</div><div class="b-vitals-col"><div class="b-vitals-row">${hpBox}${initBox}${acBox}${heroPts}</div>${numsRow}${langLine}<div class="b-extras">${extras}</div>${bannerFx}${bannerCond}${bannerRes}</div></div></div>
     <div class="b-main">
-      <div>${left[1]}${comps}${left[2]}
-        ${features ? card('Class features and choices', featureSummary, tap('features')) : ''}${notesCard}</div>
-      <div>${card('Feats and traits', featList, tap('feats'))}${card('Gear', gearHtml, tap('gear'))}</div>
+      <div>${left[1]}${comps}${left[2]}${notesCard}</div>
+      <div>${card('Gear', gearHtml, tap('gear'))}</div>
     </div>`;
   fitCards(box, true);
   // Fit them again when the screen turns or the window changes width.

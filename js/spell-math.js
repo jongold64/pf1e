@@ -249,3 +249,21 @@ export function spellstrikeRoll(title, weaponGroup, spellDamage, spellName) {
   return { title, check: 'Attack', groups: [{ ...weaponGroup, label: '', attacks: [weaponGroup.attacks[0]],
     extra: [...(weaponGroup.extra || []), spellDice], critOnce: [{ ...spellDice, type: `${spellName} (critical ×2)` }] }] };
 }
+
+// A spell's range worked out at a caster level, or '' when it doesn't change with level: close (also "short") is 25 ft.
+// + 5 ft. for every 2 levels, medium 100 ft. + 10 ft. a level, long 400 ft. + 40 ft. a level; "40 ft./level" is 40 ft.
+// times the level and "1 mile/level" a mile a level. "close (25 ft. + 5 ft./2 levels)" at caster level 4 -> "35 ft.".
+export function rangeAt(range, cl) {
+  const t = String(range || '').toLowerCase();
+  const n = Math.max(0, Math.floor(Number(cl) || 0));
+  if (!n || !/level/.test(t)) return '';
+  const ft = x => `${x.toLocaleString('en-US')} ft.`;
+  if (/\b(close|short)\b/.test(t)) return ft(25 + 5 * Math.floor(n / 2));
+  if (/\bmedium\b/.test(t)) return ft(100 + 10 * n);
+  if (/\blong\b/.test(t)) return ft(400 + 40 * n);
+  const mile = t.match(/(\d+)\s*miles?\s*\/\s*level/);
+  if (mile) { const m = Number(mile[1]) * n; return `${m} mile${m === 1 ? '' : 's'}`; }
+  const per = t.match(/(\d+)\s*ft\.?\s*\/\s*level/);
+  if (per && !/cube/.test(t)) return ft(Number(per[1]) * n);
+  return '';
+}

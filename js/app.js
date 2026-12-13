@@ -1927,7 +1927,7 @@ function popConsumable(arg, from = $('detail-dialog').open ? $('detail-body').qu
   if (c.k === 'c') {
     const spell = data.spells?.find(x => x.id === c.e.spellId);
     const cls = data.classes.find(x => spell?.levels?.[x.id] !== undefined);
-    openDetail(c.name, `${head}${castSpellNumbers(`item|${c.i}`)}</div>` + (spell ? spellDetails(app, spell, cls || { id: '', name: '' }, false) : ''), actions);
+    openDetail(c.name, `${head}${castSpellNumbers(`item|${c.i}`)}</div>` + (spell ? spellDetails(app, spell, cls || { id: '', name: '' }, false, c.e.cl || null) : ''), actions);
     $('detail-body').querySelectorAll('[data-spell-ref]').forEach(b => b.addEventListener('click', () => popSpell(app, b.dataset.spellRef)));
   } else if (c.k === 'g') openDetail(c.name, `${head}</div>${gearDetails(c.item, false)}`, actions);
   else openDetail(c.name, `${head}</div>${paragraphs(c.ammo.description || '')}`, actions);

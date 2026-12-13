@@ -4,7 +4,8 @@ import { spellShort, shortThenFull } from './short-rules.js';
 import { $, esc, signed, paragraphs, facts, sourceText } from './dom.js';
 import { activeBonuses } from './effects.js';
 import { spellsPerDay, EXTRA_SLOTS } from './rules.js';
-import { spellContext, spellLines, srCheck, spellstrikeRoll } from './spell-math.js';
+import { spellContext, spellLines, srCheck, spellstrikeRoll, rangeAt } from './spell-math.js';
+import { casterLevel } from './feats.js';
 import { SCHOOLS as CS_SCHOOLS, DIE_SIZES as CS_DIE_SIZES, SCALINGS as CS_SCALINGS } from './custom-spells.js';
 import { CASTING_ABILITY } from './rules.js';
 import { rollButton } from './roll-ui.js';
@@ -56,7 +57,14 @@ function levelText(app, spell) {
   return Object.entries(spell.levels).map(([id, lv]) => `${name(id)} ${lv}`).join(', ');
 }
 
-export function spellDetails(app, spell, cls, withButton = true) {
+// cl: the caster level for the worked-out range (a potion's or wand's own); without it, the character's caster level in
+// that class (less negative levels), when the class casts.
+export function spellDetails(app, spell, cls, withButton = true, cl = null) {
+  if (cl === null && cls?.id && cls.progression) {
+    const cast = app.view?.casting?.casting.find(c => c.cls.id === cls.id);
+    if (cast) cl = Math.max(0, casterLevel(cls, cast.effectiveLevel) - (app.view.stats.fx?.negLevels || 0));
+  }
+  const reach = rangeAt(spell.range, cl);
   const onList = !cls.id || spell.levels[cls.id] !== undefined;
   const mine = app.state.spells.includes(spell.id);
   const school = [spell.school, spell.subschool ? `(${spell.subschool})` : '', spell.descriptors ? `[${spell.descriptors}]` : '']
@@ -72,7 +80,7 @@ export function spellDetails(app, spell, cls, withButton = true) {
       ['Level', levelText(app, spell)],
       ['Casting time', spell.casting_time],
       ['Components', spell.components],
-      ['Range', spell.range],
+      ['Range', reach ? `${spell.range}: ${reach} at caster level ${cl}` : spell.range],
       ...(spell.effects || []),
       ['Duration', spell.duration],
       ['Saving throw', spell.saving_throw],
