@@ -83,7 +83,7 @@ import { classWithArchetypes, archetypeConflict, replacedEntries, featureDescrip
 import { raceWithAlternates, replacedTraits, alternateConflict, favoredOption, favoredOptionTotal, favoredChoices, raceBonusFeats } from './race-options.js';
 import { traitEffects, traitSlotCount, traitCombat } from './traits.js';
 import { initTraits, renderTraits } from './tab-traits.js';
-import { openRoster, saveRoster, loadCharacter, saveCharacter, removeCharacter, setArchived, nextCharacter, newId, idDate, exportData, importData, exportedDate, shortDate, exportFileName } from './storage.js';
+import { openRoster, saveRoster, loadCharacter, saveCharacter, removeCharacter, setArchived, nextCharacter, newId, idDate, exportData, importData, exportedDate, shortDate, exportFileName, olderCopies, copiesOf } from './storage.js';
 import { BACKUP_KEY, tidyBackups, needsBackup, agoWords } from './backup.js';
 import { folderSaveSupported, savedFolder, chooseFolder, saveToFolder } from './folder-save.js';
 import { buildSheet } from './sheet.js';
@@ -817,16 +817,20 @@ function keepDayVersion(entry) {
 }
 // Versions: the copies, newest first, each with Restore. Restoring keeps a copy of how the character is now first
 // ("Before restoring"), goes through the same tidying as opening a character, keeps the portrait, and Undo takes it back.
-function popVersions() {
-  const list = versionsOf(currentId);
+// With them, its older copies (other saved characters with the same name, such as a file imported again; copiesOf).
+// fromList: opened by Retrieve in the Character list (Back to characters).
+function popVersions(fromList = false) {
+  const copies = copiesOf(rosterEntries(), currentId).map(c => ({ day: dayOf(c.changed), at: Date.parse(c.changed) || 0, copy: true, note: c.archived ? 'older copy (archived)' : 'another copy', data: loadCharacter(c.id) })).filter(v => v.data);
+  const list = [...versionsOf(currentId), ...copies].sort((a, b) => b.at - a.at);
   const when = v => `${versionDay(v.day)}${v.note ? ` · ${v.note}` : ''} · ${new Date(v.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).toLowerCase()}`;
-  openDetail('Saved versions', `<p class="hint">${esc(characterLabel(state))} as it was at the end of each day it was changed, newest
-      first (up to ${VERSIONS_KEEP}), kept on this device. <b>Restore</b> brings one back; the character as it is now is kept here
-      first, and Undo takes the restore back.</p>
+  openDetail('Previous versions', `<p class="hint">${esc(characterLabel(state))} as it was at the end of each day it was changed (up to ${VERSIONS_KEEP}, kept on this
+      device), and its older copies (saved characters with the same name, such as a file imported again), newest first. <b>Restore</b> brings one back;
+      the character as it is now is kept here first, and Undo takes the restore back.</p>
     ${list.length ? `<table class="skill-why versions"><tbody>${list.map((v, i) => `<tr><td><b>${esc(when(v))}</b>
       <small class="muted">${esc(characterLabel({ ...v.data, classLevels: v.data.classLevels || [] }) || 'No name')} · level ${(v.data.classLevels || []).length}</small></td>
       <td class="num"><button type="button" data-version="${i}">Restore</button></td></tr>`).join('')}</tbody></table>`
-      : '<p class="muted">No saved versions yet: the first is kept the next day you change this character.</p>'}`);
+      : '<p class="muted">No previous versions yet: the first is kept the next day you change this character.</p>'}`,
+  fromList ? [{ label: 'Back to characters', run: popCharacters }] : []);
   $('detail-body').querySelectorAll('[data-version]').forEach(b => b.addEventListener('click', () => {
     const v = list[Number(b.dataset.version)];
     if (!v || !confirm(`Restore ${characterLabel(state)} as it was ${onDay(v.day)}?`)) return;
@@ -851,6 +855,25 @@ function restoreVersion(v) {
   update({ ...tidied, portrait: state.portrait });
 }
 
+// Every saved character as { id, name, changed, archived } for storage.js olderCopies / copiesOf. Names are read once
+// (the open character's from the page); fromDisk: at startup, before the open one is loaded.
+const nameCache = new Map();
+function rosterEntries(fromDisk = false) {
+  const nameOf = id => {
+    if (id === currentId && !fromDisk) return state.name;
+    if (!nameCache.has(id)) nameCache.set(id, loadCharacter(id)?.name || '');
+    return nameCache.get(id);
+  };
+  return roster.characters.map(c => ({ id: c.id, name: nameOf(c.id), changed: c.changed, archived: !!c.archived }));
+}
+// One copy of each name on the main list: older copies move to Archived (Retrieve still lists them). Run when the app
+// opens and after an import. Returns the ids archived.
+function archiveOlderCopies(fromDisk = false) {
+  const ids = olderCopies(rosterEntries(fromDisk));
+  ids.forEach(id => setArchived(roster, id, true));
+  return ids;
+}
+
 // "Valeros", or "Human Fighter 1" / "Elf Wizard 3 / Fighter 2" for a character without a name.
 function characterLabel(s) {
   if (s.name?.trim()) return s.name.trim();
@@ -862,27 +885,74 @@ function characterLabel(s) {
 
 // The character bar: pick a saved character, name it, add, copy, delete, export, import and print.
 function renderCharacterBar() {
-  // Archived characters are kept in their own group at the bottom.
-  const option = c => `<option value="${esc(c.id)}">${esc(c.id === currentId ? characterLabel(state) : c.label || 'Unnamed character')}${c.changed ? ` · ${esc(shortDate(c.changed))}` : ''}</option>`;
-  const archived = roster.characters.filter(c => c.archived);
-  $('char-select').innerHTML = roster.characters.filter(c => !c.archived).map(option).join('')
-    + (archived.length ? `<optgroup label="Archived">${archived.map(option).join('')}</optgroup>` : '');
-  $('char-select').value = currentId;
   const isArchived = !!roster.characters.find(c => c.id === currentId)?.archived;
   $('char-archive').textContent = isArchived ? 'Unarchive' : 'Archive';
   $('char-archive').title = isArchived ? 'Move this character back up to the main list' : 'Move this character to the Archived group at the bottom of the Character list';
-  // One saved character: nothing to switch to, so its name is plain text rather than a list.
-  const several = roster.characters.length > 1;
-  $('char-pick').hidden = !several;
   $('char-party').hidden = roster.characters.filter(c => !c.archived).length < 2;
-  $('char-versions').hidden = !versionsOf(currentId).length;
-  $('char-only').hidden = several;
-  $('char-current').textContent = characterLabel(state);
+  $('char-versions').hidden = !versionsOf(currentId).length && !copiesOf(rosterEntries(), currentId).length;
+  $('char-current').textContent = `${characterLabel(state)}${isArchived ? ' (archived)' : ''}`;
   if (document.activeElement !== $('char-name')) $('char-name').value = state.name;
+}
+
+// The Character list (the Character button): every saved character, the archived ones folded at the bottom; tap one to
+// open it. Pressing and holding one (or right-clicking it) shows its Retrieve button: its previous versions and older
+// copies (popVersions), opening that character first.
+function popCharacters() {
+  const entries = rosterEntries();
+  const row = c => {
+    const label = c.id === currentId ? characterLabel(state) : c.label || 'Unnamed character';
+    const n = copiesOf(entries, c.id).length;
+    const line = [c.id === currentId ? 'open now' : '', c.changed ? shortDate(c.changed) : '', n ? `${n} other cop${n === 1 ? 'y' : 'ies'}` : ''].filter(Boolean).join(' · ');
+    return `<div class="char-row${c.id === currentId ? ' current' : ''}"><button type="button" class="char-open" data-char-open="${esc(c.id)}"><b>${esc(label)}</b>${line ? `<small>${esc(line)}</small>` : ''}</button>
+      <button type="button" class="char-retrieve" data-char-retrieve="${esc(c.id)}" hidden>Retrieve</button></div>`;
+  };
+  const main = roster.characters.filter(c => !c.archived), archived = roster.characters.filter(c => c.archived);
+  openDetail('Characters', `<p class="hint">Tap one to open it. Press and hold one (right-click with a mouse) for <b>Retrieve</b>: its earlier
+      versions and older copies (the same name, such as a file imported again; only the newest copy stays on the list).</p>
+    <div class="char-list">${main.map(row).join('')}</div>
+    ${archived.length ? `<details class="char-archived"${archived.some(c => c.id === currentId) ? ' open' : ''}><summary>Archived (${archived.length})</summary>
+      <div class="char-list">${archived.map(row).join('')}</div></details>` : ''}`);
+  const body = $('detail-body');
+  let timer = 0, start = null, held = false;
+  const showRetrieve = id => body.querySelectorAll('[data-char-retrieve]').forEach(b => { b.hidden = b.dataset.charRetrieve !== id; });
+  const cancel = () => { clearTimeout(timer); timer = 0; start = null; };
+  body.addEventListener('pointerdown', e => {
+    const b = e.target.closest('[data-char-open]');
+    cancel();
+    if (!b) return;
+    held = false;
+    start = { x: e.clientX, y: e.clientY };
+    timer = setTimeout(() => { held = true; timer = 0; showRetrieve(b.dataset.charOpen); }, HOLD_MS);
+  });
+  body.addEventListener('pointermove', e => { if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > HOLD_SLOP) cancel(); });
+  body.addEventListener('pointerup', cancel);
+  body.addEventListener('pointercancel', cancel);
+  body.addEventListener('contextmenu', e => {
+    const b = e.target.closest('[data-char-open]');
+    if (!b) return;
+    e.preventDefault();
+    cancel();
+    showRetrieve(b.dataset.charOpen);
+  });
+  body.addEventListener('click', e => {
+    const r = e.target.closest('[data-char-retrieve]');
+    if (r) {
+      if (r.dataset.charRetrieve !== currentId) { save(); switchCharacter(r.dataset.charRetrieve); }
+      popVersions(true);
+      return;
+    }
+    const b = e.target.closest('[data-char-open]');
+    if (!b) return;
+    // (The tap that ends a hold only shows Retrieve.)
+    if (held) { held = false; return; }
+    $('detail-dialog').close();
+    if (b.dataset.charOpen !== currentId) { save(); switchCharacter(b.dataset.charOpen); }
+  });
 }
 
 function switchCharacter(id, character = undefined) {
   rememberPlace();
+  nameCache.delete(currentId);
   currentId = id;
   roster.current = id;
   saveRoster(roster);
@@ -902,7 +972,7 @@ function addCharacter(character, changed = new Date().toISOString()) {
 }
 
 function initCharacterBar() {
-  $('char-select').addEventListener('change', e => { save(); switchCharacter(e.target.value); });
+  $('char-select').addEventListener('click', () => popCharacters());
   $('char-name').addEventListener('input', e => update({ name: e.target.value.slice(0, 60) }));
   $('char-new').addEventListener('click', () => { save(); addCharacter(null); });
   $('char-copy').addEventListener('click', () => {
@@ -1021,6 +1091,14 @@ function initCharacterBar() {
     addCharacter(character, when || undefined);
     // (It came from a file, so a copy is already off this device.)
     markBackup();
+    // A character already here with its name: the older of the two goes to Archived (an older file stays open there).
+    const moved = archiveOlderCopies();
+    if (moved.length) {
+      render();
+      alert(moved.includes(currentId)
+        ? `${characterLabel(state)} is already here with newer changes, so this copy went to Archived. Hold the character in the Character list for Retrieve to bring either back.`
+        : `This is the newest ${characterLabel(state)}: the older copy went to Archived. Hold the character in the Character list for Retrieve to bring it back.`);
+    }
   };
   $('backup-note').addEventListener('click', e => {
     const b = e.target.closest('[data-backup]')?.dataset.backup;
@@ -1069,7 +1147,7 @@ function initCharacterBar() {
   });
   $('char-print').addEventListener('click', printSheet);
   $('char-party').addEventListener('click', popParty);
-  $('char-versions').addEventListener('click', popVersions);
+  $('char-versions').addEventListener('click', () => popVersions());
   $('char-guide').addEventListener('click', () => showTab('guide'));
   // Printing from the browser menu (Ctrl+P) gets the sheet too, with whatever data is loaded.
   window.addEventListener('beforeprint', fillSheet);
@@ -7005,6 +7083,11 @@ async function start() {
   data.skillTextByName = new Map(data.skillTexts.map(s => [s.name, s]));
   roster = openRoster();
   currentId = roster.current;
+  // Older copies of a name go to Archived; if the one last open was one, its newest copy opens.
+  if (archiveOlderCopies(true).includes(currentId)) {
+    const newer = copiesOf(rosterEntries(true), currentId).find(c => !c.archived);
+    if (newer) { currentId = newer.id; roster.current = newer.id; saveRoster(roster); }
+  }
   load(loadCharacter(currentId));
   save(false);
   buildControls();

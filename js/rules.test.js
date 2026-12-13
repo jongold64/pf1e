@@ -37,7 +37,7 @@ import { racialAc, combatManeuvers, initiative, currentHp, changeHp, hpStatus, c
 import { tabsToDo, nextToDo } from './tab-todo.js';
 import { talentedMonkPicks, talentedMonkEffects, talentedMonkDaily, talentedMonkFeats, tmFastMovement, unfetteredBonus, deadlyStrikesDie,
          styleWeapon, simpleCritical, tmFlurryBabs, armorAllows } from './talented-monk.js';
-import { exportData, importData, exportedDate, shortDate, idDate, nextCharacter, exportFileName } from './storage.js';
+import { exportData, importData, exportedDate, shortDate, idDate, nextCharacter, exportFileName, olderCopies, copiesOf } from './storage.js';
 import { tradition } from './multiclass.js';
 import { traitEffects, traitSlotCount } from './traits.js';
 import { heroPointMax, heroPointsAfter, clampHeroPoints, spendHeroPoint } from './hero-points.js';
@@ -1053,6 +1053,19 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
   const ros = { characters: [{ id: 'a' }, { id: 'b', archived: true }, { id: 'c' }] };
   check('next character skips archived', nextCharacter(ros, 'a'), 'c');
   check('next character wraps round', nextCharacter(ros, 'c'), 'a');
+  const copies = [
+    { id: 'k1', name: 'Kara', changed: '2026-12-01T10:00:00Z' },
+    { id: 'k2', name: ' kara ', changed: '2026-12-10T10:00:00Z' },
+    { id: 'k3', name: 'Kara', changed: '2026-12-05T10:00:00Z', archived: true },
+    { id: 'v1', name: 'Valeros', changed: '2026-11-01T10:00:00Z' },
+    { id: 'u1', name: '', changed: '2026-11-01T10:00:00Z' },
+    { id: 'u2', name: '', changed: '2026-12-01T10:00:00Z' },
+  ];
+  check('older copies of a name are archived, not the newest (spacing and case ignored)', olderCopies(copies).join(), 'k1');
+  check('characters without a name are never copies', olderCopies(copies).includes('u1'), false);
+  check('a newer copy that was archived leaves the one on the main list there', olderCopies([{ id: 'a', name: 'X', changed: '2026-01-01' }, { id: 'b', name: 'X', changed: '2026-02-01', archived: true }]).join(), '');
+  check('copies of the open character, newest first', copiesOf(copies, 'k2').map(e => e.id).join(), 'k3,k1');
+  check('no copies for a character without a name', copiesOf(copies, 'u1').length, 0);
   check('only archived ones left', nextCharacter({ characters: [{ id: 'a' }, { id: 'b', archived: true }] }, 'a'), 'b');
   check('no other character', nextCharacter({ characters: [{ id: 'a' }] }, 'a'), null);
   check('older date', shortDate(new Date(2026, 9, 3, 12, 0).toISOString(), now), '3 Oct 2026');

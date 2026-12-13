@@ -138,6 +138,17 @@ table.abilities { width: 100%; border-collapse: collapse; }
 .abilities th, .abilities td { padding: 6px 4px; text-align: center; border-bottom: 1px solid var(--border); }
 .abilities th:first-child, .abilities td:first-child { text-align: left; }
 .char-current { font-weight: 600; padding: 6px 2px; }
+/* The Character button and its list (press and hold a row for Retrieve). */
+.char-choose { flex: 1; min-width: 0; min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font: inherit; text-align: left; border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; background: var(--card, transparent); color: inherit; }
+.char-choose #char-current { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.char-list { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 12px; }
+.char-row { display: flex; gap: 8px; align-items: stretch; }
+.char-open { flex: 1; min-width: 0; min-height: 48px; text-align: left; display: flex; flex-direction: column; justify-content: center;
+  -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.char-open small { color: var(--muted); font-weight: normal; }
+.char-row.current .char-open { border-color: var(--accent); }
+.char-retrieve[hidden] { display: none; }
 .prep-slots > li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid var(--border); }
 .prep-slots select { flex: 1 1 220px; min-width: 0; max-width: 100%; }
 .prep-slot.cast select { text-decoration: line-through; opacity: 0.7; }

@@ -102,6 +102,26 @@ export function nextCharacter(roster, id) {
   return (after.find(c => !c.archived) || others[0] || null)?.id || null;
 }
 
+// Copies of one character (the same name, such as a file imported again from another device): entries are
+// [{ id, name, changed, archived }]. sameName gives a name's key ('' for no name: characters without a name are never
+// copies). olderCopies gives the ids on the main list whose name a newer one there has, to archive (an archived copy
+// doesn't count: the newest left on the main list stays); copiesOf the
+// other characters with the open one's name, newest first.
+export const sameName = name => String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+const changedAt = e => Date.parse(e.changed) || 0;
+export function olderCopies(entries) {
+  const newest = new Map();
+  entries.filter(e => !e.archived).forEach(e => {
+    const k = sameName(e.name);
+    if (k && (!newest.has(k) || changedAt(e) >= changedAt(newest.get(k)))) newest.set(k, e);
+  });
+  return entries.filter(e => !e.archived && sameName(e.name) && newest.get(sameName(e.name)) !== e).map(e => e.id);
+}
+export function copiesOf(entries, id) {
+  const k = sameName(entries.find(e => e.id === id)?.name);
+  return k ? entries.filter(e => e.id !== id && sameName(e.name) === k).sort((a, b) => changedAt(b) - changedAt(a)) : [];
+}
+
 export function removeCharacter(roster, id) {
   try { localStorage.removeItem(charKey(id)); } catch { /* ignore */ }
   roster.characters = roster.characters.filter(c => c.id !== id);
