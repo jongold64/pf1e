@@ -29,8 +29,11 @@
     <button type="button" id="char-party" class="char-versions" hidden>👥 Party</button>
     <!-- Save: the same as Export in the ☰ Character menu (a computer: into the chosen folder; the iPad: Save to Files). -->
     <button type="button" id="char-save" class="char-versions" hidden title="Save this character to a file (the same as Export)">💾 Save</button>
+    <!-- Search and Guide beside Save (shown once the app has loaded). -->
+    <button type="button" id="char-search" class="char-versions" hidden>🔍 Search</button>
+    <button type="button" id="char-guide" class="char-versions" hidden>Guide</button>
     <!-- The character buttons share the title's line (shown once the app has loaded): the ☰ Character menu holds the
-         ones used now and then (Delete last, set apart); Search and Guide stay out. -->
+         ones used now and then (Delete last, set apart). -->
     <div class="char-buttons" id="char-buttons" hidden>
       <details class="char-menu" id="char-menu">
         <summary title="New, Duplicate, Archive, Export, Import, Send, Print and Delete">☰ Character</summary>
@@ -48,8 +51,6 @@
           <button type="button" id="char-delete" class="char-menu-delete" role="menuitem">Delete</button>
         </div>
       </details>
-      <button type="button" id="char-search">🔍 Search</button>
-      <button type="button" id="char-guide">Guide</button>
       <input type="file" id="char-file" accept=".json,application/json" hidden>
       <div id="drop-hint" class="drop-hint" hidden><span>Drop a character file to import it</span></div>
     </div>
@@ -586,7 +587,7 @@
             <li>Everything saves automatically in this browser. Each device (laptop, tablet) keeps its own characters.</li>
             <li>Racial traits that give a bonus feat with a choice (a half-elf's <b>Adaptability</b>: Skill Focus; <b>Ancestral Arms</b>: proficiency with one martial or exotic weapon) have a list under the race's alternate traits on the Build tab. The feat is counted (Skill Focus on the Skills tab, the weapon proficient on the Weapons tab) and listed with your free feats on the Feats tab.</li>
             <li>A tab tinted <b>blue</b> still has something to finish: points or skill ranks to spend, an ability increase, a class choice, a feat or trait slot, or spells to choose. Open it and a blue line under the tabs says what's left (on a laptop, pointing at the tab says it too); the tab you're on shows a blue strip along its bottom instead. Gear tabs are never tinted.</li>
-            <li>Tap the <b>Name</b> box at the top for the list of your characters, and tap one to open it. Each shows when it was last changed ("today 2:15 pm", "yesterday", or the date; an imported character shows when its file was exported). Just opening a character doesn't change its date. <b>Only the newest copy of each name stays on the list:</b> when the same character is here more than once (say, a file imported again from the other device), the older copies move to <b>Archived</b> when the app opens or the file is imported (an older file than the one here goes straight to Archived, and a note says so); characters without a name are never counted as copies. <b>Press and hold</b> a character in the list (right-click with a mouse) for its <b>Retrieve</b> button: it opens that character and lists all its previous versions, the saved versions of each day and its older copies, newest first, each with <b>Restore</b> (<b>← Back to characters</b> returns to the list). <b>Archive</b> moves the open character to an <b>Archived</b> group at the bottom of the list, out of the way but kept; open it from there and tap <b>Unarchive</b> to bring it back up. <b>Delete</b> removes it for good; <b>New</b>, <b>Duplicate</b>, <b>Archive</b>, <b>Export</b>, <b>Import</b>, <b>Send</b>, <b>Print</b> and <b>Delete</b> are in the <b>☰ Character</b> menu at the very top, beside the title: tap it to open the list, tap a choice (or anywhere else) to close it. Delete is last and red, so it isn't tapped by mistake. <b>🔍 Search</b> and <b>Guide</b> sit beside the menu.
+            <li>Tap the <b>Name</b> box at the top for the list of your characters, and tap one to open it. Each shows when it was last changed ("today 2:15 pm", "yesterday", or the date; an imported character shows when its file was exported). Just opening a character doesn't change its date. <b>Only the newest copy of each name stays on the list:</b> when the same character is here more than once (say, a file imported again from the other device), the older copies move to <b>Archived</b> when the app opens or the file is imported (an older file than the one here goes straight to Archived, and a note says so); characters without a name are never counted as copies. <b>Press and hold</b> a character in the list (right-click with a mouse) for its <b>Retrieve</b> button: it opens that character and lists all its previous versions, the saved versions of each day and its older copies, newest first, each with <b>Restore</b> (<b>← Back to characters</b> returns to the list). <b>Archive</b> moves the open character to an <b>Archived</b> group at the bottom of the list, out of the way but kept; open it from there and tap <b>Unarchive</b> to bring it back up. <b>Delete</b> removes it for good; <b>New</b>, <b>Duplicate</b>, <b>Archive</b>, <b>Export</b>, <b>Import</b>, <b>Send</b>, <b>Print</b> and <b>Delete</b> are in the <b>☰ Character</b> menu at the very top, beside the title: tap it to open the list, tap a choice (or anywhere else) to close it. Delete is last and red, so it isn't tapped by mistake. <b>🔍 Search</b> and <b>Guide</b> sit on the top line beside 💾 Save.
               With only one character saved, its name is shown there as plain text; the list appears once you have two or more.
               <b>About</b>, beside the Name box, opens a popup to type the character's <b>Name</b> (saved as you type), with its race, class, level and the details from the Build tab's Character card.</li>
             <li>To move a character to another device: <b>Export</b> saves a file; on the other device, <b>Import</b> that file.</li>

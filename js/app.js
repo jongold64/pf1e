@@ -7212,6 +7212,8 @@ async function start() {
   $('app').hidden = false;
   $('char-buttons').hidden = false;
   $('char-save').hidden = false;
+  $('char-search').hidden = false;
+  $('char-guide').hidden = false;
   render();
   // Where this character was left (place.js); else a finished character opens in play mode (unless the Guide was
   // open), and others on the tab in the address.
