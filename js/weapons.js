@@ -537,3 +537,20 @@ export function weaponLabel(weapon, entry = {}) {
   const name = (entry.size ? `${weapon.name} (${entry.size})` : weapon.name) + rated + (entry.gearTag ? ` (${entry.gearTag})` : '');
   return prefix ? `${prefix} ${name}` : name;
 }
+
+// Spell combat (magus, 1st level): a full attack with a light or one-handed melee weapon, every attack at -2, while
+// casting a spell with the free hand; a touch spell cast this way gets one more attack at -2 to deliver it. From 2nd
+// level (spellstrike) that attack is made with the weapon, at its highest bonus (a hit deals the weapon's damage and the
+// spell's); at 1st it is a melee touch attack. a: weaponAttack's result for the weapon; magusLevel; on: the Spell combat
+// switch is on (its -2 is already in a's numbers). Returns { attacks: the weapon's, spell: the spell's attack bonus,
+// spellstrike } or null for a weapon it can't use.
+export const SPELL_COMBAT_GROUPS = ['light', 'one-handed'];
+export function spellCombatAttacks(a, group, magusLevel, on = false) {
+  if (!magusLevel || !SPELL_COMBAT_GROUPS.includes(group)) return null;
+  const pen = on ? 0 : -2;
+  const attacks = a.attacks.map(x => x + pen);
+  const spellstrike = magusLevel >= 2;
+  const p = a.parts || {};
+  const touch = a.babs[0] + (p.strMod || 0) + (p.sizeAttack || 0) + (p.effectAttack || 0) + pen;
+  return { attacks, spell: spellstrike ? attacks[0] : touch, spellstrike };
+}

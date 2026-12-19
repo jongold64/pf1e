@@ -17,7 +17,7 @@ import { DICE as CW_DICE, TYPES as CW_TYPES, GROUPS as CW_GROUPS, sizeDice as cw
 import { bladeStrikeBonus, blackBladePowers } from './archetype-choices.js';
 import { maxDamage } from './dice.js';
 import { setCombatSwitch, showDefenseWhy } from './tab-armor.js';
-import { launcherOf, ammoFor, AMMO_MATERIALS, ammoPiecePrice, laceFits, LACE_PRICE, graceRow } from './weapons.js';
+import { launcherOf, ammoFor, AMMO_MATERIALS, ammoPiecePrice, laceFits, LACE_PRICE, graceRow, spellCombatAttacks } from './weapons.js';
 import { pickList } from './pick-list.js';
 
 // A launcher's ammunition (bows, crossbows, slings...): which kind, how many, a special material and a magic bonus. The
@@ -197,8 +197,22 @@ function combatContext(app, view) {
     const more = (kiExtra ? 1 : 0) + (hasteAttack(view.buffs, entry?.abilities) ? 1 : 0);
     return more ? [...Array(more).fill(babs[0]), ...babs] : babs;
   };
+  // Spell combat (magus): its attacks shown under each light or one-handed melee weapon (spellCombatFor).
+  const magus = view.counts.find(e => e.cls.id === 'magus')?.level || 0;
+  const spellCombatFor = (a, weapon, title, crit) => {
+    const sc = spellCombatAttacks(a, weapon.group, magus, !!app.state.combat.spellCombat);
+    if (!sc) return null;
+    const spellWord = sc.spellstrike ? 'spellstrike' : 'touch spell';
+    return { ...sc,
+      text: `${sc.attacks.map(signed).join('/')}, ${spellWord} ${signed(sc.spell)}`,
+      note: sc.spellstrike ? 'every attack −2, plus one more with the weapon to deliver a touch spell (its damage and the spell’s)'
+        : 'every attack −2, plus a melee touch attack to deliver a touch spell',
+      spec: { title: `${title}: spell combat`, groups: [rollGroup('Weapon', { ...a, attacks: sc.attacks }, crit),
+        sc.spellstrike ? { ...rollGroup('Spellstrike (plus the spell)', { ...a, attacks: [sc.spell] }, crit) }
+          : { label: 'Touch spell', attacks: [sc.spell], damage: '' }] } };
+  };
   return { proficient: w => proficient(w) || byFeat(w) || byArchetype(w) || byTrait(w) || tmStyle(w), unarmed, flurry, chosenFor, flagsFor, smites: smite(view.stats), withKi,
-           tmStyle, tmBab,
+           tmStyle, tmBab, spellCombatFor,
            armorPenalty: armorAttackPenalty(view.gear, view.haveFeats) };
 }
 // Levels in the classes holding the Titan Mauler (barbarian) and Titan Fighter archetypes, for big weapons.
@@ -570,6 +584,10 @@ export function renderMyWeapons(app, view) {
       extra.push(`<dt>${esc(ctx.flurry.name)}</dt><dd><b>${esc(attackText(f))}</b>, ${esc(f.damage)}${usedText(f)}
         ${rollButton({ title: `${weaponName}: ${ctx.flurry.name.toLowerCase()}`, groups: [rollGroup('', f, crit)] })}</dd>`);
     }
+    // Spell combat (magus): the weapon's attacks at -2 and the spell's attack.
+    const sc = ctx.spellCombatFor(a, args.sized.weapon, weaponName, crit);
+    if (sc) extra.push(`<dt>Spell combat</dt><dd><b>${esc(sc.text)}</b>, ${esc(a.damage)} <span class="muted">(${esc(sc.note)})</span>
+        ${rollButton(sc.spec, 'Roll spell combat')}</dd>`);
     // Smite evil / smite good: the same attacks with +Cha to hit and +class level to damage.
     for (const sm of ctx.smites) {
       const sa = weaponAttack({ ...args, penalty: sm.attack, bonusDamage: sm.damage });
@@ -785,6 +803,10 @@ export function weaponSummaries(app, view) {
       const d2 = twoWeaponAttack({ ...args, main: { weapon: w, entry: args.entry, end: 0 }, off: { weapon: w, entry: args.entry, end: 1 } });
       extra.push(`As two weapons ${attackText(d2.main)} (${d2.main.damage}) and ${attackText(d2.off)} (${d2.off.damage})`);
     }
+    // Spell combat (magus): a row of its own under the weapon too.
+    const sc = ctx.spellCombatFor(a, args.sized.weapon, weaponLabel(w, e), crit);
+    if (sc) extra.push(`Spell combat ${sc.text} (${a.damage})`);
+    const scRow = sc ? { label: 'Spell combat', text: sc.text, damage: a.damage, spec: sc.spec } : null;
     return {
       name: weaponLabel(w, e),
       attack: attackText(a) + (a.used.length ? ` (${a.used.join(', ')})` : ''),
@@ -793,7 +815,7 @@ export function weaponSummaries(app, view) {
       range: w.range_ft ? `${w.range_ft} ft.` : '',
       extra,
       // Heirloom Weapon's attack of opportunity or combat maneuver with it (traitRolls), for the Character tab.
-      traitRolls: [...(flurryRow ? [flurryRow] : []), ...traitRolls(app, view, w, args, crit, weaponLabel(w, e))],
+      traitRolls: [...(flurryRow ? [flurryRow] : []), ...(scRow ? [scRow] : []), ...traitRolls(app, view, w, args, crit, weaponLabel(w, e))],
       proficient: args.proficient,
       // A melee weapon (spellstrike can use it); made by a class feature or chosen by an archetype (black blade, kensai).
       melee: w.group !== 'ranged', favored: isBlackBlade(e) || app.state.archChoices['magus-kensai:weapon'] === w.id,

@@ -30,7 +30,7 @@ import { castingClasses, advanceSlots } from './multiclass.js';
 import { parseRequirement, castingByTradition, checkRequirements } from './prestige.js';
 import { levelsIn, grantedFeatsFor, proficiencyFeatsFor } from './feats.js';
 import { proficiencyTest, strToDamage, formatDamage, weaponAttack, weaponCost, weaponCostRows, twoWeaponPenalties, twoWeaponAttack,
-         flurryBabs } from './weapons.js';
+         flurryBabs, spellCombatAttacks } from './weapons.js';
 import { raceTerms } from './race-terms.js';
 import { racialAc, combatManeuvers, initiative, currentHp, changeHp, hpStatus, channelEnergy, layOnHands, smite,
          carryingCapacity, encumbrance, slowedSpeed, fastMovement } from './rules.js';
@@ -740,6 +740,18 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
   check('monk 8 flurry matches the class table', flurryBabs('monk', 8, 6, 6).map(b => b - 2).join('/'), '6/6/1/1');
   check('monk 15 flurry matches the class table', flurryBabs('monk', 15, 11, 11).map(b => b - 2).join('/'), '13/13/8/8/3/3');
   check('fighter 4 / monk 4 flurry', flurryBabs('monk', 4, 3, 7).join('/'), '8/8/3');
+  {
+    // Spell combat: a longsword (+1 Str 3, BAB 6/1) for a 7th-level magus: +8/+3 -> +6/+1 and spellstrike +6.
+    const ls = weaponAttack({ weapon: weapon('Longsword'), bab: [6, 1], mod: { ...mod, str: 3 }, entry: { enh: 1 } });
+    const sc = spellCombatAttacks(ls, 'one-handed', 7);
+    check('spell combat: every attack -2', `${ls.attacks.join('/')} -> ${sc.attacks.join('/')}`, '10/5 -> 8/3');
+    check('spell combat: spellstrike at the highest weapon bonus', `${sc.spellstrike} ${sc.spell}`, 'true 8');
+    check('spell combat switched on: the -2 already counted', spellCombatAttacks(ls, 'one-handed', 7, true).attacks.join('/'), '10/5');
+    const l1 = spellCombatAttacks(weaponAttack({ weapon: weapon('Longsword'), bab: [0], mod: { ...mod, str: 3 }, entry: { enh: 1 } }), 'one-handed', 1);
+    check('spell combat at 1st: melee touch (no weapon bonus)', `${l1.spellstrike} ${l1.attacks[0]} ${l1.spell}`, 'false 2 1');
+    check('spell combat: not with a two-handed weapon', spellCombatAttacks(ls, 'two-handed', 7), null);
+    check('spell combat: not without magus levels', spellCombatAttacks(ls, 'light', 0), null);
+  }
   check('brawler 1 has no flurry', flurryBabs('brawler', 1, 1, 1), null);
   check('brawler 8 flurry', flurryBabs('brawler', 8, 8, 8).join('/'), '8/8/3/3');
   const flurry = weaponAttack({ weapon: weapon('Quarterstaff'), bab: flurryBabs('monk', 1, 0, 0), mod, hand: 'flurry', penalty: -2 });
