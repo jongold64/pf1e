@@ -1516,7 +1516,7 @@ function initBuild() {
     const big = e.target.closest('[data-big]');
     if (big && !e.target.closest('button, [data-roll], input, select, a, label, textarea')) { openBigCard(big.dataset.big); return; }
     // Ki weapons (talented monk): choose and switch on in its popup, or switch off.
-    if (e.target.closest('[data-b-kiw]')) { popKiWeapons(app); return; }
+    if (e.target.closest('[data-b-kiw]')) { popKiWeapons(app, null); return; }
     // The Hero points box: a tap anywhere on it opens the popup to spend one.
     if (e.target.closest('.b-hero-big')) { popHeroPoints(); return; }
     if (e.target.closest('[data-b-langs]')) { popLanguages(); return; }
@@ -1529,7 +1529,7 @@ function initBuild() {
     if (e.target.closest('[data-b-kiw-off]')) { update({ kiWeapons: { ...state.kiWeapons, on: false } }); return; }
     // Arcane pool, divine bond, fiendish boon, sacred weapon (weapon-bonds.js): the same, in their own popup.
     const bond = e.target.closest('[data-b-bond]');
-    if (bond) { popBond(app, bond.dataset.bBond); return; }
+    if (bond) { popBond(app, bond.dataset.bBond, null); return; }
     const inf = e.target.closest('[data-b-infuse]');
     if (inf) { popBlast(app, inf.dataset.bInfuse); return; }
     if (e.target.closest('[data-b-toggle="bladeStrike"]')) { toggleBladeStrike(); return; }
@@ -7146,6 +7146,15 @@ async function start() {
     if (ud) { spendDaily(ud.dataset.bUseDaily); openBigCard(ud.closest('[data-big-pop]').dataset.bigPop); return; }
     const inf = e.target.closest('.b-big [data-b-infuse]');
     if (inf) { popBlast(app, inf.dataset.bInfuse); return; }
+    // Arcane pool, divine bond... and ki weapons: Choose opens their popup (with Back to the card); Switch off at once.
+    const bigKey = e.target.closest('[data-big-pop]')?.dataset.bigPop;
+    const backTo = bigKey ? () => openBigCard(bigKey) : null;
+    const bond = e.target.closest('.b-big [data-b-bond]');
+    if (bond) { popBond(app, bond.dataset.bBond, backTo); return; }
+    const bondOff = e.target.closest('.b-big [data-b-bond-off]');
+    if (bondOff) { const id = bondOff.dataset.bBondOff; update({ weaponBonds: { ...state.weaponBonds, [id]: { ...state.weaponBonds[id], on: false } } }); openBigCard(bigKey); return; }
+    if (e.target.closest('.b-big [data-b-kiw]')) { popKiWeapons(app, backTo); return; }
+    if (e.target.closest('.b-big [data-b-kiw-off]')) { update({ kiWeapons: { ...state.kiWeapons, on: false } }); openBigCard(bigKey); return; }
     if (e.target.closest('.b-big [data-b-toggle="bladeStrike"]')) { toggleBladeStrike(); openBigCard(e.target.closest('[data-big-pop]').dataset.bigPop); return; }
     // HP opened larger: Damage and Heal ask for the amount, Full heals and shows it again, Log lists the changes.
     const bhp = e.target.closest('.b-big [data-b-hp]');

@@ -51,6 +51,18 @@ export function bondsFor(counts = [], alignment = '') {
 }
 
 export const bondCost = c => (c?.enh || 0) + (c?.abilities || []).reduce((n, a) => n + (a.bonus || 0), 0);
+// A new choice that goes over the budget swaps out the others: keep ('enh', or the id of the ability just chosen) stays,
+// and the other abilities go (oldest first), then the enhancement bonus comes down, until it fits.
+export function fitBond(c, budget, keep) {
+  const out = { ...c, enh: c.enh || 0, abilities: [...(c.abilities || [])] };
+  while (bondCost(out) > budget) {
+    const i = out.abilities.findIndex(a => a.id !== keep);
+    if (i >= 0) out.abilities.splice(i, 1);
+    else if (keep !== 'enh' && out.enh > 0) out.enh -= 1;
+    else break;
+  }
+  return out;
+}
 
 // A saved choice tidied against a budget: enhancement 0-5 (and within the budget), abilities each within what's left,
 // later ones dropped; weapon a whole number (index in state.weapons) or -1.

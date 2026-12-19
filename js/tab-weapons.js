@@ -5,7 +5,7 @@ import { SIZE_AC, MONK_IDS, smite, combatManeuvers, babList } from './rules.js';
 import { armorAttackPenalty } from './armor.js';
 import { abilityPicker, chosenAbility } from './tab-crafting.js';
 import { abilityOptions } from './crafting.js';
-import { bondCost, bondEntry, bondText, bondProblems } from './weapon-bonds.js';
+import { bondCost, bondEntry, bondText, bondProblems, fitBond } from './weapon-bonds.js';
 import { proficiencyTest, weaponAttack, weaponCost, weaponCostRows, weaponLabel, isComposite, compositeRating, ratingPrice, abilityDamage, damageWithExtras, twoWeaponAttack, flurryBabs, isDouble, isMonkWeapon,
          powerAttackStep, unarmedForSize, improvedCritical, attackBreakdown, sizedWeapon, bigWeaponRules, WEAPON_SIZES } from './weapons.js';
 import { activeBonuses, hasteAttack } from './effects.js';
@@ -830,7 +830,9 @@ export function weaponSummaries(app, view) {
 
 // The Ki weapons popup (Character tab): enhancement bonus and special abilities for this round, up to 3 ki, then
 // Switch on (spends the ki from the ki pool) or off.
-export async function popKiWeapons(app) {
+let kiwBack = null;
+export async function popKiWeapons(app, back = kiwBack) {
+  kiwBack = back;
   if (!app.data.itemsById) await app.loadItems();
   const k = app.state.kiWeapons;
   const cost = kiWeaponsCost(k);
@@ -855,7 +857,8 @@ export async function popKiWeapons(app) {
       ${k.on ? '<button type="button" data-kiw-off>Switch off</button>' : ''}
       ${cost ? '<button type="button" data-kiw-clear>Clear choices</button>' : ''}</div>
     <h3>Special abilities <small class="muted">(${left} ki left to add)</small></h3>
-    <ul class="plain-list kiw-list">${rows}</ul>`);
+    <ul class="plain-list kiw-list">${rows}</ul>`,
+    back ? [{ label: 'Back to actions', run: back }] : []);
 }
 function initKiWeapons(app) {
   const body = $('detail-body');
@@ -895,12 +898,15 @@ function initKiWeapons(app) {
 // enhancement bonus and special abilities within the bond's budget, then Switch on (takes a point, use or round from
 // Daily uses) or off. weapon-bonds.js has the rules.
 let bondShown = '';
+// back: opened from the Character tab's Actions popup, a function that opens it again (← Back to actions beside Close).
+let bondBack = null;
 const bondPool = (app, b) => app.dailyUses().find(d => b.pool.test(d.name));
-export async function popBond(app, id) {
+export async function popBond(app, id, back = bondShown === id ? bondBack : null) {
   const b = (app.view.bonds || []).find(x => x.id === id);
   if (!b) return;
   if (!app.data.itemsById) await app.loadItems();
   bondShown = id;
+  bondBack = back;
   const c = { enh: 0, abilities: [], weapon: -1, on: false, ...(app.state.weaponBonds[id] || {}) };
   const cost = bondCost(c);
   const left = b.budget - cost;
@@ -914,7 +920,7 @@ export async function popBond(app, id) {
     .sort((x, y) => x.o.bonus - y.o.bonus || x.i.name.localeCompare(y.i.name)) : [];
   const rows = abilities.map(({ i, o }) => {
     const on = c.abilities.some(a => a.id === i.id);
-    return `<li><label class="check-row"><input type="checkbox" data-bond-ability="${esc(i.id)}" data-bonus="${o.bonus}"${on ? ' checked' : ''}${!on && o.bonus > left ? ' disabled' : ''}>
+    return `<li><label class="check-row"><input type="checkbox" data-bond-ability="${esc(i.id)}" data-bonus="${o.bonus}"${on ? ' checked' : ''}${!on && o.bonus > b.budget ? ' disabled' : ''}>
       ${esc(i.name)} <small class="muted">+${o.bonus}</small></label>
       <button type="button" class="skill-details q-details" data-ability-pop="${esc(i.id)}" aria-label="${esc(i.name)}: details" title="Details">?</button></li>`;
   }).join('');
@@ -925,20 +931,22 @@ export async function popBond(app, id) {
     <p><b>Now: ${cost ? esc(bondText(c)) : 'nothing chosen'}</b>${c.on ? ' · <b>on</b>' : ''}${pool ? ` · ${esc(pool.name.toLowerCase())}: ${poolLeft} of ${pool.max} ${pool.unit} left` : ''}</p>
     <label>Weapon <select data-bond-weapon><option value="-1">choose a weapon</option>${weapons.map(x => `<option value="${x.i}"${x.i === c.weapon ? ' selected' : ''}>${esc(x.w.name)}${x.e.enh ? ` +${x.e.enh}` : ''}</option>`).join('')}</select></label>
     ${weapons.length ? '' : '<p class="hint">Add the weapon on the Weapons tab first.</p>'}
-    <label>Enhancement bonus <select data-bond-enh>${Array.from({ length: maxEnh + 1 }, (_, n) => `<option value="${n}"${n === c.enh ? ' selected' : ''}${n - c.enh > left ? ' disabled' : ''}>${n ? `+${n}` : 'none'}</option>`).join('')}</select></label>
+    <label>Enhancement bonus <select data-bond-enh>${Array.from({ length: maxEnh + 1 }, (_, n) => `<option value="${n}"${n === c.enh ? ' selected' : ''}>${n ? `+${n}` : 'none'}</option>`).join('')}</select></label>
+    <p class="hint">A choice past what's left swaps out the others to fit (the special abilities first).</p>
     ${problems.map(x => `<p class="warning">${esc(x)}</p>`).join('')}
     <div class="line-controls">
       <button type="button" class="primary" data-bond-on${cost && target ? '' : ' disabled'}>${c.on ? 'Use again' : 'Switch on'}${pool ? ` (spend ${esc(b.spend)})` : ''}</button>
       ${c.on ? '<button type="button" data-bond-off>Switch off</button>' : ''}
       ${cost ? '<button type="button" data-bond-clear>Clear choices</button>' : ''}</div>
-    ${b.abilities ? `<h3>Special abilities <small class="muted">(+${left} left to add)</small></h3><ul class="plain-list kiw-list">${rows}</ul>` : ''}`);
+    ${b.abilities ? `<h3>Special abilities <small class="muted">(+${left} left to add)</small></h3><ul class="plain-list kiw-list">${rows}</ul>` : ''}`,
+    back ? [{ label: 'Back to actions', run: back }] : []);
 }
 function initBonds(app) {
   const body = $('detail-body');
-  const set = (change, spend = false) => {
+  const set = (change, spend = false, keep = null) => {
     const b = (app.view.bonds || []).find(x => x.id === bondShown);
     if (!b) return;
-    const c = { enh: 0, abilities: [], weapon: -1, on: false, ...(app.state.weaponBonds[b.id] || {}), ...change };
+    const c = fitBond({ enh: 0, abilities: [], weapon: -1, on: false, ...(app.state.weaponBonds[b.id] || {}), ...change }, b.budget, keep);
     const patch = { weaponBonds: { ...app.state.weaponBonds, [b.id]: c } };
     const pool = spend && bondPool(app, b);
     if (pool) patch.daily = { ...app.state.daily, [pool.key]: Math.min(pool.max, (app.state.daily[pool.key] || 0) + 1) };
@@ -949,11 +957,11 @@ function initBonds(app) {
     const t = e.target;
     if (!bondShown) return;
     if (t.matches('[data-bond-weapon]')) set({ weapon: Number(t.value) });
-    else if (t.matches('[data-bond-enh]')) set({ enh: Number(t.value) });
+    else if (t.matches('[data-bond-enh]')) set({ enh: Number(t.value) }, false, 'enh');
     else if (t.matches('[data-bond-ability]')) {
       const a = app.data.itemsById.get(t.dataset.bondAbility);
       const list = (app.state.weaponBonds[bondShown]?.abilities || []).filter(x => x.id !== a.id);
-      set({ abilities: t.checked ? [...list, { id: a.id, name: a.name, bonus: Number(t.dataset.bonus) }] : list });
+      set({ abilities: t.checked ? [...list, { id: a.id, name: a.name, bonus: Number(t.dataset.bonus) }] : list }, false, a.id);
     }
   });
   body.addEventListener('click', e => {

@@ -379,6 +379,10 @@ dl.facts dd { margin: 0; }
 details.rules { margin-top: 8px; }
 .plain-list { padding-left: 18px; }
 .plain-list li { margin: 4px 0; }
+/* Ki weapons, arcane pool...: each special ability's check box, name and ? on one line. */
+.kiw-list { list-style: none; padding-left: 0; }
+.kiw-list li { display: flex; align-items: center; gap: 8px; }
+.kiw-list li .check-row { margin: 0; }
 .enh-row { margin-top: 10px; }
 label.enh-row { justify-content: flex-start; }
 
