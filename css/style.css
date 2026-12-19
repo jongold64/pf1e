@@ -1674,3 +1674,5 @@ header .char-versions[hidden] { display: none; }
 /* A popup's Back to the card: in the top line, just left of Close. */
 .detail-head-actions { margin-left: auto; display: flex; gap: 6px; }
 .detail-head-actions:empty { display: none; }
+/* A choice on a weapon's sub-row (spell combat's spell). */
+.b-sub-pick { font-size: 0.85rem; padding: 2px 8px; min-height: 32px; margin-left: 4px; }

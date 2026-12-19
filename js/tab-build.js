@@ -220,7 +220,7 @@ export function renderBuild(app, view, parts) {
       <td class="b-crit">${rc(w.critical, w.rolls.crit ? roll(w.rolls.crit, `${w.name} critical damage`) : '')}</td>
       <td>${plus('weapon', `${w.index}`, w.name)}</td></tr>`
     // Under it: an attack of opportunity or a combat maneuver a trait adds with it (Heirloom Weapon).
-    + (w.traitRolls || []).map(r => `<tr class="b-subrow"><td><small class="muted">↳ ${esc(r.label)}</small></td>
+    + (w.traitRolls || []).map(r => `<tr class="b-subrow"><td><small class="muted">↳ ${esc(r.label)}</small>${r.pick ? ` <button type="button" class="b-sub-pick" ${r.pick.attr}>${esc(r.pick.label)}</button>` : ''}</td>
       ${r.spec ? `<td>${rc(r.text, roll(r.spec, `${w.name}: ${r.label}`))}</td><td>${r.damage ? esc(r.damage) : ''}</td><td class="b-crit"></td><td></td>`
         // A note with nothing to roll (ki strike, ki weapons on) spans the other columns and wraps, so it doesn't widen the table.
         // Perfect strike, energy attunement...: Use takes a point from the pool; black blade strike switches on or off.

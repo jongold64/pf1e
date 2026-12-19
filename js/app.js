@@ -56,7 +56,7 @@ import { renderBuild, popDailyUses, newDayPrepared, bigCard, castSpellNumbers } 
 import { burnState, infusionCosts, elementalDefense, forceWardTemps, blastPlan, blastPlanText, tidyBlastPlan } from './burn.js';
 import { archetypeBonusEffects } from './archetype-bonuses.js';
 import { dailyUses, powerUses, usesLeft } from './daily.js';
-import { popWeaponPart, showAttackDetails, showCombatSwitch, popKiWeapons, popBond } from './tab-weapons.js';
+import { popWeaponPart, showAttackDetails, showCombatSwitch, popKiWeapons, popBond, popSpellstrike } from './tab-weapons.js';
 import { popSpell, preparers, slotCount, spellsLeftToChoose, spellDetails, freeSpellsFor } from './tab-spells.js';
 import { tabsToDo, nextToDo } from './tab-todo.js';
 import { UNDO_MAX, changedKeys, undoWords, joinsLast } from './undo.js';
@@ -232,6 +232,7 @@ const state = {
   blessings: [],     // a warpriest's two blessings (data/blessings.json ids)
   daily: {},         // Build tab: uses spent today, by daily.js key
   kiWeapons: { enh: 0, abilities: [], on: false },  // a talented monk's ki weapons (talented-monk.js tidyKiWeapons)
+  spellstrike: '',  // the spell chosen for a magus's spell combat row (tab-weapons.js popSpellstrike)
   weaponBonds: {},  // arcane pool, divine bond, fiendish boon, sacred weapon choices (weapon-bonds.js tidyBond)
   notes: '',         // Character tab: the Notes box (what's being written, not yet logged)
   notesLog: [],      // Character tab: logged notes, { at, text }, newest first (notes-log.js)
@@ -642,6 +643,7 @@ function load(saved) {
   syncDerived();
   state.kiWeapons = tidyKiWeapons(state.kiWeapons);
   state.weaponBonds = tidyBonds(state.weaponBonds);
+  if (typeof state.spellstrike !== 'string') state.spellstrike = '';
   // Gold can be below 0 after selling something bought over budget (Sell keeps Left right).
   if (!(typeof state.gold === 'number' && Number.isFinite(state.gold))) state.gold = null;
   // Items the equipment data no longer has are skipped when shown. The separate masterwork entries that were
@@ -7154,6 +7156,7 @@ async function start() {
     const bondOff = e.target.closest('.b-big [data-b-bond-off]');
     if (bondOff) { const id = bondOff.dataset.bBondOff; update({ weaponBonds: { ...state.weaponBonds, [id]: { ...state.weaponBonds[id], on: false } } }); openBigCard(bigKey); return; }
     if (e.target.closest('.b-big [data-b-kiw]')) { popKiWeapons(app, backTo); return; }
+    if (e.target.closest('.b-big [data-b-sc-spell]')) { popSpellstrike(app, backTo); return; }
     if (e.target.closest('.b-big [data-b-kiw-off]')) { update({ kiWeapons: { ...state.kiWeapons, on: false } }); openBigCard(bigKey); return; }
     if (e.target.closest('.b-big [data-b-toggle="bladeStrike"]')) { toggleBladeStrike(); openBigCard(e.target.closest('[data-big-pop]').dataset.bigPop); return; }
     // HP opened larger: Damage and Heal ask for the amount, Full heals and shows it again, Log lists the changes.
