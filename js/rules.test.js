@@ -30,7 +30,7 @@ import { castingClasses, advanceSlots } from './multiclass.js';
 import { parseRequirement, castingByTradition, checkRequirements } from './prestige.js';
 import { levelsIn, grantedFeatsFor, proficiencyFeatsFor } from './feats.js';
 import { proficiencyTest, strToDamage, formatDamage, weaponAttack, weaponCost, weaponCostRows, twoWeaponPenalties, twoWeaponAttack,
-         flurryBabs, spellCombatAttacks } from './weapons.js';
+         flurryBabs } from './weapons.js';
 import { raceTerms } from './race-terms.js';
 import { racialAc, combatManeuvers, initiative, currentHp, changeHp, hpStatus, channelEnergy, layOnHands, smite,
          carryingCapacity, encumbrance, slowedSpeed, fastMovement } from './rules.js';
@@ -741,16 +741,44 @@ for (const [mod, sl, n] of [[4, 1, 1], [4, 4, 1], [4, 5, 0], [5, 1, 2], [8, 1, 2
   check('monk 15 flurry matches the class table', flurryBabs('monk', 15, 11, 11).map(b => b - 2).join('/'), '13/13/8/8/3/3');
   check('fighter 4 / monk 4 flurry', flurryBabs('monk', 4, 3, 7).join('/'), '8/8/3');
   {
-    // Spell combat: a longsword (+1 Str 3, BAB 6/1) for a 7th-level magus: +8/+3 -> +6/+1 and spellstrike +6.
+    // Spell combat and spellstrike (spell-strike.js): a +1 longsword (Str 3, BAB 6/1) for a 7th-level magus: +10/+5.
+    const SS = await import('./spell-strike.js');
     const ls = weaponAttack({ weapon: weapon('Longsword'), bab: [6, 1], mod: { ...mod, str: 3 }, entry: { enh: 1 } });
-    const sc = spellCombatAttacks(ls, 'one-handed', 7);
+    const lsw = weapon('Longsword');
+    const magus = (lv, arch = []) => SS.spellStrikeRules([{ cls: { id: 'magus' }, level: lv }], { magus: arch });
+    const m7 = magus(7);
+    const sc = SS.spellCombatAttacks(ls, { combat: true, kinds: SS.strikeKinds(m7, lsw) });
     check('spell combat: every attack -2', `${ls.attacks.join('/')} -> ${sc.attacks.join('/')}`, '10/5 -> 8/3');
     check('spell combat: spellstrike at the highest weapon bonus', `${sc.spellstrike} ${sc.spell}`, 'true 8');
-    check('spell combat switched on: the -2 already counted', spellCombatAttacks(ls, 'one-handed', 7, true).attacks.join('/'), '10/5');
-    const l1 = spellCombatAttacks(weaponAttack({ weapon: weapon('Longsword'), bab: [0], mod: { ...mod, str: 3 }, entry: { enh: 1 } }), 'one-handed', 1);
+    check('spell combat switched on: the -2 already counted', SS.spellCombatAttacks(ls, { combat: true, on: true, kinds: ['melee touch'] }).attacks.join('/'), '10/5');
+    const l1 = SS.spellCombatAttacks(weaponAttack({ weapon: lsw, bab: [0], mod: { ...mod, str: 3 }, entry: { enh: 1 } }), { combat: true, kinds: SS.strikeKinds(magus(1), lsw) });
     check('spell combat at 1st: melee touch (no weapon bonus)', `${l1.spellstrike} ${l1.attacks[0]} ${l1.spell}`, 'false 2 1');
-    check('spell combat: not with a two-handed weapon', spellCombatAttacks(ls, 'two-handed', 7), null);
-    check('spell combat: not without magus levels', spellCombatAttacks(ls, 'light', 0), null);
+    const gs = weapon('Greatsword');
+    check('spell combat: not with a two-handed weapon', `${SS.WEAPON_KINDS[m7.combat.weapons](gs)}`, 'false');
+    const g = SS.spellCombatAttacks(ls, { combat: false, kinds: SS.strikeKinds(m7, gs) });
+    check('spellstrike alone (a greatsword): the free attack at the highest bonus, no penalty', `${g.combat} ${g.attacks.length} ${g.spell}`, 'false 0 10');
+    check('no spell combat or spellstrike: no row', SS.spellCombatAttacks(ls, { combat: false, kinds: [] }), null);
+    check('not without the classes', SS.spellStrikeRules([{ cls: { id: 'fighter' }, level: 5 }], {}), null);
+    check('magus 8: improved spell combat; 14 greater', `${magus(8).combat.improved} ${magus(8).combat.greater} ${magus(14).combat.greater}`, 'true false true');
+    const bow = weapon('Longbow');
+    const ea = magus(2, ['magus-eldritch-archer']);
+    check('eldritch archer: spell combat with a bow, ranged spellstrike for ranged touch spells', `${SS.WEAPON_KINDS[ea.combat.weapons](bow)} ${SS.strikeKinds(ea, bow)} ${SS.strikeKinds(ea, lsw).length}`, 'true ranged touch 0');
+    check('armored battlemage: no spell combat, still spellstrike', `${magus(5, ['magus-armored-battlemage']).combat} ${SS.strikeKinds(magus(5, ['magus-armored-battlemage']), lsw)}`, 'null melee touch');
+    const myr = magus(4, ['magus-myrmidarch']);
+    check('myrmidarch 4: spellstrike in melee, and ranged touch spells through a bow', `${SS.strikeKinds(myr, lsw)} | ${SS.strikeKinds(myr, bow)} | ${myr.combat.improved}`, 'melee touch | ranged touch | false');
+    const unarmed = weapon('Unarmed Strike');
+    const es = magus(1, ['magus-esoteric']);
+    check('esoteric: spellstrike at 1st, unarmed strikes only', `${SS.strikeKinds(es, unarmed)} | ${SS.strikeKinds(es, lsw).length}`, 'melee touch | 0');
+    check('card caster: thrown weapons (a dagger), not a longsword', `${SS.strikeKinds(magus(2, ['magus-card-caster']), weapon('Dagger')).length > 0} ${SS.strikeKinds(magus(2, ['magus-card-caster']), lsw).length}`, 'true 0');
+    check('sigilus, spellblade, puppetmaster: no spellstrike', ['sigilus', 'spellblade', 'puppetmaster'].map(a => magus(5, [`magus-${a}`]).strikes.length).join(), '0,0,0');
+    check('skirnir: spell combat from 8th', `${magus(7, ['magus-skirnir']).combat} ${!!magus(8, ['magus-skirnir']).combat}`, 'null true');
+    check('Close Range: ray spells through a melee weapon too', SS.strikeKinds(m7, lsw, true).join(), 'melee touch,ranged touch');
+    const pb = SS.spellStrikeRules([{ cls: { id: 'spiritualist' }, level: 2 }], { spiritualist: ['spiritualist-phantom-blade'] });
+    check('phantom blade: spell combat and spellstrike with spiritualist spells', `${pb.cls} ${!!pb.combat} ${pb.strikes.length}`, 'spiritualist true 1');
+    const am = lv => SS.spellStrikeRules([{ cls: { id: 'bard' }, level: lv }], { bard: ['bard-arrowsong-minstrel'] });
+    check('arrowsong minstrel: ranged spellstrike from 6th, no spell combat', `${am(5)} ${am(6).combat} ${SS.strikeKinds(am(6), bow)} ${SS.strikeKinds(am(6), lsw).length}`, 'null null ranged touch 0');
+    check('hexcrafter: curse spells by spellstrike', `${magus(3, ['magus-hexcrafter']).curse} ${SS.spellCombatAttacks(ls, { combat: true, kinds: ['melee touch'], spellKind: 'curse' }).spellstrike}`, 'true true');
+    check('a ranged touch spell can\'t go through a longsword: a touch attack in spell combat', SS.spellCombatAttacks(ls, { combat: true, kinds: ['melee touch'], spellKind: 'ranged touch' }).spellstrike, false);
   }
   check('brawler 1 has no flurry', flurryBabs('brawler', 1, 1, 1), null);
   check('brawler 8 flurry', flurryBabs('brawler', 8, 8, 8).join('/'), '8/8/3/3');

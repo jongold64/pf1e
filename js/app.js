@@ -56,6 +56,7 @@ import { renderBuild, popDailyUses, newDayPrepared, bigCard, castSpellNumbers } 
 import { burnState, infusionCosts, elementalDefense, forceWardTemps, blastPlan, blastPlanText, tidyBlastPlan } from './burn.js';
 import { archetypeBonusEffects } from './archetype-bonuses.js';
 import { dailyUses, powerUses, usesLeft } from './daily.js';
+import { spellStrikeRules } from './spell-strike.js';
 import { popWeaponPart, showAttackDetails, showCombatSwitch, popKiWeapons, popBond, popSpellstrike } from './tab-weapons.js';
 import { popSpell, preparers, slotCount, spellsLeftToChoose, spellDetails, freeSpellsFor } from './tab-spells.js';
 import { tabsToDo, nextToDo } from './tab-todo.js';
@@ -3888,7 +3889,8 @@ function computeView() {
   // Defensive switches (defense.js): Combat Expertise, fighting defensively, total defense, conjured armor.
   const defenseOpts = { bab: statsWith(gear).bab[0], haveFeats, acrobatics: state.skills.Acrobatics || 0,
                         shield: gear.shield?.name || '', conjured: conjuredArmors(counts),
-                        magus: counts.find(e => e.cls.id === 'magus')?.level || 0, cavalier: counts.find(e => e.cls.id === 'cavalier')?.level || 0,
+                        // Spell combat (magus, its archetypes, phantom blade: spell-strike.js), as a level for improved (8) and greater (14).
+                        magus: (sc => (!sc ? 0 : sc.greater ? 14 : sc.improved ? 8 : 1))(spellStrikeRules(counts, state.archetypes || {})?.combat), cavalier: counts.find(e => e.cls.id === 'cavalier')?.level || 0,
                         monk: monkOpts, ninja: (counts.find(e => e.cls.id === 'ninja')?.level || 0) >= 2,
                         arcaneCL: Math.max(0, ...casting.casting.filter(c => ARCANE.has(c.cls.id)).map(c => casterLevelOf(c.cls, c.effectiveLevel))) };
   classFx.push(...defenseEffects(state.combat, defenseOpts));

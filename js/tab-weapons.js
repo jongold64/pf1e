@@ -17,7 +17,8 @@ import { DICE as CW_DICE, TYPES as CW_TYPES, GROUPS as CW_GROUPS, sizeDice as cw
 import { bladeStrikeBonus, blackBladePowers } from './archetype-choices.js';
 import { maxDamage } from './dice.js';
 import { setCombatSwitch, showDefenseWhy } from './tab-armor.js';
-import { launcherOf, ammoFor, AMMO_MATERIALS, ammoPiecePrice, laceFits, LACE_PRICE, graceRow, spellCombatAttacks } from './weapons.js';
+import { launcherOf, ammoFor, AMMO_MATERIALS, ammoPiecePrice, laceFits, LACE_PRICE, graceRow } from './weapons.js';
+import { spellStrikeRules, strikeKinds, spellCombatAttacks, WEAPON_KINDS } from './spell-strike.js';
 import { pickList } from './pick-list.js';
 import { spellContext, spellLines, spellstrikeRoll } from './spell-math.js';
 
@@ -198,68 +199,96 @@ function combatContext(app, view) {
     const more = (kiExtra ? 1 : 0) + (hasteAttack(view.buffs, entry?.abilities) ? 1 : 0);
     return more ? [...Array(more).fill(babs[0]), ...babs] : babs;
   };
-  // Spell combat (magus): its attacks shown under each light or one-handed melee weapon (spellCombatFor).
-  const magus = view.counts.find(e => e.cls.id === 'magus')?.level || 0;
-  // The spell chosen for it (Spell on its row: popSpellstrike), with its damage at the magus's caster level.
-  const ss = magus ? strikeSpell(app, view) : null;
+  // Spell combat and spellstrike (magus and its archetypes, phantom blade, arrowsong minstrel: spell-strike.js): a row
+  // under each weapon they can use (spellCombatFor), with the spell chosen for them (popSpellstrike) and its damage.
+  const ssRules = strikeRules(app, view);
+  const ss = ssRules ? strikeSpell(app, view, ssRules) : null;
+  const closeRange = hasCloseRange(app);
   const spellCombatFor = (a, weapon, title, crit) => {
-    const sc = spellCombatAttacks(a, weapon.group, magus, !!app.state.combat.spellCombat);
+    if (!ssRules) return null;
+    const combat = !!ssRules.combat && WEAPON_KINDS[ssRules.combat.weapons](weapon);
+    const kinds = strikeKinds(ssRules, weapon, closeRange);
+    const sc = spellCombatAttacks(a, { combat, on: !!app.state.combat.spellCombat, kinds, spellKind: ss?.kind || '', ranged: weapon.group === 'ranged' });
     if (!sc) return null;
-    const spellWord = sc.spellstrike ? 'spellstrike' : 'touch spell';
     const sName = ss?.spell.name || '';
+    const ranged = weapon.group === 'ranged';
     const strikeGroup = sc.spellstrike
       ? { ...spellstrikeRoll('', rollGroup('', { ...a, attacks: [sc.spell] }, crit), ss?.damage, sName).groups[0], label: `Spellstrike${sName ? `: ${sName}` : ' (plus the spell)'}` }
       : { label: `Touch spell${sName ? `: ${sName}` : ''}`, attacks: [sc.spell], damage: ss?.damage || '', ...(ss?.damage ? { critMult: 2 } : {}) };
+    const spellWord = sc.spellstrike ? 'spellstrike' : `${ranged ? 'ranged' : 'melee'} touch`;
     return { ...sc, spellName: sName, spellDamage: ss?.damage || '',
-      text: `${sc.attacks.map(signed).join('/')}, ${spellWord} ${signed(sc.spell)}`,
+      label: sc.combat ? 'Spell combat' : 'Spellstrike',
+      text: sc.combat ? `${sc.attacks.map(signed).join('/')}, ${spellWord} ${signed(sc.spell)}` : `${signed(sc.spell)}`,
       // The damage: the weapon's, and on the spellstrike the spell's too.
-      damage: `${a.damage}${ss?.damage ? `, ${sc.spellstrike ? 'spellstrike' : 'spell'} +${ss.damage}` : ''}`,
-      note: sc.spellstrike ? 'every attack −2, plus one more with the weapon to deliver a touch spell (its damage and the spell’s)'
-        : 'every attack −2, plus a melee touch attack to deliver a touch spell',
-      spec: { title: `${title}: spell combat${sName ? ` with ${sName}` : ''}`, groups: [rollGroup('Weapon', { ...a, attacks: sc.attacks }, crit), strikeGroup] } };
+      damage: sc.combat || !sc.spellstrike ? `${a.damage}${ss?.damage ? `, ${sc.spellstrike ? 'spellstrike' : 'spell'} +${ss.damage}` : ''}`
+        : `${a.damage}${ss?.damage ? ` + ${ss.damage}` : ''}`,
+      note: sc.combat ? (sc.spellstrike ? 'every attack −2, plus one more with the weapon to deliver the spell (its damage and the spell’s)'
+        : `every attack −2, plus a ${ranged ? 'ranged' : 'melee'} touch attack to deliver the spell`)
+        : 'cast the spell, then its free attack is made with this weapon at its highest bonus (its damage and the spell’s)',
+      spec: { title: `${title}: ${sc.combat ? 'spell combat' : 'spellstrike'}${sName ? ` with ${sName}` : ''}`,
+        groups: [...(sc.combat ? [rollGroup('Weapon', { ...a, attacks: sc.attacks }, crit)] : []), strikeGroup] } };
   };
   return { proficient: w => proficient(w) || byFeat(w) || byArchetype(w) || byTrait(w) || tmStyle(w), unarmed, flurry, chosenFor, flagsFor, smites: smite(view.stats), withKi,
            tmStyle, tmBab, spellCombatFor,
            armorPenalty: armorAttackPenalty(view.gear, view.haveFeats) };
 }
-// Spellstrike / spell combat (magus): the spell chosen for it (state.spellstrike, a spell id) and its damage at the magus
-// caster level, from its touch line ('' when it has no damage roll); null with none chosen.
-function strikeSpell(app, view) {
+// Spell combat and spellstrike (spell-strike.js): who has them and with what; null for a character without them.
+const strikeRules = (app, view) => spellStrikeRules(view.counts, app.state.archetypes || {});
+const hasCloseRange = app => Object.entries(app.state.talents || {}).some(([slot, id]) => slot.startsWith('magus|') && id === 'close-range');
+// A spell's attack for spellstrike: its touch line ('melee touch' or 'ranged touch'), or 'curse' for a curse spell
+// without one (a hexcrafter's accursed strike); with its damage at the caster level ('' with no damage roll).
+// (A spell that hits on its own, as magic missile, has no attack to deliver.)
+function spellStrikeLine(spell, ctx, rules) {
+  const rolled = (spell.actions || []).some(a => (a.kind === 'melee touch' || a.kind === 'ranged touch') && !a.auto_hit);
+  const l = rolled && spellLines(spell, ctx).find(x => x.kind === 'melee touch' || x.kind === 'ranged touch');
+  if (l) return { kind: l.kind, damage: l.spellDamage || '' };
+  return rules?.curse && /curse/i.test(spell.descriptors || '') ? { kind: 'curse', damage: '' } : null;
+}
+// The spell chosen for them (state.spellstrike, a spell id): { spell, kind, damage }, or null with none chosen.
+function strikeSpell(app, view, rules) {
   const id = app.state.spellstrike;
-  const c = view.casting?.casting?.find(x => x.cls.id === 'magus');
+  const c = view.casting?.casting?.find(x => x.cls.id === rules.cls);
   const spell = id && c && app.data.spells?.find(s => s.id === id);
   if (!spell) return null;
-  const ctx = magusSpellContext(view, c);
-  const l = spellLines(spell, ctx).find(x => x.kind === 'melee touch' || x.kind === 'ranged touch');
-  return { spell, damage: l?.spellDamage || '' };
+  const l = spellStrikeLine(spell, casterSpellContext(view, c), rules);
+  return l && { spell, ...l };
 }
-const magusSpellContext = (view, c) => spellContext({ cls: c.cls, effectiveLevel: c.effectiveLevel, stats: view.stats, size: view.size,
+const casterSpellContext = (view, c) => spellContext({ cls: c.cls, effectiveLevel: c.effectiveLevel, stats: view.stats, size: view.size,
   featChoices: view.featChoices, flawMelee: view.flawFx?.melee || 0, flawRanged: view.flawFx?.ranged || 0, haveFeats: view.haveFeats,
   schoolBonus: view.schoolBonus, intensified: view.intensified });
 
-// Choose the spell for spell combat (Character tab Actions, or the Weapons tab): the magus's touch spells (melee touch,
-// and ranged touch with the Close Range arcana) from the spellbook and today's prepared spells, lowest level first,
+// Choose the spell for spell combat and spellstrike (Character tab Actions, or the Weapons tab): the spells of that class
+// (magus, spiritualist, bard) with an attack its weapons can deliver (melee touch; ranged touch for ranged spellstrike or
+// the Close Range arcana; curse spells for a hexcrafter), from those chosen and today's prepared ones, lowest level first,
 // each with its damage at the caster level. back: a function that opens the Actions popup again.
 export async function popSpellstrike(app, back = null) {
   if (!app.data.spells) await app.loadSpells();
   const view = app.view;
-  const c = view.casting?.casting?.find(x => x.cls.id === 'magus');
+  const rules = strikeRules(app, view);
+  const c = rules && view.casting?.casting?.find(x => x.cls.id === rules.cls);
   if (!c) return;
-  const ctx = magusSpellContext(view, c);
-  const closeRange = Object.entries(app.state.talents || {}).some(([slot, id]) => slot.startsWith('magus|') && id === 'close-range');
-  const prepared = Object.values(app.state.prepared?.magus || {}).flat().map(x => x.id).filter(Boolean);
+  const cid = rules.cls;
+  const ctx = casterSpellContext(view, c);
+  const closeRange = hasCloseRange(app);
+  // Every spell attack any of their weapons can deliver (or a plain touch attack, in spell combat before spellstrike).
+  const kinds = new Set(rules.strikes.flatMap(x => x.kinds));
+  if (closeRange && rules.strikes.some(x => x.weapons === 'melee')) kinds.add('ranged touch');
+  if (rules.combat) kinds.add(rules.combat.weapons === 'ranged' ? 'ranged touch' : 'melee touch');
+  if (rules.curse) kinds.add('curse');
+  const prepared = Object.values(app.state.prepared?.[cid] || {}).flat().map(x => x.id).filter(Boolean);
   const ids = new Set([...(app.state.spells || []), ...prepared]);
-  const list = app.data.spells.filter(s => ids.has(s.id) && s.levels?.magus !== undefined).map(s => {
-    const l = spellLines(s, ctx).find(x => x.kind === 'melee touch' || (closeRange && x.kind === 'ranged touch'));
-    return l && { s, damage: l.spellDamage || '' };
-  }).filter(Boolean).sort((x, y) => x.s.levels.magus - y.s.levels.magus || x.s.name.localeCompare(y.s.name));
+  const list = app.data.spells.filter(s => ids.has(s.id) && s.levels?.[cid] !== undefined).map(s => {
+    const l = spellStrikeLine(s, ctx, rules);
+    return l && kinds.has(l.kind) && { s, ...l };
+  }).filter(Boolean).sort((x, y) => x.s.levels[cid] - y.s.levels[cid] || x.s.name.localeCompare(y.s.name));
   const now = app.state.spellstrike;
-  const rows = list.map(({ s, damage }) => `<button type="button" data-ss-spell="${esc(s.id)}" aria-pressed="${s.id === now}">
-    <b>${s.id === now ? '✓ ' : ''}${esc(s.name)}</b><small>${s.levels.magus ? `${s.levels.magus}${['th', 'st', 'nd', 'rd'][s.levels.magus] || 'th'} level` : 'cantrip'}${damage ? ` · ${esc(damage)}` : ''}</small></button>`).join('');
-  app.openDetail('Spell for spell combat', `<p class="hint">The touch spell you cast with spell combat. Its damage is added to the
-      ${c.classLevel >= 2 ? 'spellstrike (made with your weapon; on a confirmed critical the spell’s damage is doubled)' : 'touch attack'}
-      on the Spell combat row and its roll.</p>
-    ${rows ? `<div class="pick-column">${rows}</div>` : '<p class="hint">No touch spells in your spellbook yet (Spells tab).</p>'}
+  const kindText = { 'melee touch': 'melee touch', 'ranged touch': 'ranged touch', curse: 'curse (accursed strike)' };
+  const rows = list.map(({ s, kind, damage }) => `<button type="button" data-ss-spell="${esc(s.id)}" aria-pressed="${s.id === now}">
+    <b>${s.id === now ? '✓ ' : ''}${esc(s.name)}</b><small>${s.levels[cid] ? `${s.levels[cid]}${['th', 'st', 'nd', 'rd'][s.levels[cid]] || 'th'} level` : 'cantrip'} · ${esc(kindText[kind])}${damage ? ` · ${esc(damage)}` : ''}</small></button>`).join('');
+  app.openDetail(rules.combat ? 'Spell for spell combat' : 'Spell for spellstrike', `<p class="hint">The spell you deliver with your weapon. Its damage is added to
+      ${rules.strikes.length ? 'the spellstrike (made with your weapon; on a confirmed critical the spell’s damage is doubled)' : 'the touch attack'}
+      on the ${rules.combat ? 'Spell combat' : 'Spellstrike'} row under each weapon that can deliver it, and to its roll.</p>
+    ${rows ? `<div class="pick-column">${rows}</div>` : `<p class="hint">No spells it can deliver among your ${esc(c.cls.name.toLowerCase())} spells yet (Spells tab).</p>`}
     ${now ? '<p><button type="button" data-ss-spell="">No spell chosen</button></p>' : ''}`,
     back ? [{ label: 'Back to actions', run: back }] : []);
   const body = $('detail-body');
@@ -640,8 +669,8 @@ export function renderMyWeapons(app, view) {
     }
     // Spell combat (magus): the weapon's attacks at -2 and the spell's attack.
     const sc = ctx.spellCombatFor(a, args.sized.weapon, weaponName, crit);
-    if (sc) extra.push(`<dt>Spell combat</dt><dd><b>${esc(sc.text)}</b>, ${esc(sc.damage)} <span class="muted">(${esc(sc.note)})</span>
-        ${rollButton(sc.spec, 'Roll spell combat')} <button type="button" data-b-sc-spell>${sc.spellName ? `Spell: ${esc(sc.spellName)}` : 'Choose spell'}</button></dd>`);
+    if (sc) extra.push(`<dt>${sc.label}</dt><dd><b>${esc(sc.text)}</b>, ${esc(sc.damage)} <span class="muted">(${esc(sc.note)})</span>
+        ${rollButton(sc.spec, `Roll ${sc.label.toLowerCase()}`)} <button type="button" data-b-sc-spell>${sc.spellName ? `Spell: ${esc(sc.spellName)}` : 'Choose spell'}</button></dd>`);
     // Smite evil / smite good: the same attacks with +Cha to hit and +class level to damage.
     for (const sm of ctx.smites) {
       const sa = weaponAttack({ ...args, penalty: sm.attack, bonusDamage: sm.damage });
@@ -859,8 +888,8 @@ export function weaponSummaries(app, view) {
     }
     // Spell combat (magus): a row of its own under the weapon too.
     const sc = ctx.spellCombatFor(a, args.sized.weapon, weaponLabel(w, e), crit);
-    if (sc) extra.push(`Spell combat ${sc.text} (${sc.damage})`);
-    const scRow = sc ? { label: 'Spell combat', text: sc.text, damage: sc.damage, spec: sc.spec,
+    if (sc) extra.push(`${sc.label} ${sc.text} (${sc.damage})`);
+    const scRow = sc ? { label: sc.label, text: sc.text, damage: sc.damage, spec: sc.spec,
       pick: { attr: 'data-b-sc-spell', label: sc.spellName ? `Spell: ${sc.spellName}` : 'Choose spell' } } : null;
     return {
       name: weaponLabel(w, e),
